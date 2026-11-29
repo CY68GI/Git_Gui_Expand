@@ -15,16 +15,12 @@ if ([string]::IsNullOrWhiteSpace($Token)) {
 $notes = Get-Content -LiteralPath $NotesPath -Raw
 $baseUrl = "https://gitee.com/api/v5/repos/$Owner/$Repo"
 $tagPath = [Uri]::EscapeDataString($Tag)
-$headers = @{
-  Authorization = "Bearer $Token"
-  Accept = "application/json"
-}
+$authQuery = "access_token=" + [Uri]::EscapeDataString($Token)
 
 $release = $null
 try {
   $release = Invoke-RestMethod -Method Get `
-    -Uri "$baseUrl/releases/tags/$tagPath" `
-    -Headers $headers
+    -Uri "$baseUrl/releases/tags/$tagPath`?$authQuery"
 } catch {
   $status = $_.Exception.Response.StatusCode.value__
   if ($status -ne 404) {
@@ -37,8 +33,7 @@ if ($null -eq $release) {
     $TargetCommitish = (git rev-parse HEAD).Trim()
   }
   $release = Invoke-RestMethod -Method Post `
-    -Uri "$baseUrl/releases" `
-    -Headers $headers `
+    -Uri "$baseUrl/releases?$authQuery" `
     -ContentType "application/x-www-form-urlencoded; charset=utf-8" `
     -Body @{
       tag_name = $Tag
@@ -52,13 +47,11 @@ if ($null -eq $release) {
 foreach ($path in $AssetPath) {
   $asset = Get-Item -LiteralPath $path
   $attachments = Invoke-RestMethod -Method Get `
-    -Uri "$baseUrl/releases/$($release.id)/attach_files" `
-    -Headers $headers
+    -Uri "$baseUrl/releases/$($release.id)/attach_files?$authQuery"
   $existing = @($attachments) | Where-Object { $_.name -eq $asset.Name }
   if (-not $existing) {
     Invoke-RestMethod -Method Post `
-      -Uri "$baseUrl/releases/$($release.id)/attach_files" `
-      -Headers $headers `
+      -Uri "$baseUrl/releases/$($release.id)/attach_files?$authQuery" `
       -Form @{
         file = $asset
       } | Out-Null
