@@ -4,8 +4,11 @@ import 'dart:io';
 import '../models/app_models.dart';
 import '../models/git_identity.dart';
 import '../models/git_remote.dart';
+import '../models/git_review.dart';
 import '../models/operation_safety.dart';
 import '../models/repository_sync.dart';
+import '../utils/git_diff_parser.dart';
+import '../utils/git_review_command_builder.dart';
 import '../utils/path_utils.dart';
 import 'app_log_service.dart';
 import 'git_runtime_service.dart';
@@ -498,6 +501,141 @@ class GitService {
     }
     statuses.sort((left, right) => left.path.compareTo(right.path));
     return statuses;
+  }
+
+  Future<GitDiffDocument> fileDiff(
+    GitReviewFile file, {
+    required GitReviewScope scope,
+  }) async {
+    final paths = _validateRepositoryPaths([file.path]);
+    if (paths.isEmpty) {
+      throw const GitException('审阅路径不能为空。');
+    }
+    final path = paths.single;
+    if (scope.requiresHead) {
+      final head = await _run([
+        'rev-parse',
+        '--verify',
+        'HEAD',
+      ], allowFailure: true);
+      if (!head.success) {
+        return GitDiffDocument(
+          path: path,
+          originalPath: file.originalPath,
+          scope: scope,
+          changeKind: file.changeKind,
+          availability: GitDiffAvailability.headMissing,
+        );
+      }
+    }
+
+    final noIndex = file.isUntracked;
+    final statsArguments = const GitReviewCommandBuilder().diff(
+      scope,
+      path,
+      noIndex: noIndex,
+      numstat: true,
+    );
+    final stats = await _run(statsArguments, allowFailure: noIndex);
+    if (noIndex && stats.exitCode > 1) {
+      throw GitException('无法读取未跟踪文件差异。', commandOutput: stats.output);
+    }
+    if (!noIndex && !stats.success) {
+      throw GitException('无法读取文件差异统计。', commandOutput: stats.output);
+    }
+
+    final numstat = _parseNumstat(stats.stdout);
+    if (numstat.binary) {
+      return GitDiffDocument(
+        path: path,
+        originalPath: file.originalPath,
+        scope: scope,
+        changeKind: file.changeKind,
+        availability: GitDiffAvailability.binary,
+      );
+    }
+    if (numstat.logicalLines > gitReviewMaxLogicalLines) {
+      return GitDiffDocument(
+        path: path,
+        originalPath: file.originalPath,
+        scope: scope,
+        changeKind: file.changeKind,
+        availability: GitDiffAvailability.tooLarge,
+        logicalLineCount: numstat.logicalLines,
+      );
+    }
+
+    final absoluteFile = File(absoluteRepositoryPath(rootPath, path));
+    if (await absoluteFile.exists()) {
+      final fileBytes = await absoluteFile.length();
+      if (fileBytes > gitReviewMaxPatchBytes) {
+        return GitDiffDocument(
+          path: path,
+          originalPath: file.originalPath,
+          scope: scope,
+          changeKind: file.changeKind,
+          availability: GitDiffAvailability.tooLarge,
+          patchBytes: fileBytes,
+        );
+      }
+    }
+
+    final patchArguments = const GitReviewCommandBuilder().diff(
+      scope,
+      path,
+      noIndex: noIndex,
+    );
+    final patch = await _run(patchArguments, allowFailure: noIndex);
+    if (noIndex && patch.exitCode > 1) {
+      throw GitException('无法读取未跟踪文件差异。', commandOutput: patch.output);
+    }
+    if (!noIndex && !patch.success) {
+      throw GitException('无法读取文件差异。', commandOutput: patch.output);
+    }
+    if (utf8.encode(patch.stdout).length > gitReviewMaxPatchBytes) {
+      return GitDiffDocument(
+        path: path,
+        originalPath: file.originalPath,
+        scope: scope,
+        changeKind: file.changeKind,
+        availability: GitDiffAvailability.tooLarge,
+        patchBytes: utf8.encode(patch.stdout).length,
+      );
+    }
+
+    try {
+      return const GitDiffParser().parse(
+        patch.stdout,
+        path: path,
+        originalPath: file.originalPath,
+        scope: scope,
+        fallbackKind: noIndex ? GitChangeKind.added : file.changeKind,
+      );
+    } on FormatException catch (error) {
+      throw GitException('无法解析 Git 差异输出。', commandOutput: '$error');
+    }
+  }
+
+  _DiffNumstat _parseNumstat(String output) {
+    var additions = 0;
+    var deletions = 0;
+    var binary = false;
+    for (final line in const LineSplitter().convert(output)) {
+      final fields = line.split('\t');
+      if (fields.length < 2) continue;
+      if (fields[0] == '-' || fields[1] == '-') {
+        binary = true;
+        continue;
+      }
+      additions += int.tryParse(fields[0]) ?? 0;
+      deletions += int.tryParse(fields[1]) ?? 0;
+    }
+    return _DiffNumstat(
+      additions: additions,
+      deletions: deletions,
+      binary: binary,
+      logicalLines: additions + deletions,
+    );
   }
 
   Future<RepositoryStateSnapshot> stateSnapshot({
@@ -1848,6 +1986,20 @@ class _CopyFile {
   final String sourcePath;
   final String targetPath;
   final String sourceAbsolutePath;
+}
+
+class _DiffNumstat {
+  const _DiffNumstat({
+    required this.additions,
+    required this.deletions,
+    required this.binary,
+    required this.logicalLines,
+  });
+
+  final int additions;
+  final int deletions;
+  final bool binary;
+  final int logicalLines;
 }
 
 class _PreparedCopy {

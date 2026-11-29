@@ -40,6 +40,10 @@ class AppL10nEn extends AppL10n {
       'About information does not change settings.';
 
   @override
+  String get aboutAcknowledgement =>
+      'Thanks to DeepSeek and ChatGPT Codex for collaborating on this project, and to OpenSpec for supporting requirement exploration, change planning, and specification management.';
+
+  @override
   String get acknowledgements => 'Acknowledgements';
 
   @override
@@ -1206,11 +1210,6 @@ class AppL10nEn extends AppL10n {
   String textCanBeSelectedAndCopiedHereTheFullGuideIsIn(String path) {
     return 'Text can be selected and copied here. The full guide is in $path.';
   }
-
-  @override
-  String
-  get thanksToDeepseekAiAndChatgptCodexForCreatingAndImprovingThisProject =>
-      'Thanks to DeepSeek AI and ChatGPT Codex for creating and improving this project.';
 
   @override
   String get theCloneDestinationFolderIsNotEmpty =>
@@ -2586,4 +2585,134 @@ class AppL10nEn extends AppL10n {
   String unableToOpenGuideLink(String error) {
     return 'Unable to open the guide link: $error';
   }
+
+  @override
+  String get review => 'Review';
+
+  @override
+  String get reviewChanges => 'Review changes';
+
+  @override
+  String get reviewThisFile => 'Review this file';
+
+  @override
+  String get reviewUnstagedScope => 'Changes';
+
+  @override
+  String get reviewStagedScope => 'Staged';
+
+  @override
+  String get reviewCombinedScope => 'All changes';
+
+  @override
+  String get changedFiles => 'Changed files';
+
+  @override
+  String get noReviewChanges => 'There are no changes in this scope.';
+
+  @override
+  String get loading => 'Loading...';
+
+  @override
+  String get reviewLoadFailed => 'Unable to load changes.';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get technicalDetails => 'Technical details';
+
+  @override
+  String get selectChangedFile => 'Select a changed file to view its diff.';
+
+  @override
+  String get binaryChange =>
+      'The binary file changed. Binary content is not displayed.';
+
+  @override
+  String get reviewDiffTooLarge => 'This diff is too large to display safely.';
+
+  @override
+  String get reviewNoCommitForComparison =>
+      'The repository has no commit yet, so this comparison is unavailable.';
+
+  @override
+  String get reviewDiffUnavailable => 'This diff is unavailable.';
+
+  @override
+  String get noTextualChanges => 'There are no textual changes to display.';
+
+  @override
+  String get previousPath => 'Previous path';
+
+  @override
+  String get diffLineUnit => 'lines';
+
+  @override
+  String get addedLine => 'Added line';
+
+  @override
+  String get deletedLine => 'Deleted line';
+
+  @override
+  String get contextLine => 'Context line';
+
+  @override
+  String get workingTree => 'Working Tree';
+
+  @override
+  String get index => 'Index';
+
+  @override
+  String get localBranch => 'Local Branch';
+
+  @override
+  String get remote => 'Remote';
+
+  @override
+  String get selectReviewScope => 'Select review scope';
+
+  @override
+  String get changeAdded => 'Added';
+
+  @override
+  String get changeModified => 'Modified';
+
+  @override
+  String get changeDeleted => 'Deleted';
+
+  @override
+  String get changeRenamed => 'Renamed';
+
+  @override
+  String get changeCopied => 'Copied';
+
+  @override
+  String get changeConflicted => 'Conflicted';
+
+  @override
+  String get changeUntracked => 'Untracked';
+
+  @override
+  String get changeUnknown => 'Unknown';
+
+  @override
+  String get changelog0110Title =>
+      'Git change review and project acknowledgements';
+
+  @override
+  String get changelog0110ItemAcknowledgements =>
+      'Settings -> About, every README, and bundled guides now accurately credit DeepSeek, ChatGPT Codex, and OpenSpec.';
+
+  @override
+  String get changelog0110ItemReview =>
+      'Adds read-only review for working-tree, staged, and HEAD-to-worktree changes.';
+
+  @override
+  String get changelog0110ItemDiff =>
+      'Visualizes the Git state chain, file status, old/new line numbers, and unified diffs.';
+
+  @override
+  String get changelog0110ItemSafety =>
+      'Adds responsive dock and full-screen layouts, keyboard navigation, three languages, and safe binary or oversized-change handling.';
 }

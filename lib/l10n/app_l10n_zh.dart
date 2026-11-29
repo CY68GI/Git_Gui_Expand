@@ -39,6 +39,10 @@ class AppL10nZh extends AppL10n {
   String get aboutInformationDoesNotChangeSettings => '关于信息不会修改设置';
 
   @override
+  String get aboutAcknowledgement =>
+      '感谢 DeepSeek 与 ChatGPT Codex 协作开发本项目，并感谢 OpenSpec 提供需求探索、变更规划与规范管理支持。';
+
+  @override
   String get acknowledgements => '致谢';
 
   @override
@@ -1184,11 +1188,6 @@ class AppL10nZh extends AppL10n {
   String textCanBeSelectedAndCopiedHereTheFullGuideIsIn(String path) {
     return '可在本窗口中选中并复制文字。完整指南保存在 $path。';
   }
-
-  @override
-  String
-  get thanksToDeepseekAiAndChatgptCodexForCreatingAndImprovingThisProject =>
-      '感谢 DeepSeek 人工智能和 ChatGPT Codex，两者合力创建、编写、修改此项目。';
 
   @override
   String get theCloneDestinationFolderIsNotEmpty => '克隆目标目录不是空目录。';
@@ -2500,6 +2499,131 @@ class AppL10nZh extends AppL10n {
   String unableToOpenGuideLink(String error) {
     return '无法打开指南链接：$error';
   }
+
+  @override
+  String get review => '审查';
+
+  @override
+  String get reviewChanges => '审查变更';
+
+  @override
+  String get reviewThisFile => '审查此文件';
+
+  @override
+  String get reviewUnstagedScope => '工作区';
+
+  @override
+  String get reviewStagedScope => '已暂存';
+
+  @override
+  String get reviewCombinedScope => '全部变更';
+
+  @override
+  String get changedFiles => '变更文件';
+
+  @override
+  String get noReviewChanges => '此范围内没有变更。';
+
+  @override
+  String get loading => '正在加载...';
+
+  @override
+  String get reviewLoadFailed => '无法加载变更。';
+
+  @override
+  String get retry => '重试';
+
+  @override
+  String get technicalDetails => '技术详情';
+
+  @override
+  String get selectChangedFile => '选择一个变更文件以查看差异。';
+
+  @override
+  String get binaryChange => '二进制文件已更改，不显示二进制内容。';
+
+  @override
+  String get reviewDiffTooLarge => '差异过大，无法安全显示。';
+
+  @override
+  String get reviewNoCommitForComparison => '仓库尚无提交，无法使用此比较。';
+
+  @override
+  String get reviewDiffUnavailable => '此差异无法使用。';
+
+  @override
+  String get noTextualChanges => '没有可显示的文本差异。';
+
+  @override
+  String get previousPath => '原路径';
+
+  @override
+  String get diffLineUnit => '行';
+
+  @override
+  String get addedLine => '新增行';
+
+  @override
+  String get deletedLine => '删除行';
+
+  @override
+  String get contextLine => '上下文行';
+
+  @override
+  String get workingTree => '工作区';
+
+  @override
+  String get index => '暂存区';
+
+  @override
+  String get localBranch => '本地分支';
+
+  @override
+  String get remote => '远端';
+
+  @override
+  String get selectReviewScope => '选择审查范围';
+
+  @override
+  String get changeAdded => '新增';
+
+  @override
+  String get changeModified => '已修改';
+
+  @override
+  String get changeDeleted => '已删除';
+
+  @override
+  String get changeRenamed => '已重命名';
+
+  @override
+  String get changeCopied => '已复制';
+
+  @override
+  String get changeConflicted => '冲突';
+
+  @override
+  String get changeUntracked => '未跟踪';
+
+  @override
+  String get changeUnknown => '未知';
+
+  @override
+  String get changelog0110Title => 'Git 变更审查与项目致谢';
+
+  @override
+  String get changelog0110ItemAcknowledgements =>
+      '关于页面、全部 README 和内置指南现已准确感谢 DeepSeek、ChatGPT Codex 与 OpenSpec。';
+
+  @override
+  String get changelog0110ItemReview => '新增工作区、暂存区和 HEAD 到工作区三种范围的只读变更审查。';
+
+  @override
+  String get changelog0110ItemDiff => '可视化显示 Git 状态链、文件状态、新旧行号和统一 Diff。';
+
+  @override
+  String get changelog0110ItemSafety =>
+      '新增响应式审查区与全屏布局、键盘操作、三语言，以及二进制或超大差异的安全处理。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -2536,6 +2660,10 @@ class AppL10nZhHans extends AppL10nZh {
   String get aboutInformationDoesNotChangeSettings => '关于信息不会修改设置';
 
   @override
+  String get aboutAcknowledgement =>
+      '感谢 DeepSeek 与 ChatGPT Codex 协作开发本项目，并感谢 OpenSpec 提供需求探索、变更规划与规范管理支持。';
+
+  @override
   String get acknowledgements => '致谢';
 
   @override
@@ -3681,11 +3809,6 @@ class AppL10nZhHans extends AppL10nZh {
   String textCanBeSelectedAndCopiedHereTheFullGuideIsIn(String path) {
     return '可在本窗口中选中并复制文字。完整指南保存在 $path。';
   }
-
-  @override
-  String
-  get thanksToDeepseekAiAndChatgptCodexForCreatingAndImprovingThisProject =>
-      '感谢 DeepSeek 人工智能和 ChatGPT Codex，两者合力创建、编写、修改此项目。';
 
   @override
   String get theCloneDestinationFolderIsNotEmpty => '克隆目标目录不是空目录。';
@@ -4997,6 +5120,131 @@ class AppL10nZhHans extends AppL10nZh {
   String unableToOpenGuideLink(String error) {
     return '无法打开指南链接：$error';
   }
+
+  @override
+  String get review => '审查';
+
+  @override
+  String get reviewChanges => '审查变更';
+
+  @override
+  String get reviewThisFile => '审查此文件';
+
+  @override
+  String get reviewUnstagedScope => '工作区';
+
+  @override
+  String get reviewStagedScope => '已暂存';
+
+  @override
+  String get reviewCombinedScope => '全部变更';
+
+  @override
+  String get changedFiles => '变更文件';
+
+  @override
+  String get noReviewChanges => '此范围内没有变更。';
+
+  @override
+  String get loading => '正在加载...';
+
+  @override
+  String get reviewLoadFailed => '无法加载变更。';
+
+  @override
+  String get retry => '重试';
+
+  @override
+  String get technicalDetails => '技术详情';
+
+  @override
+  String get selectChangedFile => '选择一个变更文件以查看差异。';
+
+  @override
+  String get binaryChange => '二进制文件已更改，不显示二进制内容。';
+
+  @override
+  String get reviewDiffTooLarge => '差异过大，无法安全显示。';
+
+  @override
+  String get reviewNoCommitForComparison => '仓库尚无提交，无法使用此比较。';
+
+  @override
+  String get reviewDiffUnavailable => '此差异无法使用。';
+
+  @override
+  String get noTextualChanges => '没有可显示的文本差异。';
+
+  @override
+  String get previousPath => '原路径';
+
+  @override
+  String get diffLineUnit => '行';
+
+  @override
+  String get addedLine => '新增行';
+
+  @override
+  String get deletedLine => '删除行';
+
+  @override
+  String get contextLine => '上下文行';
+
+  @override
+  String get workingTree => '工作区';
+
+  @override
+  String get index => '暂存区';
+
+  @override
+  String get localBranch => '本地分支';
+
+  @override
+  String get remote => '远端';
+
+  @override
+  String get selectReviewScope => '选择审查范围';
+
+  @override
+  String get changeAdded => '新增';
+
+  @override
+  String get changeModified => '已修改';
+
+  @override
+  String get changeDeleted => '已删除';
+
+  @override
+  String get changeRenamed => '已重命名';
+
+  @override
+  String get changeCopied => '已复制';
+
+  @override
+  String get changeConflicted => '冲突';
+
+  @override
+  String get changeUntracked => '未跟踪';
+
+  @override
+  String get changeUnknown => '未知';
+
+  @override
+  String get changelog0110Title => 'Git 变更审查与项目致谢';
+
+  @override
+  String get changelog0110ItemAcknowledgements =>
+      '关于页面、全部 README 和内置指南现已准确感谢 DeepSeek、ChatGPT Codex 与 OpenSpec。';
+
+  @override
+  String get changelog0110ItemReview => '新增工作区、暂存区和 HEAD 到工作区三种范围的只读变更审查。';
+
+  @override
+  String get changelog0110ItemDiff => '可视化显示 Git 状态链、文件状态、新旧行号和统一 Diff。';
+
+  @override
+  String get changelog0110ItemSafety =>
+      '新增响应式审查区与全屏布局、键盘操作、三语言，以及二进制或超大差异的安全处理。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5031,6 +5279,10 @@ class AppL10nZhHant extends AppL10nZh {
 
   @override
   String get aboutInformationDoesNotChangeSettings => '關於資訊不會修改設定';
+
+  @override
+  String get aboutAcknowledgement =>
+      '感謝 DeepSeek 與 ChatGPT Codex 協作開發本專案，並感謝 OpenSpec 提供需求探索、變更規劃與規範管理支援。';
 
   @override
   String get acknowledgements => '致謝';
@@ -6179,11 +6431,6 @@ class AppL10nZhHant extends AppL10nZh {
   String textCanBeSelectedAndCopiedHereTheFullGuideIsIn(String path) {
     return '可在本視窗中選中並複製文字。完整指南儲存在 $path。';
   }
-
-  @override
-  String
-  get thanksToDeepseekAiAndChatgptCodexForCreatingAndImprovingThisProject =>
-      '感謝 DeepSeek 人工智慧和 ChatGPT Codex，兩者合力建立、編寫、修改此專案。';
 
   @override
   String get theCloneDestinationFolderIsNotEmpty => '克隆目標目錄不是空目錄。';
@@ -7495,4 +7742,129 @@ class AppL10nZhHant extends AppL10nZh {
   String unableToOpenGuideLink(String error) {
     return '無法開啟指南連結：$error';
   }
+
+  @override
+  String get review => '審查';
+
+  @override
+  String get reviewChanges => '審查變更';
+
+  @override
+  String get reviewThisFile => '審查此檔案';
+
+  @override
+  String get reviewUnstagedScope => '工作區';
+
+  @override
+  String get reviewStagedScope => '已暫存';
+
+  @override
+  String get reviewCombinedScope => '全部變更';
+
+  @override
+  String get changedFiles => '變更檔案';
+
+  @override
+  String get noReviewChanges => '此範圍內沒有變更。';
+
+  @override
+  String get loading => '正在載入...';
+
+  @override
+  String get reviewLoadFailed => '無法載入變更。';
+
+  @override
+  String get retry => '重試';
+
+  @override
+  String get technicalDetails => '技術詳細資料';
+
+  @override
+  String get selectChangedFile => '選擇一個變更檔案以查看差異。';
+
+  @override
+  String get binaryChange => '二進位檔案已變更，不顯示二進位內容。';
+
+  @override
+  String get reviewDiffTooLarge => '差異過大，無法安全顯示。';
+
+  @override
+  String get reviewNoCommitForComparison => '儲存庫尚無提交，無法使用此比較。';
+
+  @override
+  String get reviewDiffUnavailable => '此差異無法使用。';
+
+  @override
+  String get noTextualChanges => '沒有可顯示的文字差異。';
+
+  @override
+  String get previousPath => '原路徑';
+
+  @override
+  String get diffLineUnit => '行';
+
+  @override
+  String get addedLine => '新增行';
+
+  @override
+  String get deletedLine => '刪除行';
+
+  @override
+  String get contextLine => '內容行';
+
+  @override
+  String get workingTree => '工作區';
+
+  @override
+  String get index => '暫存區';
+
+  @override
+  String get localBranch => '本機分支';
+
+  @override
+  String get remote => '遠端';
+
+  @override
+  String get selectReviewScope => '選擇審查範圍';
+
+  @override
+  String get changeAdded => '新增';
+
+  @override
+  String get changeModified => '已修改';
+
+  @override
+  String get changeDeleted => '已刪除';
+
+  @override
+  String get changeRenamed => '已重新命名';
+
+  @override
+  String get changeCopied => '已複製';
+
+  @override
+  String get changeConflicted => '衝突';
+
+  @override
+  String get changeUntracked => '未追蹤';
+
+  @override
+  String get changeUnknown => '未知';
+
+  @override
+  String get changelog0110Title => 'Git 變更審查與專案致謝';
+
+  @override
+  String get changelog0110ItemAcknowledgements =>
+      '關於頁面、全部 README 和內建指南現已準確感謝 DeepSeek、ChatGPT Codex 與 OpenSpec。';
+
+  @override
+  String get changelog0110ItemReview => '新增工作區、暫存區和 HEAD 到工作區三種範圍的唯讀變更審查。';
+
+  @override
+  String get changelog0110ItemDiff => '視覺化顯示 Git 狀態鏈、檔案狀態、新舊行號和統一 Diff。';
+
+  @override
+  String get changelog0110ItemSafety =>
+      '新增響應式審查區與全螢幕版面、鍵盤操作、三語言，以及二進位或過大差異的安全處理。';
 }

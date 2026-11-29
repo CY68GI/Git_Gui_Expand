@@ -22,7 +22,7 @@ Git GUI Expand 是一个以 Windows 为首要目标的 Flutter 桌面应用。�
 仓库中的文件浏览、批量移动、复制、重命名、暂存与提交集中到左右双栏界面中，
 所有文件和提交变更都通过本机 Git CLI 执行。
 
-当前版本：`0.10.0`
+当前版本：`0.11.0`
 
 远程仓库：<https://github.com/CY68GI/Git_Gui_Expand>
 Gitee 镜像：<https://gitee.com/CY68EWZRY/Git_Gui_Expand>
@@ -98,7 +98,8 @@ Gitee 镜像：<https://gitee.com/CY68EWZRY/Git_Gui_Expand>
 | 取消暂存全部 | ✅ | 保留工作区文件内容 |
 | `git commit` 提交全部更改 | ✅ | 必须填写说明并确认执行 |
 | amend、sign-off、GPG 签名提交 | ❌ | 未实现 |
-| Diff 查看器 / 块编辑器 | ❌ | 仅显示文件状态，没有差异编辑器 |
+| Diff 查看器 | ✅ | 只读查看工作区、暂存区和 `HEAD` 变更 |
+| 块编辑器 | ❌ | 尚未提供代码块选择和编辑 |
 | `git mv` 重命名和移动 | ✅ | 支持文件和文件夹 |
 | 通过 Git 对象与索引复制 | ✅ | Git 没有原生 `git cp` |
 | `git rm` / `git clean` 删除 | ✅ | 需要危险操作确认 |
@@ -121,6 +122,16 @@ Gitee 镜像：<https://gitee.com/CY68EWZRY/Git_Gui_Expand>
 | Git LFS | ❌ | 未实现 |
 | Hooks 编辑器 | ❌ | 未实现 |
 | Archive / bundle / fsck / gc 界面 | ❌ | 未实现 |
+
+## 只读变更审查
+
+在提交工作区点击“审查”，或直接点击变更文件，可以查看工作区、暂存区和
+`HEAD` 三种范围的统一 Diff。审查界面显示“工作区 → 暂存区 → 本地分支 → 远端”
+状态链、文件状态徽标、新旧行号，以及二进制或超大差异的明确提示。宽屏使用
+可拖动高度的底部审查区，窗口受限时切换为全屏。
+
+本次功能严格只读，不会暂存、取消暂存、丢弃或提交任何内容。按文件暂存、
+按代码块暂存、提交选项、历史、恢复、分支和冲突处理仍分别通过后续独立变更实现。
 
 ## 环境要求
 
@@ -250,7 +261,7 @@ build\windows\x64\runner\Release\
   current-version.txt
   pending-version.txt          # 仅更新准备完成后出现
   versions/
-    0.10.0/                   # 当前唯一保留的版本
+    0.11.0/                   # 当前唯一保留的版本
       maintenance/
         GitGuiExpandLauncher.exe
       git_gui_expand.exe
@@ -358,7 +369,7 @@ tool/                # 图标、发布说明等构建辅助脚本
 
 ## 致谢
 
-感谢 DeepSeek 人工智能和 ChatGPT Codex，两者合力创建、编写、修改此项目。
+感谢 DeepSeek 与 ChatGPT Codex 在项目构思、代码实现、测试验证、文档编写与持续迭代中的协作。感谢 OpenSpec 为需求探索、变更规划、规范同步、任务审查与归档提供的结构化支持。
 
 ## 许可证
 

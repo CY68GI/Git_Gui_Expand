@@ -115,6 +115,18 @@ git config --local user.email "you@example.com"
 Use `--global` instead of `--local` to configure the current user's default
 identity.
 
+### Review changes
+
+Click **Review** in the commit workspace, or click a changed file, to open the
+read-only review surface. Choose working-tree, staged, or combined `HEAD`
+changes. The layout shows the Git state chain, file status, line numbers,
+added/deleted/context lines, and notices for binary or oversized files. Resize
+the review dock on wide windows; constrained windows use a full-screen review.
+
+Review does not stage, discard, or commit files. File-level and hunk staging,
+commit options, history, recovery, branches, and conflicts are separate future
+increments.
+
 ## 5. Branch management
 
 Click the current branch name in the commit workspace to open Branch management.
@@ -311,5 +323,7 @@ git commit -m "Documentation example"
 
 ## Acknowledgements
 
-Thanks to DeepSeek AI and ChatGPT Codex for jointly creating, writing, and
-improving this project.
+Thanks to DeepSeek and ChatGPT Codex for their collaboration across ideation,
+implementation, testing, documentation, and ongoing iteration. Thanks to
+OpenSpec for providing a structured workflow for requirement exploration,
+change planning, specification synchronization, task review, and archival.

@@ -7,6 +7,7 @@ import '../../core/localization/runtime_messages.dart';
 import '../../core/models/app_models.dart';
 import '../../core/models/git_identity.dart';
 import '../../core/models/git_remote.dart';
+import '../../core/models/git_review.dart';
 import '../../core/models/operation_plan.dart';
 import '../../core/models/operation_safety.dart';
 import '../../core/models/recent_repository.dart';
@@ -138,6 +139,29 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
   RepositoryStateSnapshot? _planBaseline;
   RepositoryStateSnapshot? _runtimeBaseline;
   bool _isCapturingPlan = false;
+
+  Future<List<GitReviewFile>> reviewFilesForScope(GitReviewScope scope) async {
+    final git = _git;
+    if (git == null) {
+      throw const GitException('没有打开的 Git 仓库。');
+    }
+    final statuses = await git.status();
+    final files = statuses
+        .map(GitReviewFile.fromStatus)
+        .toList(growable: false);
+    return files.where((file) => file.appearsIn(scope)).toList(growable: false);
+  }
+
+  Future<GitDiffDocument> loadReviewDiff(
+    GitReviewFile file, {
+    required GitReviewScope scope,
+  }) async {
+    final git = _git;
+    if (git == null) {
+      throw const GitException('没有打开的 Git 仓库。');
+    }
+    return git.fileDiff(file, scope: scope);
+  }
 
   GitService? get git => _git;
   GitRuntimeManager get gitRuntime => _gitRuntime;

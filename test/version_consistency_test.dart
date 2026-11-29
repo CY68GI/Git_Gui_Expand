@@ -17,13 +17,13 @@ void main() {
     final changelog = await File('$root${Platform.pathSeparator}CHANGELOG.md')
         .readAsString();
 
-    expect(AppInfo.version, '0.10.0');
-    expect(pubspec, contains('version: 0.10.0+23'));
-    expect(launcher, contains('FILEVERSION 0,10,0,23'));
-    expect(launcher, contains('PRODUCTVERSION 0,10,0,23'));
-    expect(launcher, contains('VALUE "FileVersion", "0.10.0.23"'));
-    expect(launcher, contains('VALUE "ProductVersion", "0.10.0.23"'));
-    expect(changelog, contains('## 0.10.0 - 2026-11-24'));
+    expect(AppInfo.version, '0.11.0');
+    expect(pubspec, contains('version: 0.11.0+24'));
+    expect(launcher, contains('FILEVERSION 0,11,0,24'));
+    expect(launcher, contains('PRODUCTVERSION 0,11,0,24'));
+    expect(launcher, contains('VALUE "FileVersion", "0.11.0.24"'));
+    expect(launcher, contains('VALUE "ProductVersion", "0.11.0.24"'));
+    expect(changelog, contains('## 0.11.0 - 2026-11-29'));
     expect(builtInChangelog.first.version, AppInfo.version);
   });
 }

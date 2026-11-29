@@ -32,6 +32,12 @@ import '../dialogs/update_dialog.dart';
 import '../dialogs/user_guide_dialog.dart';
 import '../explorer/file_explorer_panel.dart';
 import '../repository/repository_controller.dart';
+import '../review/git_diff_pane.dart';
+import '../review/git_review_controller.dart';
+import '../review/git_review_dock.dart';
+import '../review/git_review_labels.dart';
+import '../review/git_review_panel.dart';
+import '../review/git_state_chain.dart';
 import '../start/start_view.dart';
 import '../start/repository_bootstrap_plan_controller.dart';
 import 'widgets/app_brand.dart';
@@ -75,6 +81,8 @@ class _ProjectPageState extends State<ProjectPage> {
   double _lastFontScale = AppSettings.defaultFontScale;
   AppLanguagePreference _lastLanguagePreference = AppLanguagePreference.system;
   final AppLogService _log = AppLogService.instance;
+  GitReviewController? _reviewController;
+  bool _reviewVisible = false;
 
   @override
   void initState() {
@@ -134,6 +142,7 @@ class _ProjectPageState extends State<ProjectPage> {
   void dispose() {
     _controller.removeListener(_onControllerChanged);
     HardwareKeyboard.instance.removeHandler(_handleHardwareKey);
+    _reviewController?.dispose();
     _controller.dispose();
     _explorerFocus.dispose();
     super.dispose();
@@ -618,6 +627,7 @@ class _ProjectPageState extends State<ProjectPage> {
         );
       }
       if (outcome.isSuccess) {
+        _prepareReviewController();
         _explorerFocus.requestFocus();
       }
     } catch (error) {
@@ -1172,8 +1182,52 @@ class _ProjectPageState extends State<ProjectPage> {
     )) {
       return;
     }
+    setState(() => _reviewVisible = false);
+    _reviewController?.dispose();
+    _reviewController = null;
     _controller.closeRepository();
     _explorerFocus.unfocus();
+  }
+
+  void _prepareReviewController() {
+    _reviewController?.dispose();
+    _reviewController = GitReviewController(
+      loadFiles: _controller.reviewFilesForScope,
+      loadDiff: (file, scope) {
+        return _controller.loadReviewDiff(file, scope: scope);
+      },
+    );
+    _reviewVisible = false;
+  }
+
+  void _openReview([String? path]) {
+    final review = _reviewController;
+    if (review == null || !_controller.hasRepository) return;
+    setState(() => _reviewVisible = true);
+    unawaited(_loadReviewSelection(review, path));
+  }
+
+  Future<void> _loadReviewSelection(
+    GitReviewController review,
+    String? path,
+  ) async {
+    await review.refresh();
+    if (!mounted ||
+        _reviewController != review ||
+        !_reviewVisible ||
+        path == null ||
+        path.isEmpty) {
+      return;
+    }
+    if (review.files.any((file) => file.path == path)) {
+      await review.selectFile(path);
+    }
+  }
+
+  void _closeReview() {
+    if (!_reviewVisible) return;
+    setState(() => _reviewVisible = false);
+    _explorerFocus.requestFocus();
   }
 
   void _handleClipboard(ClipboardMode mode) {
@@ -1336,85 +1390,140 @@ class _ProjectPageState extends State<ProjectPage> {
   }
 
   Widget _buildRepositoryWorkspace(BuildContext context) {
-    return Stack(
-      children: [
-        Column(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final fullScreenReview =
+            _reviewVisible &&
+            (constraints.maxWidth < 900 || constraints.maxHeight < 620);
+        if (fullScreenReview) {
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+            child: _buildReviewSurface(context, fullScreen: true),
+          );
+        }
+        final maxDockHeight = (constraints.maxHeight - 220)
+            .clamp(240.0, constraints.maxHeight * 0.72)
+            .toDouble();
+        return Stack(
           children: [
-            _buildProjectSummary(context),
-            _buildOperationBar(context),
-            Expanded(
-              child: Focus(
-                focusNode: _explorerFocus,
-                autofocus: true,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Expanded(
-                              child: FileExplorerPanel(
-                                side: ExplorerSide.left,
-                                state: _controller.leftPanel,
-                                rootPath: _controller.repositoryPath!,
-                                settings: _controller.settings,
-                                isActive:
-                                    _controller.activeSide == ExplorerSide.left,
+            Column(
+              children: [
+                _buildProjectSummary(context),
+                _buildOperationBar(context),
+                Expanded(
+                  child: Focus(
+                    focusNode: _explorerFocus,
+                    autofocus: true,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                      child: Column(
+                        children: [
+                          Expanded(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(
+                                  child: FileExplorerPanel(
+                                    side: ExplorerSide.left,
+                                    state: _controller.leftPanel,
+                                    rootPath: _controller.repositoryPath!,
+                                    settings: _controller.settings,
+                                    isActive:
+                                        _controller.activeSide ==
+                                        ExplorerSide.left,
+                                    controller: _controller,
+                                    showOutcome: _showOutcome,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: FileExplorerPanel(
+                                    side: ExplorerSide.right,
+                                    state: _controller.rightPanel,
+                                    rootPath: _controller.repositoryPath!,
+                                    settings: _controller.settings,
+                                    isActive:
+                                        _controller.activeSide ==
+                                        ExplorerSide.right,
+                                    controller: _controller,
+                                    showOutcome: _showOutcome,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          if (_reviewVisible)
+                            GitReviewDock(
+                              initialHeight: 360,
+                              minHeight: 240,
+                              maxHeight: maxDockHeight,
+                              child: _buildReviewSurface(context),
+                            )
+                          else
+                            SizedBox(
+                              height: 224,
+                              child: CommitPanel(
                                 controller: _controller,
                                 showOutcome: _showOutcome,
+                                onPushRequested: _pushCurrentBranch,
+                                onManageRemotes: _showRemotes,
+                                onManageBranches: _showBranches,
+                                onManageStashes: _showStashes,
+                                onPlanRequested: _showOperationPlan,
+                                onReviewChanges: _openReview,
+                                onReviewFile: (status) =>
+                                    _openReview(status.path),
+                                onTextEditingChanged: (focused) {
+                                  _isCommitFieldFocused = focused;
+                                },
                               ),
                             ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: FileExplorerPanel(
-                                side: ExplorerSide.right,
-                                state: _controller.rightPanel,
-                                rootPath: _controller.repositoryPath!,
-                                settings: _controller.settings,
-                                isActive:
-                                    _controller.activeSide ==
-                                    ExplorerSide.right,
-                                controller: _controller,
-                                showOutcome: _showOutcome,
-                              ),
-                            ),
-                          ],
-                        ),
+                        ],
                       ),
-                      const SizedBox(height: 12),
-                      SizedBox(
-                        height: 224,
-                        child: CommitPanel(
-                          controller: _controller,
-                          showOutcome: _showOutcome,
-                          onPushRequested: _pushCurrentBranch,
-                          onManageRemotes: _showRemotes,
-                          onManageBranches: _showBranches,
-                          onManageStashes: _showStashes,
-                          onPlanRequested: _showOperationPlan,
-                          onTextEditingChanged: (focused) {
-                            _isCommitFieldFocused = focused;
-                          },
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
+              ],
             ),
+            if (_controller.isBusy)
+              const Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                child: LinearProgressIndicator(minHeight: 2),
+              ),
           ],
-        ),
-        if (_controller.isBusy)
-          const Positioned(
-            left: 0,
-            right: 0,
-            top: 0,
-            child: LinearProgressIndicator(minHeight: 2),
-          ),
-      ],
+        );
+      },
     );
+  }
+
+  Widget _buildReviewSurface(BuildContext context, {bool fullScreen = false}) {
+    final review = _reviewController;
+    if (review == null) {
+      return const SizedBox.shrink();
+    }
+    final stateChainData = GitStateChainData.from(
+      statuses: _controller.changedFiles,
+      syncState: _controller.syncState,
+      branchName: _controller.branch,
+    );
+    final panel = GitReviewPanel(
+      key: const ValueKey('git-review-panel'),
+      controller: review,
+      stateChainData: stateChainData,
+      labels: gitReviewPanelLabels(context.l10n),
+      diffBuilder: (context, controller) {
+        return GitDiffPane(
+          controller: controller,
+          labels: gitDiffPaneLabels(context.l10n),
+        );
+      },
+      onClose: _closeReview,
+      autoLoad: false,
+    );
+    return panel;
   }
 
   Widget _buildProjectSummary(BuildContext context) {

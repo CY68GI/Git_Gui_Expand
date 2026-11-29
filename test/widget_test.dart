@@ -172,7 +172,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('Structured runtime messages, Markdown guides, and safe links'),
+      find.text('Git change review and project acknowledgements'),
       findsOneWidget,
     );
     expect(find.text('v0.9.6'), findsNothing);
@@ -258,13 +258,15 @@ void main() {
     await tester.tap(find.text('关于'));
     await tester.pumpAndSettle();
     expect(
-      find.text('感谢 DeepSeek 人工智能和 ChatGPT Codex，两者合力创建、编写、修改此项目。'),
+      find.text(
+        '感谢 DeepSeek 与 ChatGPT Codex 协作开发本项目，并感谢 OpenSpec 提供需求探索、变更规划与规范管理支持。',
+      ),
       findsOneWidget,
     );
     expect(find.text('一键发送到桌面'), findsOneWidget);
     expect(find.text('扫描旧版本与安装包'), findsOneWidget);
-    expect(find.text('0.10.0+23'), findsOneWidget);
-    expect(find.text('0.10.0.23'), findsOneWidget);
+    expect(find.text('0.11.0+24'), findsOneWidget);
+    expect(find.text('0.11.0.24'), findsOneWidget);
     expect(find.text('本项目使用 MIT License 开源许可证。'), findsOneWidget);
   });
 
@@ -742,9 +744,9 @@ class _FakeExecutableVersionService extends ExecutableVersionService {
   @override
   Future<ExecutableVersionInfo> load() async {
     return const ExecutableVersionInfo(
-      applicationVersion: '0.10.0+23',
-      launcherVersion: '0.10.0.23',
-      applicationPath: 'C:\\Software\\versions\\0.10.0\\git_gui_expand.exe',
+      applicationVersion: '0.11.0+24',
+      launcherVersion: '0.11.0.24',
+      applicationPath: 'C:\\Software\\versions\\0.11.0\\git_gui_expand.exe',
       launcherPath: 'C:\\Software\\GitGuiExpandLauncher.exe',
     );
   }

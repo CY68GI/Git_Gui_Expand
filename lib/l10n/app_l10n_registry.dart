@@ -12,6 +12,8 @@ String localizeAppMessage(
       return l10n.aWindowsFirstFlutterGraphicalFileWorkspaceForGit;
     case 'about':
       return l10n.about;
+    case 'aboutAcknowledgement':
+      return l10n.aboutAcknowledgement;
     case 'aboutInformationDoesNotChangeSettings':
       return l10n.aboutInformationDoesNotChangeSettings;
     case 'acknowledgements':
@@ -62,6 +64,8 @@ String localizeAppMessage(
       return l10n.addToUpdatePlan;
     case 'addToUserPath':
       return l10n.addToUserPath;
+    case 'addedLine':
+      return l10n.addedLine;
     case 'addressDestinationFolderCancelCreatesNothingConfirmingThePlanRechecksTheDestinationAndRunsGitClone':
       return l10n
           .addressDestinationFolderCancelCreatesNothingConfirmingThePlanRechecksTheDestinationAndRunsGitClone(
@@ -107,6 +111,8 @@ String localizeAppMessage(
       return l10n.baseUnit;
     case 'behind':
       return l10n.behind;
+    case 'binaryChange':
+      return l10n.binaryChange;
     case 'binaryUses1024StepsDecimalUses1000':
       return l10n.binaryUses1024StepsDecimalUses1000;
     case 'bitB':
@@ -160,8 +166,26 @@ String localizeAppMessage(
       return l10n.cancelEditing;
     case 'cannotDeleteCurrentBranch':
       return l10n.cannotDeleteCurrentBranch;
+    case 'changeAdded':
+      return l10n.changeAdded;
+    case 'changeConflicted':
+      return l10n.changeConflicted;
+    case 'changeCopied':
+      return l10n.changeCopied;
+    case 'changeDeleted':
+      return l10n.changeDeleted;
+    case 'changeModified':
+      return l10n.changeModified;
+    case 'changeRenamed':
+      return l10n.changeRenamed;
+    case 'changeUnknown':
+      return l10n.changeUnknown;
+    case 'changeUntracked':
+      return l10n.changeUntracked;
     case 'changed':
       return l10n.changed;
+    case 'changedFiles':
+      return l10n.changedFiles;
     case 'changelog0100ItemLinks':
       return l10n.changelog0100ItemLinks;
     case 'changelog0100ItemMarkdown':
@@ -172,6 +196,16 @@ String localizeAppMessage(
       return l10n.changelog0100ItemTests;
     case 'changelog0100Title':
       return l10n.changelog0100Title;
+    case 'changelog0110ItemAcknowledgements':
+      return l10n.changelog0110ItemAcknowledgements;
+    case 'changelog0110ItemDiff':
+      return l10n.changelog0110ItemDiff;
+    case 'changelog0110ItemReview':
+      return l10n.changelog0110ItemReview;
+    case 'changelog0110ItemSafety':
+      return l10n.changelog0110ItemSafety;
+    case 'changelog0110Title':
+      return l10n.changelog0110Title;
     case 'changelog099ItemFastForwardPull':
       return l10n.changelog099ItemFastForwardPull;
     case 'changelog099ItemFetchPlan':
@@ -294,6 +328,8 @@ String localizeAppMessage(
       return l10n.confirmDangerousOperations;
     case 'confirmRemove':
       return l10n.confirmRemove;
+    case 'contextLine':
+      return l10n.contextLine;
     case 'controlHowProjectAndIndividualFileSizesAreDisplayed':
       return l10n.controlHowProjectAndIndividualFileSizesAreDisplayed;
     case 'copy':
@@ -336,6 +372,8 @@ String localizeAppMessage(
       return l10n.deleteBranch;
     case 'deleteStash':
       return l10n.deleteStash;
+    case 'deletedLine':
+      return l10n.deletedLine;
     case 'desktopShortcut':
       return l10n.desktopShortcut;
     case 'desktopShortcutCreated':
@@ -363,6 +401,8 @@ String localizeAppMessage(
       return l10n.detectTheGitRuntimeVersionSourceAndExecutableLocation;
     case 'detectionDetails':
       return l10n.detectionDetails(values['error']?.toString() ?? '');
+    case 'diffLineUnit':
+      return l10n.diffLineUnit;
     case 'dirtyWorktreeCannotPull':
       return l10n.dirtyWorktreeCannotPull;
     case 'discardPlanAndContinue':
@@ -570,6 +610,8 @@ String localizeAppMessage(
       return l10n.iecSiOptionalBits;
     case 'importantGitChangesArePlannedFirstAndRunOnlyAfterConfirmation':
       return l10n.importantGitChangesArePlannedFirstAndRunOnlyAfterConfirmation;
+    case 'index':
+      return l10n.index;
     case 'initializeGitRepository':
       return l10n.initializeGitRepository;
     case 'installedSystemFont':
@@ -608,9 +650,13 @@ String localizeAppMessage(
       return l10n.leftExplorer;
     case 'light':
       return l10n.light;
+    case 'loading':
+      return l10n.loading;
     case 'localAndUpstreamHistoriesHaveDivergedTheAppWillNotMergeOrRebaseAutomaticallyResolveTheDivergenceInExternalGitFirst':
       return l10n
           .localAndUpstreamHistoriesHaveDivergedTheAppWillNotMergeOrRebaseAutomaticallyResolveTheDivergenceInExternalGitFirst;
+    case 'localBranch':
+      return l10n.localBranch;
     case 'logDetail':
       return l10n.logDetail(values['eventId']?.toString() ?? '');
     case 'logError':
@@ -690,8 +736,12 @@ String localizeAppMessage(
       return l10n.noRemotesConfiguredAddGithubGiteeGitlabOrAnotherGitRemote;
     case 'noRepositoryOpen':
       return l10n.noRepositoryOpen;
+    case 'noReviewChanges':
+      return l10n.noReviewChanges;
     case 'noSystemFontMatches':
       return l10n.noSystemFontMatches;
+    case 'noTextualChanges':
+      return l10n.noTextualChanges;
     case 'noUpstream':
       return l10n.noUpstream;
     case 'noUsableGitWasDetectedInstallItAndCheckAgain':
@@ -1087,6 +1137,8 @@ String localizeAppMessage(
       return l10n.preparingToExecute;
     case 'preparingUpdate':
       return l10n.preparingUpdate;
+    case 'previousPath':
+      return l10n.previousPath;
     case 'projectFolder':
       return l10n.projectFolder;
     case 'projectFolderName':
@@ -1158,6 +1210,8 @@ String localizeAppMessage(
       return l10n.refreshStashes;
     case 'refreshSynchronizationState':
       return l10n.refreshSynchronizationState;
+    case 'remote':
+      return l10n.remote;
     case 'remoteAdded':
       return l10n.remoteAdded(values['remote']?.toString() ?? '');
     case 'remoteBatchPartialFailure':
@@ -1234,8 +1288,30 @@ String localizeAppMessage(
       return l10n.repositoryAndRemoteOperationsAreAvailable;
     case 'repositoryViewRefreshed':
       return l10n.repositoryViewRefreshed;
+    case 'retry':
+      return l10n.retry;
+    case 'review':
+      return l10n.review;
+    case 'reviewChanges':
+      return l10n.reviewChanges;
+    case 'reviewCombinedScope':
+      return l10n.reviewCombinedScope;
+    case 'reviewDiffTooLarge':
+      return l10n.reviewDiffTooLarge;
+    case 'reviewDiffUnavailable':
+      return l10n.reviewDiffUnavailable;
+    case 'reviewLoadFailed':
+      return l10n.reviewLoadFailed;
+    case 'reviewNoCommitForComparison':
+      return l10n.reviewNoCommitForComparison;
     case 'reviewRemoveOrExecutePendingOperations':
       return l10n.reviewRemoveOrExecutePendingOperations;
+    case 'reviewStagedScope':
+      return l10n.reviewStagedScope;
+    case 'reviewThisFile':
+      return l10n.reviewThisFile;
+    case 'reviewUnstagedScope':
+      return l10n.reviewUnstagedScope;
     case 'rightExplorer':
       return l10n.rightExplorer;
     case 'roseRed':
@@ -1256,6 +1332,8 @@ String localizeAppMessage(
       return l10n.searchFontNameOrPurposeEGInterOrNoto;
     case 'selectAnItemToRename':
       return l10n.selectAnItemToRename;
+    case 'selectChangedFile':
+      return l10n.selectChangedFile;
     case 'selectExactlyOneItemToRename':
       return l10n.selectExactlyOneItemToRename;
     case 'selectFilesToCutOrCopy':
@@ -1264,6 +1342,8 @@ String localizeAppMessage(
       return l10n.selectItemsFirst;
     case 'selectItemsToDelete':
       return l10n.selectItemsToDelete;
+    case 'selectReviewScope':
+      return l10n.selectReviewScope;
     case 'selectTheDangerousOperationConfirmationFirst':
       return l10n.selectTheDangerousOperationConfirmationFirst;
     case 'selected':
@@ -1352,13 +1432,12 @@ String localizeAppMessage(
       return l10n.systemGit;
     case 'systemPath':
       return l10n.systemPath;
+    case 'technicalDetails':
+      return l10n.technicalDetails;
     case 'textCanBeSelectedAndCopiedHereTheFullGuideIsIn':
       return l10n.textCanBeSelectedAndCopiedHereTheFullGuideIsIn(
         values['path']?.toString() ?? '',
       );
-    case 'thanksToDeepseekAiAndChatgptCodexForCreatingAndImprovingThisProject':
-      return l10n
-          .thanksToDeepseekAiAndChatgptCodexForCreatingAndImprovingThisProject;
     case 'theCloneDestinationFolderIsNotEmpty':
       return l10n.theCloneDestinationFolderIsNotEmpty;
     case 'theCloneDestinationParentFolderDoesNotExist':
@@ -1561,6 +1640,8 @@ String localizeAppMessage(
     case 'workingFilesAreRetainedButTheFollowingGitDataWillBePermanentlyLostAllCommitHistoryAndReflogLocalBranchesTagsAndCurrentBranchStateStagedIndexStashesAndCommittedContentNotRetainedInWorkingFilesRefsRemoteConfigurationAndRepositoryLevelGitSettingsAndHooks':
       return l10n
           .workingFilesAreRetainedButTheFollowingGitDataWillBePermanentlyLostAllCommitHistoryAndReflogLocalBranchesTagsAndCurrentBranchStateStagedIndexStashesAndCommittedContentNotRetainedInWorkingFilesRefsRemoteConfigurationAndRepositoryLevelGitSettingsAndHooks;
+    case 'workingTree':
+      return l10n.workingTree;
     case 'workingTreeClean':
       return l10n.workingTreeClean;
     case 'worktree':

@@ -18,6 +18,24 @@ class ChangelogEntry {
 
 const List<ChangelogEntry> builtInChangelog = [
   ChangelogEntry(
+    version: '0.11.0',
+    date: '2026-11-29',
+    title: 'Git 变更审查与项目致谢',
+    titleKey: 'changelog0110Title',
+    items: [
+      '关于页面、全部 README 和内置指南准确感谢 DeepSeek、ChatGPT Codex 与 OpenSpec。',
+      '新增工作区、暂存区和 HEAD 三种范围的只读变更审查。',
+      '可视化显示 Git 状态链、文件状态、新旧行号和统一 Diff。',
+      '支持宽屏可调整审查区、窄屏全屏、键盘操作、三语言和安全大小限制。',
+    ],
+    itemKeys: [
+      'changelog0110ItemAcknowledgements',
+      'changelog0110ItemReview',
+      'changelog0110ItemDiff',
+      'changelog0110ItemSafety',
+    ],
+  ),
+  ChangelogEntry(
     version: '0.10.0',
     date: '2026-11-24',
     title: '结构化运行消息、Markdown 指南与安全链接',

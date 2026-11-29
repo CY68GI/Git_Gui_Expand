@@ -23,7 +23,7 @@ an existing Git repository through a dual-pane file workspace. File and history
 changes run through the local Git CLI; the application is a visual layer over
 Git rather than a replacement implementation.
 
-Current version: `0.10.0`
+Current version: `0.11.0`
 
 - GitHub: <https://github.com/CY68GI/Git_Gui_Expand>
 - Gitee: <https://gitee.com/CY68EWZRY/Git_Gui_Expand>
@@ -90,7 +90,8 @@ Legend: `✅` implemented in the application, `❌` not currently implemented.
 | Unstage all | ✅ | Keeps workspace file contents |
 | `git commit` / commit all changes | ✅ | Commit message and confirmation required |
 | Amend, sign-off, GPG-signed commits | ❌ | Not implemented |
-| Diff viewer / hunk editor | ❌ | File status is shown without a diff editor |
+| Diff viewer | ✅ | Read-only comparison of working tree, index, and `HEAD` changes |
+| Hunk editor | ❌ | Hunk selection and editing are not implemented |
 | `git mv` / rename and move | ✅ | Files and folders |
 | Copy through Git objects and index | ✅ | Git has no native `git cp` |
 | `git rm` / `git clean` deletion | ✅ | Dangerous confirmation required |
@@ -113,6 +114,19 @@ Legend: `✅` implemented in the application, `❌` not currently implemented.
 | Git LFS | ❌ | Not implemented |
 | Hooks editor | ❌ | Not implemented |
 | Archive / bundle / fsck / gc UI | ❌ | Not implemented |
+
+## Read-only change review
+
+Open **Review** in the commit workspace, or click a changed file, to inspect
+unified diffs for working-tree, staged, and combined `HEAD` changes. The review
+shows the Working Tree -> Index -> Local Branch -> Remote state chain, file
+status badges, old/new line numbers, and explicit binary or oversized-change
+messages. The panel can be resized on wide windows and opens as a full-screen
+surface when space is constrained.
+
+This increment is read-only. It does not stage, unstage, discard, or commit
+changes. File-level staging, hunk staging, commit options, history, recovery,
+branch management, and conflict workflows remain separate incremental changes.
 
 ## Requirements
 
@@ -142,7 +156,7 @@ build\windows\x64\runner\Release\
 Create the distributable ZIP with:
 
 ```powershell
-.\tool\package_windows_release.ps1 -Tag v0.10.0
+.\tool\package_windows_release.ps1 -Tag v0.11.0
 ```
 
 ## Downloads
@@ -173,7 +187,7 @@ Git GUI Expand/
   GitGuiExpandLauncher.exe
   current-version.txt
   versions/
-    0.10.0/
+    0.11.0/
       maintenance/
         GitGuiExpandLauncher.exe
       git_gui_expand.exe
@@ -254,8 +268,10 @@ provided in English, Simplified Chinese, and Traditional Chinese.
 
 ## Acknowledgements
 
-Thanks to DeepSeek AI and ChatGPT Codex for jointly creating, writing, and
-improving this project.
+Thanks to DeepSeek and ChatGPT Codex for their collaboration across ideation,
+implementation, testing, documentation, and ongoing iteration. Thanks to
+OpenSpec for providing a structured workflow for requirement exploration,
+change planning, specification synchronization, task review, and archival.
 
 ## License
 

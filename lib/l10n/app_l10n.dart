@@ -153,6 +153,12 @@ abstract class AppL10n {
   /// **'About information does not change settings.'**
   String get aboutInformationDoesNotChangeSettings;
 
+  /// No description provided for @aboutAcknowledgement.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks to DeepSeek and ChatGPT Codex for collaborating on this project, and to OpenSpec for supporting requirement exploration, change planning, and specification management.'**
+  String get aboutAcknowledgement;
+
   /// No description provided for @acknowledgements.
   ///
   /// In en, this message translates to:
@@ -2151,13 +2157,6 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Text can be selected and copied here. The full guide is in {path}.'**
   String textCanBeSelectedAndCopiedHereTheFullGuideIsIn(String path);
-
-  /// No description provided for @thanksToDeepseekAiAndChatgptCodexForCreatingAndImprovingThisProject.
-  ///
-  /// In en, this message translates to:
-  /// **'Thanks to DeepSeek AI and ChatGPT Codex for creating and improving this project.'**
-  String
-  get thanksToDeepseekAiAndChatgptCodexForCreatingAndImprovingThisProject;
 
   /// No description provided for @theCloneDestinationFolderIsNotEmpty.
   ///
@@ -4239,6 +4238,252 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Unable to open the guide link: {error}'**
   String unableToOpenGuideLink(String error);
+
+  /// No description provided for @review.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get review;
+
+  /// No description provided for @reviewChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Review changes'**
+  String get reviewChanges;
+
+  /// No description provided for @reviewThisFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Review this file'**
+  String get reviewThisFile;
+
+  /// No description provided for @reviewUnstagedScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes'**
+  String get reviewUnstagedScope;
+
+  /// No description provided for @reviewStagedScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Staged'**
+  String get reviewStagedScope;
+
+  /// No description provided for @reviewCombinedScope.
+  ///
+  /// In en, this message translates to:
+  /// **'All changes'**
+  String get reviewCombinedScope;
+
+  /// No description provided for @changedFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed files'**
+  String get changedFiles;
+
+  /// No description provided for @noReviewChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no changes in this scope.'**
+  String get noReviewChanges;
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading...'**
+  String get loading;
+
+  /// No description provided for @reviewLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load changes.'**
+  String get reviewLoadFailed;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @technicalDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical details'**
+  String get technicalDetails;
+
+  /// No description provided for @selectChangedFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a changed file to view its diff.'**
+  String get selectChangedFile;
+
+  /// No description provided for @binaryChange.
+  ///
+  /// In en, this message translates to:
+  /// **'The binary file changed. Binary content is not displayed.'**
+  String get binaryChange;
+
+  /// No description provided for @reviewDiffTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This diff is too large to display safely.'**
+  String get reviewDiffTooLarge;
+
+  /// No description provided for @reviewNoCommitForComparison.
+  ///
+  /// In en, this message translates to:
+  /// **'The repository has no commit yet, so this comparison is unavailable.'**
+  String get reviewNoCommitForComparison;
+
+  /// No description provided for @reviewDiffUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This diff is unavailable.'**
+  String get reviewDiffUnavailable;
+
+  /// No description provided for @noTextualChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no textual changes to display.'**
+  String get noTextualChanges;
+
+  /// No description provided for @previousPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous path'**
+  String get previousPath;
+
+  /// No description provided for @diffLineUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'lines'**
+  String get diffLineUnit;
+
+  /// No description provided for @addedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Added line'**
+  String get addedLine;
+
+  /// No description provided for @deletedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted line'**
+  String get deletedLine;
+
+  /// No description provided for @contextLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Context line'**
+  String get contextLine;
+
+  /// No description provided for @workingTree.
+  ///
+  /// In en, this message translates to:
+  /// **'Working Tree'**
+  String get workingTree;
+
+  /// No description provided for @index.
+  ///
+  /// In en, this message translates to:
+  /// **'Index'**
+  String get index;
+
+  /// No description provided for @localBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'Local Branch'**
+  String get localBranch;
+
+  /// No description provided for @remote.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote'**
+  String get remote;
+
+  /// No description provided for @selectReviewScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Select review scope'**
+  String get selectReviewScope;
+
+  /// No description provided for @changeAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get changeAdded;
+
+  /// No description provided for @changeModified.
+  ///
+  /// In en, this message translates to:
+  /// **'Modified'**
+  String get changeModified;
+
+  /// No description provided for @changeDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get changeDeleted;
+
+  /// No description provided for @changeRenamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Renamed'**
+  String get changeRenamed;
+
+  /// No description provided for @changeCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get changeCopied;
+
+  /// No description provided for @changeConflicted.
+  ///
+  /// In en, this message translates to:
+  /// **'Conflicted'**
+  String get changeConflicted;
+
+  /// No description provided for @changeUntracked.
+  ///
+  /// In en, this message translates to:
+  /// **'Untracked'**
+  String get changeUntracked;
+
+  /// No description provided for @changeUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get changeUnknown;
+
+  /// No description provided for @changelog0110Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Git change review and project acknowledgements'**
+  String get changelog0110Title;
+
+  /// No description provided for @changelog0110ItemAcknowledgements.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings -> About, every README, and bundled guides now accurately credit DeepSeek, ChatGPT Codex, and OpenSpec.'**
+  String get changelog0110ItemAcknowledgements;
+
+  /// No description provided for @changelog0110ItemReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds read-only review for working-tree, staged, and HEAD-to-worktree changes.'**
+  String get changelog0110ItemReview;
+
+  /// No description provided for @changelog0110ItemDiff.
+  ///
+  /// In en, this message translates to:
+  /// **'Visualizes the Git state chain, file status, old/new line numbers, and unified diffs.'**
+  String get changelog0110ItemDiff;
+
+  /// No description provided for @changelog0110ItemSafety.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds responsive dock and full-screen layouts, keyboard navigation, three languages, and safe binary or oversized-change handling.'**
+  String get changelog0110ItemSafety;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

@@ -1278,9 +1278,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
               ),
               const SizedBox(height: 10),
               Text(
-                l10n.tr(
-                  'thanksToDeepseekAiAndChatgptCodexForCreatingAndImprovingThisProject',
-                ),
+                l10n.tr('aboutAcknowledgement'),
                 style: const TextStyle(fontSize: 11.5, height: 1.65),
               ),
               const SizedBox(height: 10),

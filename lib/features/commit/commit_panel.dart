@@ -17,6 +17,8 @@ class CommitPanel extends StatefulWidget {
     required this.onManageBranches,
     required this.onManageStashes,
     required this.onPlanRequested,
+    required this.onReviewChanges,
+    required this.onReviewFile,
   });
 
   final RepositoryController controller;
@@ -27,6 +29,8 @@ class CommitPanel extends StatefulWidget {
   final VoidCallback onManageBranches;
   final VoidCallback onManageStashes;
   final Future<void> Function() onPlanRequested;
+  final VoidCallback onReviewChanges;
+  final ValueChanged<GitFileStatus> onReviewFile;
 
   @override
   State<CommitPanel> createState() => _CommitPanelState();
@@ -100,6 +104,30 @@ class _CommitPanelState extends State<CommitPanel> {
                   ),
                 ],
                 const Spacer(),
+                Tooltip(
+                  message: context.l10n.tr('reviewChanges'),
+                  child: TextButton.icon(
+                    key: const Key('commit-review-changes'),
+                    onPressed: controller.isBusy
+                        ? null
+                        : widget.onReviewChanges,
+                    icon: const Icon(Icons.difference_outlined, size: 16),
+                    label: Text(context.l10n.tr('review')),
+                    style: TextButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 6,
+                      ),
+                      textStyle: Theme.of(context).textTheme.labelMedium
+                          ?.copyWith(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 5),
                 Tooltip(
                   message: context.l10n.tr('viewBranchSynchronization'),
                   child: TextButton.icon(
@@ -299,7 +327,12 @@ class _CommitPanelState extends State<CommitPanel> {
       padding: const EdgeInsets.symmetric(vertical: 6),
       itemCount: changes.length,
       itemBuilder: (context, index) {
-        return _ChangeRow(status: changes[index]);
+        final status = changes[index];
+        return _ChangeRow(
+          status: status,
+          onReview: () => widget.onReviewFile(status),
+          reviewLabel: context.l10n.tr('reviewThisFile'),
+        );
       },
     );
   }
@@ -308,7 +341,7 @@ class _CommitPanelState extends State<CommitPanel> {
     final hasChanges = widget.controller.changedFiles.isNotEmpty;
     final canQueueCommit =
         hasChanges || widget.controller.hasPendingFileChanges;
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -437,9 +470,15 @@ class _CommitPanelState extends State<CommitPanel> {
 }
 
 class _ChangeRow extends StatelessWidget {
-  const _ChangeRow({required this.status});
+  const _ChangeRow({
+    required this.status,
+    required this.onReview,
+    required this.reviewLabel,
+  });
 
   final GitFileStatus status;
+  final VoidCallback onReview;
+  final String reviewLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -460,52 +499,74 @@ class _ChangeRow extends StatelessWidget {
     };
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 1),
-      child: Container(
-        height: 27,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        decoration: BoxDecoration(
-          color: status.isStaged
-              ? Theme.of(context).colorScheme.surfaceContainerLow
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(5),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 19,
-              height: 19,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Text(
-                label,
-                style: TextStyle(
-                  color: color,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
+      child: Tooltip(
+        message: reviewLabel,
+        child: Semantics(
+          button: true,
+          label: '$reviewLabel: ${status.path}',
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: onReview,
+              borderRadius: BorderRadius.circular(5),
+              child: Container(
+                height: 27,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                decoration: BoxDecoration(
+                  color: status.isStaged
+                      ? Theme.of(context).colorScheme.surfaceContainerLow
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(5),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 19,
+                      height: 19,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: color.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        label,
+                        style: TextStyle(
+                          color: color,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        status.path,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ),
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: status.isStaged
+                            ? colors.primary
+                            : colors.tertiary,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      size: 16,
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ],
                 ),
               ),
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                status.path,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12),
-              ),
-            ),
-            Container(
-              width: 6,
-              height: 6,
-              decoration: BoxDecoration(
-                color: status.isStaged ? colors.primary : colors.tertiary,
-                shape: BoxShape.circle,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

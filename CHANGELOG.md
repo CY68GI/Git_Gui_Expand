@@ -1,5 +1,42 @@
 # Changelog
 
+## 0.11.0 - 2026-11-29
+
+### English
+
+- Expanded the project acknowledgements to credit DeepSeek, ChatGPT Codex, and
+  OpenSpec across Settings → About, all READMEs, and bundled user guides.
+- Added a read-only review surface for working-tree, staged, and combined
+  `HEAD` diffs, including a visual Git state chain, file status badges,
+  old/new line numbers, and safe binary or oversized-change states.
+- Added a resizable review dock for wide windows and a full-screen layout for
+  constrained windows, with keyboard file navigation, themes, and three
+  languages.
+- Review commands disable external diff drivers, textconv, and color, and do
+  not stage, unstage, discard, commit, or otherwise mutate repository state.
+
+### 简体中文
+
+- 更新项目致谢，在“设置 → 关于”、全部 README 和内置用户指南中准确署名
+  DeepSeek、ChatGPT Codex 与 OpenSpec。
+- 新增只读变更审查，可查看工作区、暂存区和 `HEAD` 到工作区的统一 Diff，
+  包含可视化 Git 状态链、文件状态徽标、新旧行号及二进制或超大差异提示。
+- 宽屏提供可拖动高度的审查区，空间受限时使用全屏布局，并支持键盘文件导航、
+  明暗主题和三语言。
+- 审查命令禁用外部 Diff、textconv 和颜色输出，不会暂存、取消暂存、丢弃、
+  提交或修改仓库状态。
+
+### 繁體中文
+
+- 更新專案致謝，在「設定 → 關於」、全部 README 和內建使用者指南中準確署名
+  DeepSeek、ChatGPT Codex 與 OpenSpec。
+- 新增唯讀變更審查，可查看工作區、暫存區和 `HEAD` 到工作區的統一 Diff，
+  包含視覺化 Git 狀態鏈、檔案狀態徽章、新舊行號及二進位或過大差異提示。
+- 寬螢幕提供可拖動高度的審查區，空間受限時使用全螢幕版面，並支援鍵盤檔案導覽、
+  明暗主題和三語言。
+- 審查命令停用外部 Diff、textconv 和顏色輸出，不會暫存、取消暫存、捨棄、
+  提交或修改儲存庫狀態。
+
 ## 0.10.0 - 2026-11-24
 
 ### English

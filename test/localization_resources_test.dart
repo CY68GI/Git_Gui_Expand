@@ -122,6 +122,31 @@ void main() {
     expect(simplified['remotes'], contains('远端'));
     expect(traditional['remotes'], contains('遠端'));
   });
+
+  test('about acknowledgement identifies every contributor in each locale', () {
+    const expected = {
+      'en': 'Thanks to DeepSeek and ChatGPT Codex for collaborating on this project, and to OpenSpec for supporting requirement exploration, change planning, and specification management.',
+      'zh_Hans': '感谢 DeepSeek 与 ChatGPT Codex 协作开发本项目，并感谢 OpenSpec 提供需求探索、变更规划与规范管理支持。',
+      'zh_Hant': '感謝 DeepSeek 與 ChatGPT Codex 協作開發本專案，並感謝 OpenSpec 提供需求探索、變更規劃與規範管理支援。',
+    };
+    final catalogs = {
+      'en': english,
+      'zh_Hans': simplified,
+      'zh_Hant': traditional,
+    };
+
+    for (final entry in expected.entries) {
+      final text = catalogs[entry.key]?['aboutAcknowledgement'] as String?;
+      expect(text, entry.value, reason: entry.key);
+      expect(text, contains('DeepSeek'), reason: entry.key);
+      expect(text, contains('ChatGPT Codex'), reason: entry.key);
+      expect(text, contains('OpenSpec'), reason: entry.key);
+    }
+    expect(expected['zh_Hans'], contains('感谢'));
+    expect(expected['zh_Hans'], isNot(contains('感謝')));
+    expect(expected['zh_Hant'], contains('感謝'));
+    expect(expected['zh_Hant'], isNot(contains('感谢')));
+  });
 }
 
 Future<Map<String, dynamic>> _catalog(String file) async {
