@@ -101,6 +101,17 @@ GitService ───────── SettingsService
 仍会再次验证远端；若最后网络窗口出现意外引用，会报告备份位置而不会自动执行第二次
 破坏性回滚。
 
+## 可视化与 Git 原生边界
+
+`GitCapabilityContract` 为每项已支持 Git 能力记录可见入口、预览、不可用原因、进度、
+结果和测试标识。快捷键、按钮和未来命令面板必须解析到同一能力身份。只有可见入口提供
+预览、忙碌/不可用状态、步骤进度和最终结果后，该能力才视为完整。
+
+Git 能完成的仓库修改继续通过 Git 命令或 plumbing 执行。中心例外表只允许以下非 Git
+路径：无原生 `git cp` 时的 `hash-object/update-index/checkout-index` 复制、满足独立
+条件的 `.git` 元数据删除、资源管理器/默认应用等系统集成，以及软件自身的便携数据维护。
+`tool/validate_git_native_contract.dart` 会检查能力证据和禁止的直接文件修改。
+
 ## 自动更新
 
 1. `UpdateService` 读取最新 Release，并只选择带 SHA-256 的 Windows x64 ZIP。

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 
+import '../../core/accessibility/accessible_identities.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/localization/runtime_messages.dart';
 import '../../core/models/app_models.dart';
@@ -7,6 +10,7 @@ import '../../core/models/settings_models.dart';
 import '../../core/services/folder_picker_service.dart';
 import '../../core/utils/path_utils.dart';
 import '../../core/utils/size_formatter.dart';
+import '../project/project_commands.dart';
 import '../repository/repository_controller.dart';
 
 enum _FileContextAction { revealInExplorer, openWithDefaultApp }
@@ -21,6 +25,8 @@ class FileExplorerPanel extends StatefulWidget {
     required this.isActive,
     required this.controller,
     required this.showOutcome,
+    this.onRefreshRequested,
+    this.refreshCommandEnabled = true,
   });
 
   final ExplorerSide side;
@@ -30,6 +36,8 @@ class FileExplorerPanel extends StatefulWidget {
   final bool isActive;
   final RepositoryController controller;
   final ValueChanged<OperationOutcome> showOutcome;
+  final VoidCallback? onRefreshRequested;
+  final bool refreshCommandEnabled;
 
   @override
   State<FileExplorerPanel> createState() => _FileExplorerPanelState();
@@ -53,48 +61,76 @@ class _FileExplorerPanelState extends State<FileExplorerPanel> {
         : context.l10n.tr('rightExplorer');
     final selectedCount = widget.state.selectedPaths.length;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    final panelId = AccessibleIdentities.explorerPanel(widget.side.name);
+    return Semantics(
+      key: ValueKey(panelId),
+      identifier: panelId,
+      container: true,
+      explicitChildNodes: true,
+      selected: widget.isActive,
+      label: label,
+      value: _panelSemanticsValue(context, label),
       onTap: () => widget.controller.setActiveSide(widget.side),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: widget.isActive
-                ? colors.primary.withValues(alpha: 0.55)
-                : colors.outlineVariant,
-            width: widget.isActive ? 1.5 : 1,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: colors.shadow.withValues(
-                alpha: isDark
-                    ? (widget.isActive ? 0.28 : 0.16)
-                    : (widget.isActive ? 0.07 : 0.035),
+      child: GestureDetector(
+        excludeFromSemantics: true,
+        behavior: HitTestBehavior.opaque,
+        onTap: () => widget.controller.setActiveSide(widget.side),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: widget.isActive
+                  ? colors.primary.withValues(alpha: 0.55)
+                  : colors.outlineVariant,
+              width: widget.isActive ? 1.5 : 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: colors.shadow.withValues(
+                  alpha: isDark
+                      ? (widget.isActive ? 0.28 : 0.16)
+                      : (widget.isActive ? 0.07 : 0.035),
+                ),
+                blurRadius: widget.isActive ? 24 : 14,
+                offset: const Offset(0, 7),
               ),
-              blurRadius: widget.isActive ? 24 : 14,
-              offset: const Offset(0, 7),
-            ),
-          ],
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          children: [
-            _buildHeader(context, label, selectedCount),
-            Divider(height: 1, color: colors.outlineVariant),
-            _buildColumnHeader(context),
-            Divider(
-              height: 1,
-              color: colors.outlineVariant.withValues(alpha: 0.55),
-            ),
-            Expanded(child: _buildBody(context)),
-            _buildFooter(context, selectedCount),
-          ],
+            ],
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              _buildHeader(context, label, selectedCount),
+              Divider(height: 1, color: colors.outlineVariant),
+              _buildColumnHeader(context),
+              Divider(
+                height: 1,
+                color: colors.outlineVariant.withValues(alpha: 0.55),
+              ),
+              Expanded(child: _buildBody(context)),
+              _buildFooter(context, selectedCount),
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  String _panelSemanticsValue(BuildContext context, String label) {
+    final l10n = context.l10n;
+    final directory = widget.state.relativePath.isEmpty
+        ? repositoryBasename(widget.rootPath)
+        : widget.state.relativePath;
+    final stateLabel = widget.state.isLoading
+        ? l10n.tr('loading')
+        : widget.state.error != null
+        ? l10n.tr('unableToReadFolder')
+        : widget.state.entries.isEmpty
+        ? l10n.tr('noFilesHere')
+        : l10n.tr('items', {'count': widget.state.entries.length});
+    return '$label · $directory · $stateLabel · '
+        '${l10n.tr('selected', {'count': widget.state.selectedPaths.length})}';
   }
 
   Widget _buildHeader(BuildContext context, String label, int selectedCount) {
@@ -157,9 +193,14 @@ class _FileExplorerPanelState extends State<FileExplorerPanel> {
                     : () => widget.controller.goUp(widget.side),
               ),
               _HeaderIconButton(
+                key: ValueKey(
+                  'command:${ProjectCommandDefinition.refreshRepository.commandId}',
+                ),
                 icon: Icons.refresh_rounded,
                 tooltip: context.l10n.tr('refresh'),
-                onPressed: widget.controller.refresh,
+                onPressed: widget.refreshCommandEnabled
+                    ? widget.onRefreshRequested ?? widget.controller.refresh
+                    : null,
               ),
               _HeaderIconButton(
                 icon: Icons.deselect_rounded,
@@ -285,6 +326,7 @@ class _FileExplorerPanelState extends State<FileExplorerPanel> {
         itemBuilder: (context, index) {
           final entry = widget.state.entries[index];
           return _ExplorerRow(
+            side: widget.side,
             entry: entry,
             selected: widget.state.selectedPaths.contains(entry.relativePath),
             settings: widget.settings,
@@ -302,6 +344,12 @@ class _FileExplorerPanelState extends State<FileExplorerPanel> {
                     entry.relativePath,
                   )
                 : null,
+            onSemanticOpen: entry.isDirectory
+                ? () => widget.controller.navigate(
+                    widget.side,
+                    entry.relativePath,
+                  )
+                : () => _openFileWithDefaultApp(entry),
             onContextMenu: entry.isDirectory
                 ? null
                 : (position) => _showFileContextMenu(entry, position),
@@ -350,17 +398,28 @@ class _FileExplorerPanelState extends State<FileExplorerPanel> {
       ],
     );
     if (action == null || !mounted) return;
+    switch (action) {
+      case _FileContextAction.revealInExplorer:
+        await _performFileAction(entry, _systemFiles.revealFileInExplorer);
+      case _FileContextAction.openWithDefaultApp:
+        await _openFileWithDefaultApp(entry);
+    }
+  }
+
+  Future<void> _openFileWithDefaultApp(RepositoryEntry entry) {
+    return _performFileAction(entry, _systemFiles.openFileWithDefaultApp);
+  }
+
+  Future<void> _performFileAction(
+    RepositoryEntry entry,
+    Future<void> Function(String path) action,
+  ) async {
     final absolutePath = absoluteRepositoryPath(
       widget.rootPath,
       entry.relativePath,
     );
     try {
-      switch (action) {
-        case _FileContextAction.revealInExplorer:
-          await _systemFiles.revealFileInExplorer(absolutePath);
-        case _FileContextAction.openWithDefaultApp:
-          await _systemFiles.openFileWithDefaultApp(absolutePath);
-      }
+      await action(absolutePath);
     } catch (error) {
       if (mounted) {
         widget.showOutcome(
@@ -418,21 +477,25 @@ class _FileExplorerPanelState extends State<FileExplorerPanel> {
 
 class _ExplorerRow extends StatefulWidget {
   const _ExplorerRow({
+    required this.side,
     required this.entry,
     required this.selected,
     required this.settings,
     required this.onToggle,
     required this.onActivate,
     this.onOpen,
+    required this.onSemanticOpen,
     this.onContextMenu,
   });
 
+  final ExplorerSide side;
   final RepositoryEntry entry;
   final bool selected;
   final AppSettings settings;
   final VoidCallback onToggle;
   final VoidCallback onActivate;
   final VoidCallback? onOpen;
+  final VoidCallback onSemanticOpen;
   final ValueChanged<Offset>? onContextMenu;
 
   @override
@@ -447,111 +510,176 @@ class _ExplorerRowState extends State<_ExplorerRow> {
     final colors = Theme.of(context).colorScheme;
     final entry = widget.entry;
     final isDirectory = entry.kind == EntryKind.directory;
-    return MouseRegion(
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: (_) => widget.onActivate(),
-        onDoubleTap: widget.onOpen,
-        onSecondaryTapDown: widget.onContextMenu == null
-            ? null
-            : (details) => widget.onContextMenu!(details.globalPosition),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 110),
-          height: 39,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
-            color: widget.selected
-                ? colors.primary.withValues(alpha: 0.075)
-                : _hovered
-                ? colors.surfaceContainerLow
-                : Colors.transparent,
-            border: Border(
-              bottom: BorderSide(
-                color: colors.outlineVariant.withValues(alpha: 0.55),
-              ),
-            ),
-          ),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 30,
-                child: Checkbox(
-                  value: widget.selected,
-                  onChanged: (_) => widget.onToggle(),
-                  visualDensity: VisualDensity.compact,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  side: BorderSide(
-                    color: widget.selected ? colors.primary : colors.outline,
+    final rowId = AccessibleIdentities.explorerRow(
+      widget.side.name,
+      entry.relativePath,
+    );
+    return Focus(
+      debugLabel: 'explorer-row:$rowId',
+      onKeyEvent: _handleRowKeyEvent,
+      child: Semantics(
+        key: ValueKey(rowId),
+        identifier: rowId,
+        container: true,
+        excludeSemantics: true,
+        button: true,
+        selected: widget.selected,
+        label: entry.name,
+        value: _rowSemanticsValue(context, entry),
+        hint: isDirectory
+            ? context.l10n.tr('doubleClickAFolderToOpen')
+            : context.l10n.tr('openWithDefaultApp'),
+        onTap: widget.onToggle,
+        customSemanticsActions: {
+          CustomSemanticsAction(
+            label: context.l10n.tr(isDirectory ? 'open' : 'openWithDefaultApp'),
+          ): widget.onSemanticOpen,
+        },
+        child: MouseRegion(
+          onEnter: (_) => setState(() => _hovered = true),
+          onExit: (_) => setState(() => _hovered = false),
+          child: GestureDetector(
+            excludeFromSemantics: true,
+            behavior: HitTestBehavior.opaque,
+            onTapDown: (_) => widget.onActivate(),
+            onDoubleTap: widget.onOpen,
+            onSecondaryTapDown: widget.onContextMenu == null
+                ? null
+                : (details) => widget.onContextMenu!(details.globalPosition),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 110),
+              height: 39,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: widget.selected
+                    ? colors.primary.withValues(alpha: 0.075)
+                    : _hovered
+                    ? colors.surfaceContainerLow
+                    : Colors.transparent,
+                border: Border(
+                  bottom: BorderSide(
+                    color: colors.outlineVariant.withValues(alpha: 0.55),
                   ),
                 ),
               ),
-              const SizedBox(width: 5),
-              Container(
-                width: 25,
-                height: 25,
-                decoration: BoxDecoration(
-                  color: _entryColor(entry, isDirectory).withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Icon(
-                  _entryIcon(entry, isDirectory),
-                  size: 15,
-                  color: _entryColor(entry, isDirectory),
-                ),
-              ),
-              const SizedBox(width: 9),
-              Expanded(
-                child: Tooltip(
-                  message: entry.relativePath,
-                  child: Text(
-                    entry.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: isDirectory
-                          ? FontWeight.w600
-                          : FontWeight.w400,
-                      color: colors.onSurface,
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 30,
+                    child: Checkbox(
+                      value: widget.selected,
+                      onChanged: (_) => widget.onToggle(),
+                      visualDensity: VisualDensity.compact,
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      side: BorderSide(
+                        color: widget.selected
+                            ? colors.primary
+                            : colors.outline,
+                      ),
                     ),
                   ),
-                ),
-              ),
-              SizedBox(
-                width: 100,
-                child: Text(
-                  isDirectory || entry.size == null
-                      ? context.l10n.tr('folder')
-                      : formatFileSize(entry.size!, widget.settings),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    color: colors.onSurfaceVariant,
+                  const SizedBox(width: 5),
+                  Container(
+                    width: 25,
+                    height: 25,
+                    decoration: BoxDecoration(
+                      color: _entryColor(
+                        entry,
+                        isDirectory,
+                      ).withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Icon(
+                      _entryIcon(entry, isDirectory),
+                      size: 15,
+                      color: _entryColor(entry, isDirectory),
+                    ),
                   ),
-                ),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: Tooltip(
+                      message: entry.relativePath,
+                      child: Text(
+                        entry.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: isDirectory
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                          color: colors.onSurface,
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 100,
+                    child: Text(
+                      isDirectory || entry.size == null
+                          ? context.l10n.tr('folder')
+                          : formatFileSize(entry.size!, widget.settings),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 64,
+                    child: entry.statusCode.isEmpty
+                        ? const SizedBox.shrink()
+                        : _StatusBadge(code: entry.statusCode),
+                  ),
+                  if (isDirectory)
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      size: 16,
+                      color: _hovered ? colors.primary : colors.outline,
+                    )
+                  else
+                    const SizedBox(width: 16),
+                ],
               ),
-              SizedBox(
-                width: 64,
-                child: entry.statusCode.isEmpty
-                    ? const SizedBox.shrink()
-                    : _StatusBadge(code: entry.statusCode),
-              ),
-              if (isDirectory)
-                Icon(
-                  Icons.chevron_right_rounded,
-                  size: 16,
-                  color: _hovered ? colors.primary : colors.outline,
-                )
-              else
-                const SizedBox(width: 16),
-            ],
+            ),
           ),
         ),
       ),
     );
+  }
+
+  KeyEventResult _handleRowKeyEvent(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    if (event.logicalKey == LogicalKeyboardKey.enter ||
+        event.logicalKey == LogicalKeyboardKey.numpadEnter) {
+      widget.onActivate();
+      widget.onSemanticOpen();
+      return KeyEventResult.handled;
+    }
+    if (event.logicalKey == LogicalKeyboardKey.space) {
+      widget.onActivate();
+      widget.onToggle();
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  String _rowSemanticsValue(BuildContext context, RepositoryEntry entry) {
+    final l10n = context.l10n;
+    final side = l10n.tr(
+      widget.side == ExplorerSide.left ? 'leftExplorer' : 'rightExplorer',
+    );
+    final kind = l10n.tr(entry.isDirectory ? 'folder' : 'files');
+    final size = entry.size == null
+        ? l10n.tr('none')
+        : formatFileSize(entry.size!, widget.settings);
+    final status = entry.statusCode.isEmpty
+        ? l10n.tr('none')
+        : entry.statusCode;
+    return '$side · ${entry.relativePath} · $kind · '
+        '${l10n.tr('size')}: $size · ${l10n.tr('status')}: $status';
   }
 
   IconData _entryIcon(RepositoryEntry entry, bool isDirectory) {
@@ -648,6 +776,7 @@ class _StatusBadge extends StatelessWidget {
 
 class _HeaderIconButton extends StatelessWidget {
   const _HeaderIconButton({
+    super.key,
     required this.icon,
     required this.tooltip,
     required this.onPressed,

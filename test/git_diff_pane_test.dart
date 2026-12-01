@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:git_gui_expand/core/models/git_review.dart';
+import 'package:git_gui_expand/features/project/project_commands.dart';
 import 'package:git_gui_expand/features/review/git_change_badge.dart';
 import 'package:git_gui_expand/features/review/git_diff_pane.dart';
 import 'package:git_gui_expand/features/review/git_review_controller.dart';
@@ -185,6 +186,49 @@ void main() {
     await tester.pump();
     expect(list.controller!.offset, 0);
   });
+
+  testWidgets('selectable diff text keeps project clipboard commands out', (
+    tester,
+  ) async {
+    final document = GitDiffDocument(
+      path: _file.path,
+      scope: GitReviewScope.unstaged,
+      changeKind: GitChangeKind.modified,
+      availability: GitDiffAvailability.available,
+      hunks: const [
+        GitDiffHunk(
+          header: '@@ -1,1 +1,1 @@',
+          oldStart: 1,
+          oldCount: 1,
+          newStart: 1,
+          newCount: 1,
+          lines: [
+            GitDiffLine(
+              kind: GitDiffLineKind.context,
+              text: 'copyable diff text',
+              oldLineNumber: 1,
+              newLineNumber: 1,
+            ),
+          ],
+        ),
+      ],
+    );
+    final controller = await _controllerFor(document);
+    addTearDown(controller.dispose);
+    final invoked = <ProjectCommandId>[];
+    await _pumpPane(tester, controller, onCommandInvoked: invoked.add);
+
+    await tester.tap(find.text('copyable diff text'));
+    await tester.pump();
+    expect(projectCommandTextInteractionOwnsFocus(), isTrue);
+
+    await _sendControlShortcut(tester, LogicalKeyboardKey.keyC);
+    await _sendControlShortcut(tester, LogicalKeyboardKey.keyA);
+    await tester.sendKeyEvent(LogicalKeyboardKey.delete);
+    await tester.pump();
+
+    expect(invoked, isEmpty);
+  });
 }
 
 Future<GitReviewController> _controllerFor(GitDiffDocument document) async {
@@ -207,6 +251,7 @@ Future<void> _pumpPane(
   WidgetTester tester,
   GitReviewController controller, {
   bool autoLoad = false,
+  ValueChanged<ProjectCommandId>? onCommandInvoked,
 }) async {
   tester.view.physicalSize = const Size(1000, 640);
   tester.view.devicePixelRatio = 1;
@@ -215,18 +260,25 @@ Future<void> _pumpPane(
   if (autoLoad) {
     controller.refresh();
   }
+  Widget pane = GitDiffPane(controller: controller, labels: _labels);
+  if (onCommandInvoked != null) {
+    pane = ProjectCommandShortcutScope(onInvoke: onCommandInvoked, child: pane);
+  }
   await tester.pumpWidget(
     MaterialApp(
-      home: Scaffold(
-        body: SizedBox(
-          width: 900,
-          height: 560,
-          child: GitDiffPane(controller: controller, labels: _labels),
-        ),
-      ),
+      home: Scaffold(body: SizedBox(width: 900, height: 560, child: pane)),
     ),
   );
   await tester.pump();
+}
+
+Future<void> _sendControlShortcut(
+  WidgetTester tester,
+  LogicalKeyboardKey key,
+) async {
+  await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+  await tester.sendKeyEvent(key);
+  await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
 }
 
 const _labels = GitDiffPaneLabels(

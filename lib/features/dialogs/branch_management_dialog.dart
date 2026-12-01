@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../core/accessibility/accessible_identity.dart';
+import '../../core/accessibility/accessible_identities.dart';
 import '../../core/localization/app_localizations.dart';
+import '../../core/models/git_capability_contract.dart';
 import '../repository/repository_controller.dart';
 import 'operation_plan_dialog.dart';
 
@@ -99,10 +102,16 @@ class _BranchManagementDialogState extends State<BranchManagementDialog> {
           Icon(Icons.account_tree_outlined, color: colors.primary),
           const SizedBox(width: 9),
           Expanded(child: Text(l10n.tr('branchManagement'))),
-          IconButton(
-            onPressed: _loading || _busy ? null : _loadBranches,
-            tooltip: l10n.tr('refreshBranches'),
-            icon: const Icon(Icons.refresh_rounded, size: 18),
+          AccessibleIdentity(
+            identifier: AccessibleIdentities.dialogAction(
+              'branch-management',
+              'refresh',
+            ),
+            child: IconButton(
+              onPressed: _loading || _busy ? null : _loadBranches,
+              tooltip: l10n.tr('refreshBranches'),
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+            ),
           ),
         ],
       ),
@@ -200,54 +209,90 @@ class _BranchManagementDialogState extends State<BranchManagementDialog> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                FilledButton.icon(
-                  onPressed: _busy
-                      ? null
-                      : () => _runAction(
-                          () => widget.controller.createBranch(
-                            _nameController.text,
-                          ),
-                        ),
-                  icon: const Icon(Icons.add_rounded, size: 17),
-                  label: Text(l10n.tr('createBranch')),
-                ),
-                OutlinedButton.icon(
-                  onPressed: _busy || selected == null
-                      ? null
-                      : () => _runAction(
-                          () => widget.controller.switchBranch(selected),
-                        ),
-                  icon: const Icon(Icons.swap_horiz_rounded, size: 17),
-                  label: Text(l10n.tr('switchBranch')),
-                ),
-                OutlinedButton.icon(
-                  onPressed: _busy || selected == null
-                      ? null
-                      : () => _runAction(
-                          () => widget.controller.renameBranch(
-                            selected,
-                            _nameController.text,
-                          ),
-                        ),
-                  icon: const Icon(
-                    Icons.drive_file_rename_outline_rounded,
-                    size: 17,
+                AccessibleIdentity(
+                  identifier: AccessibleIdentities.dialogAction(
+                    'branch-management',
+                    'create',
                   ),
-                  label: Text(l10n.tr('renameBranch')),
-                ),
-                OutlinedButton.icon(
-                  onPressed: _busy || selected == null
-                      ? null
-                      : () => _runAction(
-                          () => widget.controller.deleteBranch(
-                            selected,
-                            force: _forceDelete,
+                  child: FilledButton.icon(
+                    key: ValueKey(
+                      gitCapabilityById('branch.create').visibleEntryKey,
+                    ),
+                    onPressed: _busy
+                        ? null
+                        : () => _runAction(
+                            () => widget.controller.createBranch(
+                              _nameController.text,
+                            ),
                           ),
-                        ),
-                  icon: const Icon(Icons.delete_outline_rounded, size: 17),
-                  label: Text(l10n.tr('deleteBranch')),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: colors.error,
+                    icon: const Icon(Icons.add_rounded, size: 17),
+                    label: Text(l10n.tr('createBranch')),
+                  ),
+                ),
+                AccessibleIdentity(
+                  identifier: AccessibleIdentities.dialogAction(
+                    'branch-management',
+                    'switch',
+                  ),
+                  child: OutlinedButton.icon(
+                    key: ValueKey(
+                      gitCapabilityById('branch.switch').visibleEntryKey,
+                    ),
+                    onPressed: _busy || selected == null
+                        ? null
+                        : () => _runAction(
+                            () => widget.controller.switchBranch(selected),
+                          ),
+                    icon: const Icon(Icons.swap_horiz_rounded, size: 17),
+                    label: Text(l10n.tr('switchBranch')),
+                  ),
+                ),
+                AccessibleIdentity(
+                  identifier: AccessibleIdentities.dialogAction(
+                    'branch-management',
+                    'rename',
+                  ),
+                  child: OutlinedButton.icon(
+                    key: ValueKey(
+                      gitCapabilityById('branch.rename').visibleEntryKey,
+                    ),
+                    onPressed: _busy || selected == null
+                        ? null
+                        : () => _runAction(
+                            () => widget.controller.renameBranch(
+                              selected,
+                              _nameController.text,
+                            ),
+                          ),
+                    icon: const Icon(
+                      Icons.drive_file_rename_outline_rounded,
+                      size: 17,
+                    ),
+                    label: Text(l10n.tr('renameBranch')),
+                  ),
+                ),
+                AccessibleIdentity(
+                  identifier: AccessibleIdentities.dialogAction(
+                    'branch-management',
+                    'delete',
+                  ),
+                  child: OutlinedButton.icon(
+                    key: ValueKey(
+                      gitCapabilityById('branch.delete').visibleEntryKey,
+                    ),
+                    onPressed: _busy || selected == null
+                        ? null
+                        : () => _runAction(
+                            () => widget.controller.deleteBranch(
+                              selected,
+                              force: _forceDelete,
+                            ),
+                          ),
+                    icon: const Icon(Icons.delete_outline_rounded, size: 17),
+                    label: Text(l10n.tr('deleteBranch')),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: colors.error,
+                    ),
                   ),
                 ),
               ],
@@ -270,9 +315,15 @@ class _BranchManagementDialogState extends State<BranchManagementDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: _busy ? null : () => Navigator.pop(context),
-          child: Text(l10n.tr('close')),
+        AccessibleIdentity(
+          identifier: AccessibleIdentities.dialogAction(
+            'branch-management',
+            'close',
+          ),
+          child: TextButton(
+            onPressed: _busy ? null : () => Navigator.pop(context),
+            child: Text(l10n.tr('close')),
+          ),
         ),
       ],
     );

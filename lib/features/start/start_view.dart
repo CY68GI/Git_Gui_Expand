@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/models/recent_repository.dart';
 import '../../core/utils/path_utils.dart';
+import '../../core/widgets/git_capability_anchor.dart';
 
 class StartView extends StatelessWidget {
   const StartView({
@@ -129,24 +130,30 @@ class StartView extends StatelessWidget {
                           backgroundColor: colors.primary,
                         ),
                       ),
-                      OutlinedButton.icon(
-                        onPressed: isOpening || !isGitAvailable
-                            ? null
-                            : onOpenEmptyFolder,
-                        icon: const Icon(Icons.create_new_folder_outlined),
-                        label: Text(l10n.tr('openEmptyFolder')),
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(180, 52),
+                      GitCapabilityAnchor(
+                        capabilityId: 'repository.init',
+                        child: OutlinedButton.icon(
+                          onPressed: isOpening || !isGitAvailable
+                              ? null
+                              : onOpenEmptyFolder,
+                          icon: const Icon(Icons.create_new_folder_outlined),
+                          label: Text(l10n.tr('openEmptyFolder')),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(180, 52),
+                          ),
                         ),
                       ),
-                      OutlinedButton.icon(
-                        onPressed: isOpening || !isGitAvailable
-                            ? null
-                            : onCloneRepository,
-                        icon: const Icon(Icons.download_rounded),
-                        label: Text(l10n.tr('cloneGitRepository')),
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(180, 52),
+                      GitCapabilityAnchor(
+                        capabilityId: 'repository.clone',
+                        child: OutlinedButton.icon(
+                          onPressed: isOpening || !isGitAvailable
+                              ? null
+                              : onCloneRepository,
+                          icon: const Icon(Icons.download_rounded),
+                          label: Text(l10n.tr('cloneGitRepository')),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(180, 52),
+                          ),
                         ),
                       ),
                     ],

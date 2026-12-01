@@ -1977,6 +1977,12 @@ abstract class AppL10n {
   /// **'Select an item to rename.'**
   String get selectAnItemToRename;
 
+  /// No description provided for @selectAllItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all entries'**
+  String get selectAllItems;
+
   /// No description provided for @selectExactlyOneItemToRename.
   ///
   /// In en, this message translates to:
@@ -2024,6 +2030,30 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Settings data directory'**
   String get settingsDataDirectory;
+
+  /// No description provided for @managedGitRuntimeLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Managed Git runtime location'**
+  String get managedGitRuntimeLocation;
+
+  /// No description provided for @checkStorageAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Check storage write access'**
+  String get checkStorageAccess;
+
+  /// No description provided for @portableStorageReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Portable storage locations are writable.'**
+  String get portableStorageReady;
+
+  /// No description provided for @portableStorageWriteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot write portable storage at {path}: {error}. Repository-local fallback is disabled.'**
+  String portableStorageWriteFailed(String path, String error);
 
   /// No description provided for @showInFileExplorer.
   ///
@@ -2867,6 +2897,18 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Select the dangerous-operation acknowledgement before executing.'**
   String get planDangerousAcknowledgmentRequired;
+
+  /// No description provided for @planRemoteWriteTargetsMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote-write targets are missing or invalid. Remove and re-add the remote operation.'**
+  String get planRemoteWriteTargetsMissing;
+
+  /// No description provided for @planScopedApprovalRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This operation requires approval tied to the currently displayed plan. Reopen the confirmation before executing.'**
+  String get planScopedApprovalRequired;
 
   /// No description provided for @planStateChanged.
   ///
@@ -4395,11 +4437,41 @@ abstract class AppL10n {
   /// **'Local Branch'**
   String get localBranch;
 
+  /// No description provided for @dangerous.
+  ///
+  /// In en, this message translates to:
+  /// **'Dangerous'**
+  String get dangerous;
+
   /// No description provided for @remote.
   ///
   /// In en, this message translates to:
   /// **'Remote'**
   String get remote;
+
+  /// No description provided for @remoteRef.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote ref'**
+  String get remoteRef;
+
+  /// No description provided for @remoteWriteOperation.
+  ///
+  /// In en, this message translates to:
+  /// **'Operation'**
+  String get remoteWriteOperation;
+
+  /// No description provided for @remoteWriteForce.
+  ///
+  /// In en, this message translates to:
+  /// **'Force behavior'**
+  String get remoteWriteForce;
+
+  /// No description provided for @remoteWriteHistoryReplacement.
+  ///
+  /// In en, this message translates to:
+  /// **'History replacement'**
+  String get remoteWriteHistoryReplacement;
 
   /// No description provided for @selectReviewScope.
   ///
@@ -4454,6 +4526,198 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Unknown'**
   String get changeUnknown;
+
+  /// No description provided for @commandPalette.
+  ///
+  /// In en, this message translates to:
+  /// **'Command palette'**
+  String get commandPalette;
+
+  /// No description provided for @workspaceDiagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace diagnostics'**
+  String get workspaceDiagnostics;
+
+  /// No description provided for @openRepositoryFromTheWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a Git repository from the workspace.'**
+  String get openRepositoryFromTheWorkspace;
+
+  /// No description provided for @cutSelectedExplorerEntriesIntoTheOperationClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut the selected explorer entries into the operation clipboard.'**
+  String get cutSelectedExplorerEntriesIntoTheOperationClipboard;
+
+  /// No description provided for @copySelectedExplorerEntriesIntoTheOperationClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the selected explorer entries into the operation clipboard.'**
+  String get copySelectedExplorerEntriesIntoTheOperationClipboard;
+
+  /// No description provided for @pasteClipboardEntriesIntoTheActiveExplorer.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste clipboard entries into the active explorer.'**
+  String get pasteClipboardEntriesIntoTheActiveExplorer;
+
+  /// No description provided for @renameTheSingleSelectedExplorerEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename the single selected explorer entry.'**
+  String get renameTheSingleSelectedExplorerEntry;
+
+  /// No description provided for @deleteSelectedExplorerEntriesThroughTheOperationPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the selected explorer entries through the operation plan.'**
+  String get deleteSelectedExplorerEntriesThroughTheOperationPlan;
+
+  /// No description provided for @refreshRepositoryStatusExplorerAndSyncState.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh repository status, explorer contents, and synchronization state.'**
+  String get refreshRepositoryStatusExplorerAndSyncState;
+
+  /// No description provided for @selectEveryEntryInTheActiveExplorer.
+  ///
+  /// In en, this message translates to:
+  /// **'Select every entry in the active explorer.'**
+  String get selectEveryEntryInTheActiveExplorer;
+
+  /// No description provided for @addTheCurrentBranchPushToTheOperationPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the current branch push to the operation plan.'**
+  String get addTheCurrentBranchPushToTheOperationPlan;
+
+  /// No description provided for @searchAvailableWorkspaceCommandsAndShortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Search available workspace commands and shortcuts.'**
+  String get searchAvailableWorkspaceCommandsAndShortcuts;
+
+  /// No description provided for @previewAndCopyReadOnlyWorkspaceDiagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview and copy read-only workspace diagnostics.'**
+  String get previewAndCopyReadOnlyWorkspaceDiagnostics;
+
+  /// No description provided for @searchWorkspaceCommands.
+  ///
+  /// In en, this message translates to:
+  /// **'Search workspace commands'**
+  String get searchWorkspaceCommands;
+
+  /// No description provided for @commandPaletteHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by command name, stable ID, or shortcut.'**
+  String get commandPaletteHelp;
+
+  /// No description provided for @noMatchingCommands.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching commands.'**
+  String get noMatchingCommands;
+
+  /// No description provided for @commandAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get commandAvailable;
+
+  /// No description provided for @commandUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get commandUnavailable;
+
+  /// No description provided for @commandUnavailableWhileDialogOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable while a dialog is open.'**
+  String get commandUnavailableWhileDialogOpen;
+
+  /// No description provided for @commandUnavailableWhileTextFocused.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable while text is being edited or selected.'**
+  String get commandUnavailableWhileTextFocused;
+
+  /// No description provided for @shortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortcut'**
+  String get shortcut;
+
+  /// No description provided for @openCommandPalette.
+  ///
+  /// In en, this message translates to:
+  /// **'Open command palette (Ctrl+K)'**
+  String get openCommandPalette;
+
+  /// No description provided for @diagnosticsPreviewDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the exact read-only snapshot before copying it for troubleshooting.'**
+  String get diagnosticsPreviewDescription;
+
+  /// No description provided for @diagnosticsReadOnlyNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This preview cannot execute or modify any pending operation.'**
+  String get diagnosticsReadOnlyNotice;
+
+  /// No description provided for @copyDiagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy diagnostics'**
+  String get copyDiagnostics;
+
+  /// No description provided for @diagnosticsCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace diagnostics copied.'**
+  String get diagnosticsCopied;
+
+  /// No description provided for @diagnosticsCopyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to copy workspace diagnostics: {error}'**
+  String diagnosticsCopyFailed(String error);
+
+  /// No description provided for @changelog0120Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessible command palette and read-only diagnostics'**
+  String get changelog0120Title;
+
+  /// No description provided for @changelog0120ItemSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Added stable semantic identities and keyboard operation for both explorers, dialogs, review controls, and operation-plan actions.'**
+  String get changelog0120ItemSemantics;
+
+  /// No description provided for @changelog0120ItemPalette.
+  ///
+  /// In en, this message translates to:
+  /// **'Added a searchable Ctrl+K command palette with keyboard navigation, shortcuts, availability, and localized disabled reasons.'**
+  String get changelog0120ItemPalette;
+
+  /// No description provided for @changelog0120ItemDiagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Added an explicitly invoked read-only workspace diagnostic preview with credential redaction and exact-text copying.'**
+  String get changelog0120ItemDiagnostics;
+
+  /// No description provided for @changelog0120ItemSafety.
+  ///
+  /// In en, this message translates to:
+  /// **'Added screen-reader announcements for validation, progress, results, and unavailable commands while preserving every safety confirmation.'**
+  String get changelog0120ItemSafety;
 
   /// No description provided for @changelog0110Title.
   ///

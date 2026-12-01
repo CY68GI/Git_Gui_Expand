@@ -14,6 +14,7 @@ import '../../core/models/recent_repository.dart';
 import '../../core/models/repository_sync.dart';
 import '../../core/models/settings_models.dart';
 import '../../core/services/app_log_service.dart';
+import '../../core/services/app_storage_service.dart';
 import '../../core/services/git_runtime_service.dart';
 import '../../core/services/git_service.dart';
 import '../../core/services/recent_repositories_service.dart';
@@ -91,7 +92,8 @@ class GitMetadataClearInspection {
   final List<GitRemote> remotes;
 }
 
-class RepositoryController extends ChangeNotifier implements OperationPlanHost {
+class RepositoryController extends ChangeNotifier
+    implements RevisionedOperationPlanHost {
   RepositoryController({
     SettingsService? settingsService,
     GitService? gitService,
@@ -136,9 +138,35 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
   @override
   List<PlannedRepositoryOperation> pendingOperations = const [];
   int _operationSequence = 0;
+  int _planRevision = 0;
   RepositoryStateSnapshot? _planBaseline;
   RepositoryStateSnapshot? _runtimeBaseline;
   bool _isCapturingPlan = false;
+
+  @override
+  String get pendingPlanRevision {
+    final fingerprint = Object.hashAll(
+      pendingOperations.map(
+        (operation) => Object.hash(
+          operation.id,
+          operation.kind,
+          operation.title,
+          operation.description,
+          operation.isDangerous,
+          operation.strongConfirmationText,
+          operation.hazardId,
+          Object.hashAll(operation.remoteWriteTargets),
+          operation.precondition,
+          Object.hashAll(operation.affectedPaths),
+        ),
+      ),
+    );
+    return 'plan-revision-$_planRevision-$fingerprint';
+  }
+
+  void _bumpPlanRevision() {
+    _planRevision += 1;
+  }
 
   Future<List<GitReviewFile>> reviewFilesForScope(GitReviewScope scope) async {
     final git = _git;
@@ -164,6 +192,7 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
   }
 
   GitService? get git => _git;
+  AppStorageService get storage => _settingsService.storage;
   GitRuntimeManager get gitRuntime => _gitRuntime;
   GitRuntimeStatus get gitRuntimeStatus => _gitRuntime.status;
   bool get isGitAvailable =>
@@ -435,6 +464,7 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
         isDangerous: true,
         isExclusive: true,
         strongConfirmationText: 'CLEAR GIT',
+        hazardId: 'git-metadata-clear',
       ),
     );
   }
@@ -726,6 +756,7 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
     pendingOperations = List.unmodifiable(
       pendingOperations.where((item) => item.id != id),
     );
+    _bumpPlanRevision();
     if (pendingOperations.isEmpty) {
       _resetPlanBaselines();
     }
@@ -757,6 +788,7 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
     }
     final count = pendingOperations.length;
     pendingOperations = const [];
+    _bumpPlanRevision();
     _resetPlanBaselines();
     _log.infoEvent('plan', 'plan.clear', details: {'count': '$count'});
     notifyListeners();
@@ -773,9 +805,41 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
   Future<void> recoverFromSafetyRejection() async {
     if (isBusy) return;
     pendingOperations = const [];
+    _bumpPlanRevision();
     _resetPlanBaselines();
     notifyListeners();
     await refresh();
+  }
+
+  @override
+  void recordPlanConsentRejected({
+    required String approvedPlanRevision,
+    required String reason,
+  }) {
+    final currentRevision = pendingPlanRevision;
+    if (approvedPlanRevision != currentRevision) {
+      _log.warningEvent(
+        'plan',
+        'plan.approval.rejection.stale',
+        details: {
+          'requestId': approvedPlanRevision,
+          'currentRevision': currentRevision,
+          'reason': reason,
+        },
+      );
+      return;
+    }
+    final operations = List<PlannedRepositoryOperation>.of(pendingOperations);
+    _log.detailEvent(
+      'plan',
+      'plan.approval.rejected',
+      details: {
+        'requestId': approvedPlanRevision,
+        'reason': reason,
+        ..._sanitizedRemoteTargetDetails(operations),
+      },
+    );
+    _bumpPlanRevision();
   }
 
   @override
@@ -783,6 +847,37 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
     required bool confirmedDangerous,
     String? strongConfirmationText,
     void Function(OperationPlanProgress progress)? onProgress,
+  }) {
+    return _executePendingOperations(
+      confirmedDangerous: confirmedDangerous,
+      strongConfirmationText: strongConfirmationText,
+      onProgress: onProgress,
+    );
+  }
+
+  @override
+  Future<OperationPlanResult> executeApprovedOperations({
+    required bool confirmedDangerous,
+    required String approvedPlanRevision,
+    required Set<String> acknowledgedHazardIds,
+    String? strongConfirmationText,
+    void Function(OperationPlanProgress progress)? onProgress,
+  }) {
+    return _executePendingOperations(
+      confirmedDangerous: confirmedDangerous,
+      strongConfirmationText: strongConfirmationText,
+      onProgress: onProgress,
+      approvedPlanRevision: approvedPlanRevision,
+      acknowledgedHazardIds: acknowledgedHazardIds,
+    );
+  }
+
+  Future<OperationPlanResult> _executePendingOperations({
+    required bool confirmedDangerous,
+    String? strongConfirmationText,
+    void Function(OperationPlanProgress progress)? onProgress,
+    String? approvedPlanRevision,
+    Set<String>? acknowledgedHazardIds,
   }) async {
     if (!hasRepository) {
       return OperationPlanResult(
@@ -813,6 +908,69 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
     }
 
     final operations = List<PlannedRepositoryOperation>.of(pendingOperations);
+    final requestId = approvedPlanRevision ?? pendingPlanRevision;
+    final requiresPlanScopedApproval = operations.any(
+      (operation) =>
+          operation.isDangerous || operation.requiresRemoteWriteConsent,
+    );
+    if (approvedPlanRevision == null && requiresPlanScopedApproval) {
+      _log.warningEvent(
+        'plan',
+        'plan.approval.required',
+        details: {'revision': pendingPlanRevision},
+      );
+      return OperationPlanResult(
+        isSuccess: false,
+        message: RuntimeMessages.messageFor('planScopedApprovalRequired'),
+        completed: 0,
+        total: operations.length,
+        remaining: operations,
+      );
+    }
+    if (approvedPlanRevision != null &&
+        approvedPlanRevision != pendingPlanRevision) {
+      _log.warningEvent(
+        'plan',
+        'plan.approval.stale',
+        details: {
+          'approvedRevision': approvedPlanRevision,
+          'currentRevision': pendingPlanRevision,
+        },
+      );
+      return OperationPlanResult(
+        isSuccess: false,
+        message: RuntimeMessages.messageFor('planStateChanged'),
+        completed: 0,
+        total: operations.length,
+        remaining: operations,
+      );
+    }
+
+    final invalidRemoteTargets =
+        approvedPlanRevision != null &&
+        operations.any(
+          (operation) =>
+              operation.requiresRemoteWriteConsent &&
+              (operation.remoteWriteTargets.isEmpty ||
+                  operation.remoteWriteTargets.any(
+                    (target) => target.validationIssues().isNotEmpty,
+                  )),
+        );
+    if (invalidRemoteTargets) {
+      _log.warningEvent(
+        'plan',
+        'plan.approval.remoteTargets.missing',
+        details: {'revision': pendingPlanRevision},
+      );
+      return OperationPlanResult(
+        isSuccess: false,
+        message: RuntimeMessages.messageFor('planRemoteWriteTargetsMissing'),
+        completed: 0,
+        total: operations.length,
+        remaining: operations,
+      );
+    }
+
     final strongOperation = operations
         .where((operation) => operation.strongConfirmationText != null)
         .firstOrNull;
@@ -836,8 +994,26 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
         remaining: operations,
       );
     }
-    if (operations.any((operation) => operation.isDangerous) &&
-        !confirmedDangerous) {
+    final dangerousOperations = operations
+        .where((operation) => operation.isDangerous)
+        .toList(growable: false);
+    final dangerousHazardIds = dangerousOperations
+        .map((operation) => operation.hazardId)
+        .toList(growable: false);
+    final hasInvalidHazardIdentity =
+        dangerousHazardIds.any((hazardId) => hazardId == null) ||
+        dangerousHazardIds.whereType<String>().toSet().length !=
+            dangerousHazardIds.length;
+    final missingHazards =
+        dangerousOperations.isNotEmpty &&
+        (!confirmedDangerous ||
+            acknowledgedHazardIds == null ||
+            hasInvalidHazardIdentity ||
+            dangerousOperations.any(
+              (operation) =>
+                  !acknowledgedHazardIds.contains(operation.hazardId),
+            ));
+    if (missingHazards) {
       _log.warningEvent('plan', 'plan.preflight.dangerousConfirmation.missing');
       return OperationPlanResult(
         isSuccess: false,
@@ -850,6 +1026,20 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
       );
     }
 
+    _log.detailEvent(
+      'plan',
+      'plan.approval.accepted',
+      details: {
+        'requestId': requestId,
+        'revision': requestId,
+        'hazardIds': dangerousOperations
+            .map((operation) => operation.hazardId ?? '')
+            .join(','),
+        ..._sanitizedRemoteTargetDetails(operations),
+      },
+    );
+    _bumpPlanRevision();
+
     isBusy = true;
     isExecutingPlan = true;
     notifyListeners();
@@ -860,7 +1050,10 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
         _log.warningEvent(
           'plan',
           'plan.preflight.state.changed',
-          details: {'validation': preflight.summary.replaceAll('\n', ' | ')},
+          details: {
+            'requestId': requestId,
+            'validation': preflight.summary.replaceAll('\n', ' | '),
+          },
         );
         return OperationPlanResult(
           isSuccess: false,
@@ -875,7 +1068,11 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
       _log.infoEvent(
         'plan',
         'plan.execute.started',
-        details: {'count': '${operations.length}'},
+        details: {
+          'requestId': requestId,
+          'count': '${operations.length}',
+          ..._sanitizedRemoteTargetDetails(operations),
+        },
       );
       for (var index = 0; index < operations.length; index++) {
         final operation = operations[index];
@@ -887,6 +1084,7 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
               'plan',
               'plan.execute.stepPreflight.changed',
               details: {
+                'requestId': requestId,
                 'step': '${index + 1}',
                 'validation': stepValidation.summary.replaceAll('\n', ' | '),
               },
@@ -910,6 +1108,7 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
           'plan',
           'plan.execute.step.started',
           details: {
+            'requestId': requestId,
             'step': '${index + 1}',
             'total': '${operations.length}',
             'kind': operation.kind.name,
@@ -931,6 +1130,7 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
               'plan',
               'plan.execute.stepFinalPreflight.changed',
               details: {
+                'requestId': requestId,
                 'step': '${index + 1}',
                 'validation': finalStepValidation.summary.replaceAll(
                   '\n',
@@ -958,6 +1158,7 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
             'plan',
             'plan.execute.step.failed',
             details: {
+              'requestId': requestId,
               'step': '${index + 1}',
               'kind': operation.kind.name,
               'error': outcome.message.eventId,
@@ -994,6 +1195,7 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
           'plan',
           'plan.execute.step.completed',
           details: {
+            'requestId': requestId,
             'step': '${index + 1}',
             'kind': operation.kind.name,
             'outcomeKey': outcome.message.key,
@@ -1005,7 +1207,7 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
       _log.infoEvent(
         'plan',
         'plan.execute.completed',
-        details: {'count': '$completed'},
+        details: {'requestId': requestId, 'count': '$completed'},
       );
       return OperationPlanResult(
         isSuccess: true,
@@ -1026,7 +1228,7 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
       _log.errorEvent(
         'plan',
         'plan.execute.failed',
-        details: {'error': '$_cleanError(error)'},
+        details: {'requestId': requestId, 'error': '$_cleanError(error)'},
       );
       return OperationPlanResult(
         isSuccess: false,
@@ -1139,10 +1341,15 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
         remote: operation.precondition?.remote,
       );
       _operationSequence += 1;
+      final queuedId =
+          '${DateTime.now().microsecondsSinceEpoch}-$_operationSequence';
+      final hazardId = operation.hazardId == null
+          ? null
+          : '${operation.hazardId}:$queuedId';
       pendingOperations = List.unmodifiable([
         ...pendingOperations,
         PlannedRepositoryOperation(
-          id: '${DateTime.now().microsecondsSinceEpoch}-$_operationSequence',
+          id: queuedId,
           kind: operation.kind,
           title: operation.title,
           description: operation.description,
@@ -1150,10 +1357,13 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
           isDangerous: operation.isDangerous,
           isExclusive: operation.isExclusive,
           strongConfirmationText: operation.strongConfirmationText,
+          hazardId: hazardId,
+          remoteWriteTargets: operation.remoteWriteTargets,
           precondition: precondition,
           affectedPaths: operation.affectedPaths,
         ),
       ]);
+      _bumpPlanRevision();
       _planBaseline ??= globalSnapshot;
       _log.infoEvent(
         'plan',
@@ -1381,6 +1591,7 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
         ),
         run: () => _applyDelete(paths),
         isDangerous: true,
+        hazardId: 'file-delete',
         affectedPaths: paths,
       ),
     );
@@ -1678,6 +1889,7 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
         ),
         run: () => _applyDeleteBranch(trimmed, force: force),
         isDangerous: true,
+        hazardId: force ? 'branch-delete-force' : 'branch-delete',
       ),
     );
   }
@@ -1849,6 +2061,7 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
         action: () => _git!.dropStash(selector),
       ),
       isDangerous: true,
+      hazardId: 'stash-drop',
     );
   }
 
@@ -1859,6 +2072,7 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
     required LocalizedMessage description,
     required Future<OperationOutcome> Function() run,
     bool isDangerous = false,
+    String? hazardId,
   }) async {
     if (_git == null || isBusy) {
       return OperationOutcome.failure(
@@ -1878,6 +2092,7 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
         description: description,
         run: run,
         isDangerous: isDangerous,
+        hazardId: hazardId,
       ),
     );
   }
@@ -1927,7 +2142,15 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
         RuntimeMessages.messageFor('operationInProgress'),
       );
     }
+    if (remotes.isEmpty) {
+      remotes = await _git!.remotes();
+    }
     final branchLabel = branch;
+    final upstreamRemote = syncState?.hasUpstream == true
+        ? syncState!.upstreamRemote
+        : (remotes.where((remote) => remote.name == 'origin').firstOrNull ??
+                  remotes.firstOrNull)
+              ?.name;
     return _queueOperation(
       PlannedRepositoryOperation(
         id: '',
@@ -1937,6 +2160,14 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
           parameters: branchLabel.isEmpty ? const {} : {'branch': branchLabel},
         ),
         description: RuntimeMessages.messageFor('planDescriptionPushCurrent'),
+        remoteWriteTargets: upstreamRemote == null
+            ? const []
+            : [
+                _remoteWriteTarget(
+                  upstreamRemote,
+                  operation: 'push-current-branch',
+                ),
+              ],
         run: _applyPushCurrentBranch,
       ),
     );
@@ -2409,6 +2640,10 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
         RuntimeMessages.messageFor('operationInProgress'),
       );
     }
+    if (!remotes.any((remote) => remote.name == name)) {
+      remotes = await _git!.remotes();
+    }
+    final target = _remoteWriteTarget(name, operation: 'push-remote');
     return _queueOperation(
       PlannedRepositoryOperation(
         id: '',
@@ -2421,6 +2656,7 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
           'planDescriptionPushRemote',
           parameters: {'remote': name, 'branch': branch},
         ),
+        remoteWriteTargets: [target],
         run: () => _applyPushToRemote(name),
       ),
     );
@@ -2463,6 +2699,7 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
         RuntimeMessages.messageFor('operationInProgress'),
       );
     }
+    remotes = await _git!.remotes();
     if (remotes.isEmpty) {
       return OperationOutcome.failure(
         RuntimeMessages.messageFor('noRemotesConfigured'),
@@ -2481,6 +2718,11 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
           'planDescriptionPushAllRemotes',
           parameters: {'remotes': names.join(' | ')},
         ),
+        remoteWriteTargets: names
+            .map(
+              (name) => _remoteWriteTarget(name, operation: 'push-all-remotes'),
+            )
+            .toList(growable: false),
         run: () => _applyPushToAllRemotes(names),
       ),
     );
@@ -2597,6 +2839,17 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
         isDangerous: true,
         isExclusive: true,
         strongConfirmationText: preview.confirmationText,
+        hazardId: 'remote-history-clear',
+        remoteWriteTargets: [
+          RemoteWriteTarget(
+            remoteName: preview.remoteName,
+            destination: preview.projectName,
+            refName: preview.targetBranch,
+            operation: 'clear-remote-history',
+            force: true,
+            replacesHistory: true,
+          ),
+        ],
       ),
     );
   }
@@ -3035,6 +3288,52 @@ class RepositoryController extends ChangeNotifier implements OperationPlanHost {
       );
       return null;
     }
+  }
+
+  RemoteWriteTarget _remoteWriteTarget(
+    String remoteName, {
+    required String operation,
+    String? refName,
+    bool force = false,
+    bool replacesHistory = false,
+  }) {
+    final remote = remotes.where((item) => item.name == remoteName).firstOrNull;
+    final destination = remote == null
+        ? remoteName
+        : GitRemote.maskRemoteUrl(remote.effectiveUrl);
+    final resolvedRef = (refName ?? branch).trim();
+    return RemoteWriteTarget(
+      remoteName: remoteName,
+      destination: destination,
+      refName: resolvedRef.isEmpty ? 'HEAD' : resolvedRef,
+      operation: operation,
+      force: force,
+      replacesHistory: replacesHistory,
+    );
+  }
+
+  Map<String, String> _sanitizedRemoteTargetDetails(
+    List<PlannedRepositoryOperation> operations,
+  ) {
+    final details = <String, String>{};
+    var index = 0;
+    for (final operation in operations) {
+      for (final target in operation.remoteWriteTargets) {
+        final prefix = 'target${index + 1}_';
+        details
+          ..['${prefix}Remote'] = target.remoteName
+          ..['${prefix}Destination'] = GitRemote.maskRemoteUrl(
+            target.destination,
+          )
+          ..['${prefix}Ref'] = target.refName
+          ..['${prefix}Operation'] = target.operation
+          ..['${prefix}Force'] = '${target.force}'
+          ..['${prefix}ReplacesHistory'] = '${target.replacesHistory}';
+        details['target${index + 1}_kind'] = operation.kind.name;
+        index += 1;
+      }
+    }
+    return details;
   }
 
   void _setPanel(ExplorerSide side, ExplorerPanelState next) {

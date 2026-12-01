@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../core/accessibility/accessible_identity.dart';
+import '../../core/accessibility/accessible_identities.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/localization/localized_message.dart';
 import '../../core/localization/runtime_messages.dart';
+import '../../core/models/git_capability_contract.dart';
 import '../../core/models/git_remote.dart';
 import '../repository/repository_controller.dart';
 import 'operation_plan_dialog.dart';
@@ -118,50 +121,77 @@ class _RemoteManagementDialogState extends State<RemoteManagementDialog> {
                       ],
                     ),
                   ),
-                  OutlinedButton.icon(
-                    onPressed: controller.isBusy || _inspectingClear
-                        ? null
-                        : _showOperationPlan,
-                    icon: const Icon(
-                      Icons.playlist_add_check_rounded,
-                      size: 16,
+                  AccessibleIdentity(
+                    identifier: AccessibleIdentities.dialogAction(
+                      'remote-management',
+                      'open-operation-plan',
                     ),
-                    label: Text(
-                      l10n.tr('pending', {
-                        'count': controller.pendingOperations.length,
-                      }),
+                    child: OutlinedButton.icon(
+                      onPressed: controller.isBusy || _inspectingClear
+                          ? null
+                          : _showOperationPlan,
+                      icon: const Icon(
+                        Icons.playlist_add_check_rounded,
+                        size: 16,
+                      ),
+                      label: Text(
+                        l10n.tr('pending', {
+                          'count': controller.pendingOperations.length,
+                        }),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 6),
-                  OutlinedButton.icon(
-                    onPressed:
-                        controller.isBusy ||
-                            _inspectingClear ||
-                            controller.remotes.isEmpty
-                        ? null
-                        : _confirmPushAll,
-                    icon: const Icon(Icons.cloud_upload_outlined, size: 16),
-                    label: Text(l10n.tr('pushAll')),
+                  AccessibleIdentity(
+                    identifier: AccessibleIdentities.dialogAction(
+                      'remote-management',
+                      'push-all',
+                    ),
+                    child: OutlinedButton.icon(
+                      key: ValueKey(
+                        gitCapabilityById('push.all-remotes').visibleEntryKey,
+                      ),
+                      onPressed:
+                          controller.isBusy ||
+                              _inspectingClear ||
+                              controller.remotes.isEmpty
+                          ? null
+                          : _confirmPushAll,
+                      icon: const Icon(Icons.cloud_upload_outlined, size: 16),
+                      label: Text(l10n.tr('pushAll')),
+                    ),
                   ),
                   const SizedBox(width: 6),
-                  IconButton(
-                    onPressed: controller.isBusy
-                        ? null
-                        : () async {
-                            final outcome = await controller.refreshRemotes();
-                            if (!mounted) return;
-                            setState(() {
-                              _message = outcome.message;
-                              _messageIsError = !outcome.isSuccess;
-                            });
-                          },
-                    tooltip: l10n.tr('refreshRemotes'),
-                    icon: const Icon(Icons.refresh_rounded, size: 19),
+                  AccessibleIdentity(
+                    identifier: AccessibleIdentities.dialogAction(
+                      'remote-management',
+                      'refresh',
+                    ),
+                    child: IconButton(
+                      onPressed: controller.isBusy
+                          ? null
+                          : () async {
+                              final outcome = await controller.refreshRemotes();
+                              if (!mounted) return;
+                              setState(() {
+                                _message = outcome.message;
+                                _messageIsError = !outcome.isSuccess;
+                              });
+                            },
+                      tooltip: l10n.tr('refreshRemotes'),
+                      icon: const Icon(Icons.refresh_rounded, size: 19),
+                    ),
                   ),
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    tooltip: l10n.tr('close'),
-                    icon: const Icon(Icons.close_rounded, size: 19),
+                  AccessibleIdentity(
+                    identifier: AccessibleIdentities.dialogAction(
+                      'remote-management',
+                      'close',
+                    ),
+                    child: IconButton(
+                      onPressed: () => Navigator.pop(context),
+                      tooltip: l10n.tr('close'),
+                      icon: const Icon(Icons.close_rounded, size: 19),
+                    ),
                   ),
                 ],
               ),
@@ -261,33 +291,54 @@ class _RemoteManagementDialogState extends State<RemoteManagementDialog> {
                             ),
                           ),
                           const SizedBox(height: 12),
-                          FilledButton.icon(
-                            onPressed: controller.isBusy ? null : _saveRemote,
-                            icon: Icon(
+                          AccessibleIdentity(
+                            identifier: AccessibleIdentities.dialogAction(
+                              'remote-management',
                               _editingName == null
-                                  ? Icons.add_rounded
-                                  : Icons.save_outlined,
-                              size: 17,
+                                  ? 'add-to-plan'
+                                  : 'update-plan',
                             ),
-                            label: Text(
-                              _editingName == null
-                                  ? l10n.tr('addToAddPlan')
-                                  : l10n.tr('addToUpdatePlan'),
+                            child: FilledButton.icon(
+                              key: ValueKey(
+                                gitCapabilityById(
+                                  _editingName == null
+                                      ? 'remote.add'
+                                      : 'remote.update',
+                                ).visibleEntryKey,
+                              ),
+                              onPressed: controller.isBusy ? null : _saveRemote,
+                              icon: Icon(
+                                _editingName == null
+                                    ? Icons.add_rounded
+                                    : Icons.save_outlined,
+                                size: 17,
+                              ),
+                              label: Text(
+                                _editingName == null
+                                    ? l10n.tr('addToAddPlan')
+                                    : l10n.tr('addToUpdatePlan'),
+                              ),
                             ),
                           ),
                           if (_editingName != null) ...[
                             const SizedBox(height: 6),
-                            TextButton(
-                              onPressed: controller.isBusy
-                                  ? null
-                                  : () {
-                                      setState(() {
-                                        _editingName = null;
-                                        _nameController.clear();
-                                        _urlController.clear();
-                                      });
-                                    },
-                              child: Text(l10n.tr('cancelEditing')),
+                            AccessibleIdentity(
+                              identifier: AccessibleIdentities.dialogAction(
+                                'remote-management',
+                                'cancel-editing',
+                              ),
+                              child: TextButton(
+                                onPressed: controller.isBusy
+                                    ? null
+                                    : () {
+                                        setState(() {
+                                          _editingName = null;
+                                          _nameController.clear();
+                                          _urlController.clear();
+                                        });
+                                      },
+                                child: Text(l10n.tr('cancelEditing')),
+                              ),
                             ),
                           ],
                           if (_message != null) ...[
@@ -461,17 +512,29 @@ class _RemoteManagementDialogState extends State<RemoteManagementDialog> {
             ),
           ),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(l10n.tr('cancel2')),
+            AccessibleIdentity(
+              identifier: AccessibleIdentities.dialogAction(
+                'remote-management.clear',
+                'cancel',
+              ),
+              child: TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(l10n.tr('cancel2')),
+              ),
             ),
-            FilledButton.icon(
-              onPressed: () => Navigator.pop(context, true),
-              icon: const Icon(Icons.playlist_add_rounded, size: 18),
-              label: Text(l10n.tr('addClearToPlan')),
-              style: FilledButton.styleFrom(
-                backgroundColor: colors.error,
-                foregroundColor: colors.onError,
+            AccessibleIdentity(
+              identifier: AccessibleIdentities.dialogAction(
+                'remote-management.clear',
+                'confirm',
+              ),
+              child: FilledButton.icon(
+                onPressed: () => Navigator.pop(context, true),
+                icon: const Icon(Icons.playlist_add_rounded, size: 18),
+                label: Text(l10n.tr('addClearToPlan')),
+                style: FilledButton.styleFrom(
+                  backgroundColor: colors.error,
+                  foregroundColor: colors.onError,
+                ),
               ),
             ),
           ],
@@ -526,14 +589,26 @@ class _RemoteManagementDialogState extends State<RemoteManagementDialog> {
           style: const TextStyle(fontSize: 13, height: 1.5),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.tr('cancel2')),
+          AccessibleIdentity(
+            identifier: AccessibleIdentities.dialogAction(
+              'remote-management.push',
+              'cancel',
+            ),
+            child: TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l10n.tr('cancel2')),
+            ),
           ),
-          FilledButton.icon(
-            onPressed: () => Navigator.pop(context, true),
-            icon: const Icon(Icons.cloud_upload_outlined, size: 17),
-            label: Text(l10n.tr('addPushToPlan')),
+          AccessibleIdentity(
+            identifier: AccessibleIdentities.dialogAction(
+              'remote-management.push',
+              'confirm',
+            ),
+            child: FilledButton.icon(
+              onPressed: () => Navigator.pop(context, true),
+              icon: const Icon(Icons.cloud_upload_outlined, size: 17),
+              label: Text(l10n.tr('addPushToPlan')),
+            ),
           ),
         ],
       ),
@@ -567,14 +642,26 @@ class _RemoteManagementDialogState extends State<RemoteManagementDialog> {
           style: const TextStyle(fontSize: 13, height: 1.5),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.tr('cancel2')),
+          AccessibleIdentity(
+            identifier: AccessibleIdentities.dialogAction(
+              'remote-management.push-all',
+              'cancel',
+            ),
+            child: TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l10n.tr('cancel2')),
+            ),
           ),
-          FilledButton.icon(
-            onPressed: () => Navigator.pop(context, true),
-            icon: const Icon(Icons.cloud_upload_outlined, size: 17),
-            label: Text(l10n.tr('addPushAllPlan')),
+          AccessibleIdentity(
+            identifier: AccessibleIdentities.dialogAction(
+              'remote-management.push-all',
+              'confirm',
+            ),
+            child: FilledButton.icon(
+              onPressed: () => Navigator.pop(context, true),
+              icon: const Icon(Icons.cloud_upload_outlined, size: 17),
+              label: Text(l10n.tr('addPushAllPlan')),
+            ),
           ),
         ],
       ),
@@ -604,16 +691,28 @@ class _RemoteManagementDialogState extends State<RemoteManagementDialog> {
           style: const TextStyle(fontSize: 13, height: 1.5),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.tr('cancel2')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
+          AccessibleIdentity(
+            identifier: AccessibleIdentities.dialogAction(
+              'remote-management.remove',
+              'cancel',
             ),
-            child: Text(l10n.tr('addRemovalToPlan')),
+            child: TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l10n.tr('cancel2')),
+            ),
+          ),
+          AccessibleIdentity(
+            identifier: AccessibleIdentities.dialogAction(
+              'remote-management.remove',
+              'confirm',
+            ),
+            child: FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.error,
+              ),
+              child: Text(l10n.tr('addRemovalToPlan')),
+            ),
           ),
         ],
       ),
@@ -741,36 +840,72 @@ class _RemoteCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 6),
-          TextButton.icon(
-            onPressed: busy ? null : onPush,
-            icon: const Icon(Icons.cloud_upload_outlined, size: 15),
-            label: Text(l10n.tr('push')),
-            style: TextButton.styleFrom(
+          AccessibleIdentity(
+            identifier: AccessibleIdentities.dialogAction(
+              'remote-management.remote:${remote.name}',
+              'push',
+            ),
+            child: TextButton.icon(
+              key: ValueKey(
+                '${gitCapabilityById('push.remote').visibleEntryKey}:${remote.name}',
+              ),
+              onPressed: busy ? null : onPush,
+              icon: const Icon(Icons.cloud_upload_outlined, size: 15),
+              label: Text(l10n.tr('push')),
+              style: TextButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(horizontal: 7),
+              ),
+            ),
+          ),
+          AccessibleIdentity(
+            identifier: AccessibleIdentities.dialogAction(
+              'remote-management.remote:${remote.name}',
+              'edit',
+            ),
+            child: IconButton(
+              key: ValueKey(
+                '${gitCapabilityById('remote.update').visibleEntryKey}:${remote.name}',
+              ),
+              onPressed: busy ? null : onEdit,
+              tooltip: l10n.tr('editUrl'),
+              icon: const Icon(Icons.edit_outlined, size: 16),
               visualDensity: VisualDensity.compact,
-              padding: const EdgeInsets.symmetric(horizontal: 7),
             ),
           ),
-          IconButton(
-            onPressed: busy ? null : onEdit,
-            tooltip: l10n.tr('editUrl'),
-            icon: const Icon(Icons.edit_outlined, size: 16),
-            visualDensity: VisualDensity.compact,
-          ),
-          IconButton(
-            onPressed: busy ? null : onRemove,
-            tooltip: l10n.tr('removeLocalRemoteConfiguration'),
-            icon: const Icon(Icons.delete_outline_rounded, size: 16),
-            visualDensity: VisualDensity.compact,
-          ),
-          IconButton(
-            onPressed: busy ? null : onClear,
-            tooltip: l10n.tr('clearAllRemoteBranchesAndTagsDangerous'),
-            icon: Icon(
-              Icons.delete_forever_rounded,
-              size: 18,
-              color: colors.error,
+          AccessibleIdentity(
+            identifier: AccessibleIdentities.dialogAction(
+              'remote-management.remote:${remote.name}',
+              'remove',
             ),
-            visualDensity: VisualDensity.compact,
+            child: IconButton(
+              key: ValueKey(
+                '${gitCapabilityById('remote.remove').visibleEntryKey}:${remote.name}',
+              ),
+              onPressed: busy ? null : onRemove,
+              tooltip: l10n.tr('removeLocalRemoteConfiguration'),
+              icon: const Icon(Icons.delete_outline_rounded, size: 16),
+              visualDensity: VisualDensity.compact,
+            ),
+          ),
+          AccessibleIdentity(
+            identifier: AccessibleIdentities.dialogAction(
+              'remote-management.remote:${remote.name}',
+              'clear-history',
+            ),
+            child: IconButton(
+              key: ValueKey(
+                '${gitCapabilityById('remote.clear-history').visibleEntryKey}:${remote.name}',
+              ),
+              onPressed: busy ? null : onClear,
+              tooltip: l10n.tr('clearAllRemoteBranchesAndTagsDangerous'),
+              icon: Icon(
+                Icons.delete_forever_rounded,
+                size: 18,
+                color: colors.error,
+              ),
+              visualDensity: VisualDensity.compact,
+            ),
           ),
         ],
       ),

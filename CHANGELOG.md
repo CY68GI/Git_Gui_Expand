@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.12.0 - 2026-12-01
+
+### English
+
+- Added stable semantic identities and keyboard operation for both explorers,
+  dialogs, review controls, and operation-plan actions.
+- Added a searchable `Ctrl+K` command palette with keyboard navigation,
+  shortcuts, availability, and localized disabled reasons.
+- Added an explicitly invoked read-only workspace diagnostic preview with
+  credential redaction and exact-text copying.
+- Added screen-reader announcements for validation, progress, results, and
+  unavailable commands while preserving every existing safety confirmation.
+
+### 简体中文
+
+- 为双栏资源、对话框、审查区和操作计划加入稳定的无障碍标识与键盘操作。
+- 新增可按 `Ctrl+K` 打开的搜索命令面板，显示快捷键、可用状态和本地化禁用原因。
+- 新增显式调用的只读工作区诊断预览，可遮蔽凭据并复制与预览完全一致的文本。
+- 为校验错误、执行进度、结果和不可用命令增加屏幕阅读器实时提示，同时保留全部安全确认。
+
+### 繁體中文
+
+- 為雙欄資源、對話方塊、審查區和操作計畫加入穩定的無障礙識別與鍵盤操作。
+- 新增可按 `Ctrl+K` 開啟的搜尋命令面板，顯示快速鍵、可用狀態和本地化停用原因。
+- 新增明確叫用的唯讀工作區診斷預覽，可遮蔽憑證並複製與預覽完全一致的文字。
+- 為驗證錯誤、執行進度、結果和無法使用的命令加入螢幕閱讀器即時提示，同時保留全部安全確認。
+
 ## 0.11.0 - 2026-11-29
 
 ### English

@@ -90,6 +90,7 @@ void main() {
           },
         ),
         isDangerous: true,
+        hazardId: 'file-delete:golden-delete',
         run: () async => OperationOutcome.success(fixtureMessage('deleted')),
       ),
       PlannedRepositoryOperation(
@@ -110,7 +111,18 @@ void main() {
           },
         ),
         isDangerous: true,
+        hazardId: 'remote-history-clear:golden-clear',
         strongConfirmationText: 'CY68GI/Git_Gui_Expand/main',
+        remoteWriteTargets: [
+          RemoteWriteTarget(
+            remoteName: 'origin',
+            destination: 'git@github.com:CY68GI/Git_Gui_Expand.git',
+            refName: 'main',
+            operation: 'clear-remote-history',
+            force: true,
+            replacesHistory: true,
+          ),
+        ],
         run: () async => OperationOutcome.success(fixtureMessage('cleared')),
       ),
     ];
@@ -185,6 +197,20 @@ void main() {
           'planDescriptionPushAllRemotes',
           parameters: {'remotes': 'origin | gitee'},
         ),
+        remoteWriteTargets: [
+          RemoteWriteTarget(
+            remoteName: 'origin',
+            destination: 'git@github.com:CY68GI/Git_Gui_Expand.git',
+            refName: 'main',
+            operation: 'push-all-remotes',
+          ),
+          RemoteWriteTarget(
+            remoteName: 'gitee',
+            destination: 'git@gitee.com:CY68EWZRY/Git_Gui_Expand.git',
+            refName: 'main',
+            operation: 'push-all-remotes',
+          ),
+        ],
         run: () async => OperationOutcome.success(fixtureMessage('pushed')),
       ),
     ];

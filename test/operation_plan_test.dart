@@ -93,8 +93,10 @@ void main() {
     final queued = await controller.deleteSelectedPaths();
     expect(queued.isSuccess, isTrue);
 
-    final blocked = await controller.executePendingOperations(
-      confirmedDangerous: false,
+    final blocked = await controller.executeApprovedOperations(
+      confirmedDangerous: true,
+      approvedPlanRevision: controller.pendingPlanRevision,
+      acknowledgedHazardIds: const {},
     );
     expect(blocked.isSuccess, isFalse);
     expect(
@@ -103,8 +105,10 @@ void main() {
       isTrue,
     );
 
-    final executed = await controller.executePendingOperations(
+    final executed = await controller.executeApprovedOperations(
       confirmedDangerous: true,
+      approvedPlanRevision: controller.pendingPlanRevision,
+      acknowledgedHazardIds: {controller.pendingOperations.single.hazardId!},
     );
     expect(executed.isSuccess, isTrue);
     expect(
@@ -180,8 +184,10 @@ void main() {
       final queued = await controller.clearGitMetadata();
       expect(queued.isSuccess, isTrue);
       expect(controller.pendingOperations.single.isExclusive, isTrue);
-      final wrongConfirmation = await controller.executePendingOperations(
+      final wrongConfirmation = await controller.executeApprovedOperations(
         confirmedDangerous: true,
+        approvedPlanRevision: controller.pendingPlanRevision,
+        acknowledgedHazardIds: {controller.pendingOperations.single.hazardId!},
         strongConfirmationText: 'wrong',
       );
       expect(wrongConfirmation.isSuccess, isFalse);
@@ -191,8 +197,10 @@ void main() {
         isTrue,
       );
 
-      final cleared = await controller.executePendingOperations(
+      final cleared = await controller.executeApprovedOperations(
         confirmedDangerous: true,
+        approvedPlanRevision: controller.pendingPlanRevision,
+        acknowledgedHazardIds: {controller.pendingOperations.single.hazardId!},
         strongConfirmationText: 'CLEAR GIT',
       );
       expect(cleared.isSuccess, isTrue, reason: fixtureText(cleared.message));
@@ -236,8 +244,10 @@ void main() {
     await controller.switchBranch('main');
     await controller.executePendingOperations(confirmedDangerous: true);
     await controller.deleteBranch('feature/renamed');
-    final deleted = await controller.executePendingOperations(
+    final deleted = await controller.executeApprovedOperations(
       confirmedDangerous: true,
+      approvedPlanRevision: controller.pendingPlanRevision,
+      acknowledgedHazardIds: {controller.pendingOperations.single.hazardId!},
     );
     expect(deleted.isSuccess, isTrue);
     expect(
@@ -261,8 +271,11 @@ void main() {
 
       expect((await controller.pushCurrentBranch()).isSuccess, isTrue);
       expect(
-        (await controller.executePendingOperations(confirmedDangerous: true))
-            .isSuccess,
+        (await controller.executeApprovedOperations(
+          confirmedDangerous: true,
+          approvedPlanRevision: controller.pendingPlanRevision,
+          acknowledgedHazardIds: const {},
+        )).isSuccess,
         isTrue,
       );
       expect(controller.syncState?.kind, BranchSyncKind.tracked);
@@ -459,8 +472,10 @@ void main() {
       final queued = await controller.queueClearRemote(inspection.preview!);
       expect(queued.isSuccess, isTrue);
 
-      final blocked = await controller.executePendingOperations(
+      final blocked = await controller.executeApprovedOperations(
         confirmedDangerous: true,
+        approvedPlanRevision: controller.pendingPlanRevision,
+        acknowledgedHazardIds: const {},
         strongConfirmationText: 'wrong',
       );
       expect(blocked.isSuccess, isFalse);
@@ -472,8 +487,10 @@ void main() {
       );
       expect(before.stdout, isNotEmpty);
 
-      final executed = await controller.executePendingOperations(
+      final executed = await controller.executeApprovedOperations(
         confirmedDangerous: true,
+        approvedPlanRevision: controller.pendingPlanRevision,
+        acknowledgedHazardIds: {controller.pendingOperations.single.hazardId!},
         strongConfirmationText: inspection.preview!.confirmationText,
       );
       expect(executed.isSuccess, isTrue, reason: fixtureText(executed.message));
@@ -520,8 +537,10 @@ void main() {
 
     await _git(repository, ['branch', 'added-after-preview']);
     await _git(repository, ['push', 'origin', 'added-after-preview']);
-    final result = await controller.executePendingOperations(
+    final result = await controller.executeApprovedOperations(
       confirmedDangerous: true,
+      approvedPlanRevision: controller.pendingPlanRevision,
+      acknowledgedHazardIds: {controller.pendingOperations.single.hazardId!},
       strongConfirmationText: preview.confirmationText,
     );
 
@@ -566,7 +585,7 @@ void main() {
         ),
         PlannedRepositoryOperation(
           id: 'third',
-          kind: PlannedOperationKind.pushCurrentBranch,
+          kind: PlannedOperationKind.createBranch,
           title: fixturePlanTitle('Third step'),
           description: fixturePlanDescription('Step that must not run'),
           run: () async {

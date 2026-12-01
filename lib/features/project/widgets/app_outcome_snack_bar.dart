@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/models/git_capability_contract.dart';
 import '../../repository/repository_controller.dart';
 
 void showAppOutcomeSnackBar(
@@ -21,6 +22,7 @@ void showAppOutcomeSnackBar(
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
+        key: const ValueKey(gitOperationOutcomeSurfaceKey),
         content: Semantics(
           liveRegion: true,
           child: Row(

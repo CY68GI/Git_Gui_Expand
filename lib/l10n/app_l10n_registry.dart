@@ -1,10 +1,6 @@
 import 'app_l10n.dart';
 
-String localizeAppMessage(
-  AppL10n l10n,
-  String key, [
-  Map<String, Object?> values = const {},
-]) {
+String localizeAppMessage(AppL10n l10n, String key, [Map<String, Object?> values = const {}]) {
   switch (key) {
     case 'aPlanIsPendingClearOrExecuteItBeforeRemovingGitMetadata':
       return l10n.aPlanIsPendingClearOrExecuteItBeforeRemovingGitMetadata;
@@ -27,9 +23,7 @@ String localizeAppMessage(
     case 'addCommitToPlan':
       return l10n.addCommitToPlan;
     case 'addDeletionOfItemsToThePlan':
-      return l10n.addDeletionOfItemsToThePlan(
-        values['count']?.toString() ?? '',
-      );
+      return l10n.addDeletionOfItemsToThePlan(values['count']?.toString() ?? '');
     case 'addDeletionToPlan':
       return l10n.addDeletionToPlan;
     case 'addGitToPath':
@@ -49,11 +43,11 @@ String localizeAppMessage(
     case 'addRemote':
       return l10n.addRemote;
     case 'addRemovalOfRemoteToThePlan':
-      return l10n.addRemovalOfRemoteToThePlan(
-        values['remote']?.toString() ?? '',
-      );
+      return l10n.addRemovalOfRemoteToThePlan(values['remote']?.toString() ?? '');
     case 'addRemovalToPlan':
       return l10n.addRemovalToPlan;
+    case 'addTheCurrentBranchPushToTheOperationPlan':
+      return l10n.addTheCurrentBranchPushToTheOperationPlan;
     case 'addToAddPlan':
       return l10n.addToAddPlan;
     case 'addToPlan':
@@ -67,23 +61,15 @@ String localizeAppMessage(
     case 'addedLine':
       return l10n.addedLine;
     case 'addressDestinationFolderCancelCreatesNothingConfirmingThePlanRechecksTheDestinationAndRunsGitClone':
-      return l10n
-          .addressDestinationFolderCancelCreatesNothingConfirmingThePlanRechecksTheDestinationAndRunsGitClone(
-            values['path']?.toString() ?? '',
-            values['url']?.toString() ?? '',
-          );
+      return l10n.addressDestinationFolderCancelCreatesNothingConfirmingThePlanRechecksTheDestinationAndRunsGitClone(values['path']?.toString() ?? '', values['url']?.toString() ?? '');
     case 'afterCleanupTheFolderBecomesAnOrdinaryDirectoryThatCanBeInitializedAgainFromOpenEmptyFolderThisNowOnlyAddsAClearStepEnterClearGitInTheOperationPlanAndConfirmExecution':
-      return l10n
-          .afterCleanupTheFolderBecomesAnOrdinaryDirectoryThatCanBeInitializedAgainFromOpenEmptyFolderThisNowOnlyAddsAClearStepEnterClearGitInTheOperationPlanAndConfirmExecution;
+      return l10n.afterCleanupTheFolderBecomesAnOrdinaryDirectoryThatCanBeInitializedAgainFromOpenEmptyFolderThisNowOnlyAddsAClearStepEnterClearGitInTheOperationPlanAndConfirmExecution;
     case 'ahead':
       return l10n.ahead;
     case 'allRemotesFetched':
       return l10n.allRemotesFetched(values['count']?.toString() ?? '');
     case 'allowedRange':
-      return l10n.allowedRange(
-        values['max']?.toString() ?? '',
-        values['min']?.toString() ?? '',
-      );
+      return l10n.allowedRange(values['max']?.toString() ?? '', values['min']?.toString() ?? '');
     case 'alreadyContainsPortablegit':
       return l10n.alreadyContainsPortablegit(values['scope']?.toString() ?? '');
     case 'alreadyOnBranch':
@@ -103,8 +89,7 @@ String localizeAppMessage(
     case 'applyStash':
       return l10n.applyStash;
     case 'automaticUpdatesDownloadTheWindowsX64ZipFromGithubVerifySha256AndExtractItIntoVersionsVersionTheLauncherSwitchesVersionsAfterExitAndRollsBackIfStartupFailsUserdataIsPreserved':
-      return l10n
-          .automaticUpdatesDownloadTheWindowsX64ZipFromGithubVerifySha256AndExtractItIntoVersionsVersionTheLauncherSwitchesVersionsAfterExitAndRollsBackIfStartupFailsUserdataIsPreserved;
+      return l10n.automaticUpdatesDownloadTheWindowsX64ZipFromGithubVerifySha256AndExtractItIntoVersionsVersionTheLauncherSwitchesVersionsAfterExitAndRollsBackIfStartupFailsUserdataIsPreserved;
     case 'back':
       return l10n.back;
     case 'baseUnit':
@@ -128,10 +113,7 @@ String localizeAppMessage(
     case 'branchManagement':
       return l10n.branchManagement;
     case 'branchRenamed':
-      return l10n.branchRenamed(
-        values['from']?.toString() ?? '',
-        values['to']?.toString() ?? '',
-      );
+      return l10n.branchRenamed(values['from']?.toString() ?? '', values['to']?.toString() ?? '');
     case 'branchSwitched':
       return l10n.branchSwitched(values['branch']?.toString() ?? '');
     case 'branchSynchronization':
@@ -141,8 +123,7 @@ String localizeAppMessage(
     case 'browseMoveCopyDeleteCommitAndPushThroughTheGitCli':
       return l10n.browseMoveCopyDeleteCommitAndPushThroughTheGitCli;
     case 'browseOneRepositoryInTwoPanesSelectCutPasteAndRenameEveryChangeRunsThroughGit':
-      return l10n
-          .browseOneRepositoryInTwoPanesSelectCutPasteAndRenameEveryChangeRunsThroughGit;
+      return l10n.browseOneRepositoryInTwoPanesSelectCutPasteAndRenameEveryChangeRunsThroughGit;
     case 'bundledFontsComeFromGoogleFontsUnderTheSilOpenFontLicense':
       return l10n.bundledFontsComeFromGoogleFontsUnderTheSilOpenFontLicense;
     case 'bundledLabel':
@@ -152,8 +133,7 @@ String localizeAppMessage(
     case 'bundledUiFonts':
       return l10n.bundledUiFonts;
     case 'byDefaultTheBundledNotoSansScFontIsUsedSearchBundledOrSystemFonts':
-      return l10n
-          .byDefaultTheBundledNotoSansScFontIsUsedSearchBundledOrSystemFonts;
+      return l10n.byDefaultTheBundledNotoSansScFontIsUsedSearchBundledOrSystemFonts;
     case 'byteB':
       return l10n.byteB;
     case 'byteDisplaysBKibOrKbBitIsMultipliedBy8First':
@@ -206,6 +186,16 @@ String localizeAppMessage(
       return l10n.changelog0110ItemSafety;
     case 'changelog0110Title':
       return l10n.changelog0110Title;
+    case 'changelog0120ItemDiagnostics':
+      return l10n.changelog0120ItemDiagnostics;
+    case 'changelog0120ItemPalette':
+      return l10n.changelog0120ItemPalette;
+    case 'changelog0120ItemSafety':
+      return l10n.changelog0120ItemSafety;
+    case 'changelog0120ItemSemantics':
+      return l10n.changelog0120ItemSemantics;
+    case 'changelog0120Title':
+      return l10n.changelog0120Title;
     case 'changelog099ItemFastForwardPull':
       return l10n.changelog099ItemFastForwardPull;
     case 'changelog099ItemFetchPlan':
@@ -221,12 +211,13 @@ String localizeAppMessage(
     case 'changesApplyAfterSaving':
       return l10n.changesApplyAfterSaving;
     case 'changingTheSystemPathAffectsTheWholeComputerAndRequestsAdministratorPermissionCancellingElevationChangesNothing':
-      return l10n
-          .changingTheSystemPathAffectsTheWholeComputerAndRequestsAdministratorPermissionCancellingElevationChangesNothing;
+      return l10n.changingTheSystemPathAffectsTheWholeComputerAndRequestsAdministratorPermissionCancellingElevationChangesNothing;
     case 'checkAgain':
       return l10n.checkAgain;
     case 'checkForUpdates':
       return l10n.checkForUpdates;
+    case 'checkStorageAccess':
+      return l10n.checkStorageAccess;
     case 'checking':
       return l10n.checking;
     case 'checking2':
@@ -236,21 +227,17 @@ String localizeAppMessage(
     case 'checkingForUpdates':
       return l10n.checkingForUpdates;
     case 'chooseActionsInTheExplorerCommitAreaOrRemoteManagerTheyAppearHereFirst':
-      return l10n
-          .chooseActionsInTheExplorerCommitAreaOrRemoteManagerTheyAppearHereFirst;
+      return l10n.chooseActionsInTheExplorerCommitAreaOrRemoteManagerTheyAppearHereFirst;
     case 'chooseCloneParentFolder':
       return l10n.chooseCloneParentFolder;
     case 'chooseDisplayModeAndColorSchemeInterfaceIconsFollowTheSelectedColors':
-      return l10n
-          .chooseDisplayModeAndColorSchemeInterfaceIconsFollowTheSelectedColors;
+      return l10n.chooseDisplayModeAndColorSchemeInterfaceIconsFollowTheSelectedColors;
     case 'chooseFolder':
       return l10n.chooseFolder;
     case 'chooseTheCurrentUserOrSystemEnvironmentOnlyTheManagedRuntimeGitCurrentCmdPathIsAddedAfterCreatingABackup':
-      return l10n
-          .chooseTheCurrentUserOrSystemEnvironmentOnlyTheManagedRuntimeGitCurrentCmdPathIsAddedAfterCreatingABackup;
+      return l10n.chooseTheCurrentUserOrSystemEnvironmentOnlyTheManagedRuntimeGitCurrentCmdPathIsAddedAfterCreatingABackup;
     case 'chooseTheInterfaceLanguageByDefaultItFollowsTheOperatingSystem':
-      return l10n
-          .chooseTheInterfaceLanguageByDefaultItFollowsTheOperatingSystem;
+      return l10n.chooseTheInterfaceLanguageByDefaultItFollowsTheOperatingSystem;
     case 'classicGreen':
       return l10n.classicGreen;
     case 'clean':
@@ -264,18 +251,9 @@ String localizeAppMessage(
     case 'clearPlan':
       return l10n.clearPlan;
     case 'clearRemoteCompleted':
-      return l10n.clearRemoteCompleted(
-        values['branch']?.toString() ?? '',
-        values['commit']?.toString() ?? '',
-        values['remote']?.toString() ?? '',
-      );
+      return l10n.clearRemoteCompleted(values['branch']?.toString() ?? '', values['commit']?.toString() ?? '', values['remote']?.toString() ?? '');
     case 'clearRemoteDrift':
-      return l10n.clearRemoteDrift(
-        values['branches']?.toString() ?? '',
-        values['error']?.toString() ?? '',
-        values['remote']?.toString() ?? '',
-        values['tags']?.toString() ?? '',
-      );
+      return l10n.clearRemoteDrift(values['branches']?.toString() ?? '', values['error']?.toString() ?? '', values['remote']?.toString() ?? '', values['tags']?.toString() ?? '');
     case 'clearRemoteHistoryFor':
       return l10n.clearRemoteHistoryFor(values['remote']?.toString() ?? '');
     case 'clearRemoteMustRunAlone':
@@ -304,6 +282,18 @@ String localizeAppMessage(
       return l10n.closingTheRepository;
     case 'colorScheme':
       return l10n.colorScheme;
+    case 'commandAvailable':
+      return l10n.commandAvailable;
+    case 'commandPalette':
+      return l10n.commandPalette;
+    case 'commandPaletteHelp':
+      return l10n.commandPaletteHelp;
+    case 'commandUnavailable':
+      return l10n.commandUnavailable;
+    case 'commandUnavailableWhileDialogOpen':
+      return l10n.commandUnavailableWhileDialogOpen;
+    case 'commandUnavailableWhileTextFocused':
+      return l10n.commandUnavailableWhileTextFocused;
     case 'commitAlreadyQueued':
       return l10n.commitAlreadyQueued;
     case 'commitIdentityUnavailable':
@@ -334,9 +324,12 @@ String localizeAppMessage(
       return l10n.controlHowProjectAndIndividualFileSizesAreDisplayed;
     case 'copy':
       return l10n.copy;
+    case 'copyDiagnostics':
+      return l10n.copyDiagnostics;
+    case 'copySelectedExplorerEntriesIntoTheOperationClipboard':
+      return l10n.copySelectedExplorerEntriesIntoTheOperationClipboard;
     case 'createAGitGuiExpandShortcutOnTheCurrentUserSDesktopThatStartsThroughTheStableLauncher':
-      return l10n
-          .createAGitGuiExpandShortcutOnTheCurrentUserSDesktopThatStartsThroughTheStableLauncher;
+      return l10n.createAGitGuiExpandShortcutOnTheCurrentUserSDesktopThatStartsThroughTheStableLauncher;
     case 'createBranch':
       return l10n.createBranch;
     case 'createStash':
@@ -356,20 +349,23 @@ String localizeAppMessage(
     case 'currentV':
       return l10n.currentV(values['version']?.toString() ?? '');
     case 'currentVersionOnlyOldVersionsInstallersAndLegacyFlatApplicationFilesAreRemovedUserdataIsRetained':
-      return l10n
-          .currentVersionOnlyOldVersionsInstallersAndLegacyFlatApplicationFilesAreRemovedUserdataIsRetained(
-            values['version']?.toString() ?? '',
-          );
+      return l10n.currentVersionOnlyOldVersionsInstallersAndLegacyFlatApplicationFilesAreRemovedUserdataIsRetained(values['version']?.toString() ?? '');
     case 'cut':
       return l10n.cut;
     case 'cutCopyRenamePushAndCommit0123456789':
       return l10n.cutCopyRenamePushAndCommit0123456789;
+    case 'cutSelectedExplorerEntriesIntoTheOperationClipboard':
+      return l10n.cutSelectedExplorerEntriesIntoTheOperationClipboard;
+    case 'dangerous':
+      return l10n.dangerous;
     case 'dark':
       return l10n.dark;
     case 'delete':
       return l10n.delete;
     case 'deleteBranch':
       return l10n.deleteBranch;
+    case 'deleteSelectedExplorerEntriesThroughTheOperationPlan':
+      return l10n.deleteSelectedExplorerEntriesThroughTheOperationPlan;
     case 'deleteStash':
       return l10n.deleteStash;
     case 'deletedLine':
@@ -383,10 +379,7 @@ String localizeAppMessage(
     case 'destinationFolder':
       return l10n.destinationFolder(values['path']?.toString() ?? '');
     case 'destinationFolderAfterConfirmationRunGitInitInTheDestinationAndOpenTheRepository':
-      return l10n
-          .destinationFolderAfterConfirmationRunGitInitInTheDestinationAndOpenTheRepository(
-            values['path']?.toString() ?? '',
-          );
+      return l10n.destinationFolderAfterConfirmationRunGitInitInTheDestinationAndOpenTheRepository(values['path']?.toString() ?? '');
     case 'detached':
       return l10n.detached;
     case 'detachedCannotPull':
@@ -401,6 +394,14 @@ String localizeAppMessage(
       return l10n.detectTheGitRuntimeVersionSourceAndExecutableLocation;
     case 'detectionDetails':
       return l10n.detectionDetails(values['error']?.toString() ?? '');
+    case 'diagnosticsCopied':
+      return l10n.diagnosticsCopied;
+    case 'diagnosticsCopyFailed':
+      return l10n.diagnosticsCopyFailed(values['error']?.toString() ?? '');
+    case 'diagnosticsPreviewDescription':
+      return l10n.diagnosticsPreviewDescription;
+    case 'diagnosticsReadOnlyNotice':
+      return l10n.diagnosticsReadOnlyNotice;
     case 'diffLineUnit':
       return l10n.diffLineUnit;
     case 'dirtyWorktreeCannotPull':
@@ -412,9 +413,7 @@ String localizeAppMessage(
     case 'displayMode':
       return l10n.displayMode;
     case 'doesNotContainTheManagedPortablegitPath':
-      return l10n.doesNotContainTheManagedPortablegitPath(
-        values['scope']?.toString() ?? '',
-      );
+      return l10n.doesNotContainTheManagedPortablegitPath(values['scope']?.toString() ?? '');
     case 'doesNotExist':
       return l10n.doesNotExist;
     case 'done':
@@ -466,13 +465,9 @@ String localizeAppMessage(
     case 'enterACommitMessage':
       return l10n.enterACommitMessage;
     case 'enterProjectBranchToConfirm':
-      return l10n.enterProjectBranchToConfirm(
-        values['confirmation']?.toString() ?? '',
-      );
+      return l10n.enterProjectBranchToConfirm(values['confirmation']?.toString() ?? '');
     case 'enterProjectBranchToConfirmAgain':
-      return l10n.enterProjectBranchToConfirmAgain(
-        values['confirmation']?.toString() ?? '',
-      );
+      return l10n.enterProjectBranchToConfirmAgain(values['confirmation']?.toString() ?? '');
     case 'exclusiveOperationAlreadyQueued':
       return l10n.exclusiveOperationAlreadyQueued;
     case 'exclusiveOperationMustRunAlone':
@@ -496,8 +491,7 @@ String localizeAppMessage(
     case 'files':
       return l10n.files;
     case 'filesAreNotDeletedYetConfirmTheOperationPlanBeforeGitRmOrGitCleanRuns':
-      return l10n
-          .filesAreNotDeletedYetConfirmTheOperationPlanBeforeGitRmOrGitCleanRuns;
+      return l10n.filesAreNotDeletedYetConfirmTheOperationPlanBeforeGitRmOrGitCleanRuns;
     case 'folder':
       return l10n.folder;
     case 'followSystem':
@@ -527,10 +521,7 @@ String localizeAppMessage(
     case 'forceGitBranchDWhenDeletingAnUnmergedBranch':
       return l10n.forceGitBranchDWhenDeletingAnUnmergedBranch;
     case 'foundItemsAndCanBeFreed':
-      return l10n.foundItemsAndCanBeFreed(
-        values['count']?.toString() ?? '',
-        values['size']?.toString() ?? '',
-      );
+      return l10n.foundItemsAndCanBeFreed(values['count']?.toString() ?? '', values['size']?.toString() ?? '');
     case 'git':
       return l10n.git;
     case 'gitAvailable':
@@ -542,8 +533,7 @@ String localizeAppMessage(
     case 'gitGuiExpandUserGuide':
       return l10n.gitGuiExpandUserGuide;
     case 'gitIsRequiredToOpenOrModifyRepositoriesInstallGitForWindowsThenSelectCheckAgain':
-      return l10n
-          .gitIsRequiredToOpenOrModifyRepositoriesInstallGitForWindowsThenSelectCheckAgain;
+      return l10n.gitIsRequiredToOpenOrModifyRepositoriesInstallGitForWindowsThenSelectCheckAgain;
     case 'gitIsUnavailableRepositoryActionsAreDisabled':
       return l10n.gitIsUnavailableRepositoryActionsAreDisabled;
     case 'gitMetadata':
@@ -653,8 +643,7 @@ String localizeAppMessage(
     case 'loading':
       return l10n.loading;
     case 'localAndUpstreamHistoriesHaveDivergedTheAppWillNotMergeOrRebaseAutomaticallyResolveTheDivergenceInExternalGitFirst':
-      return l10n
-          .localAndUpstreamHistoriesHaveDivergedTheAppWillNotMergeOrRebaseAutomaticallyResolveTheDivergenceInExternalGitFirst;
+      return l10n.localAndUpstreamHistoriesHaveDivergedTheAppWillNotMergeOrRebaseAutomaticallyResolveTheDivergenceInExternalGitFirst;
     case 'localBranch':
       return l10n.localBranch;
     case 'logDetail':
@@ -691,6 +680,8 @@ String localizeAppMessage(
       return l10n.maintenanceKindStagingDirectory;
     case 'maintenanceKindUpdateArchive':
       return l10n.maintenanceKindUpdateArchive;
+    case 'managedGitRuntimeLocation':
+      return l10n.managedGitRuntimeLocation;
     case 'mediumFile':
       return l10n.mediumFile;
     case 'moreContentBelow':
@@ -714,10 +705,11 @@ String localizeAppMessage(
     case 'noCommittedBranchYet':
       return l10n.noCommittedBranchYet;
     case 'noDetailedLogYetSelectionNavigationAndEveryGitCommandAreRecordedHere':
-      return l10n
-          .noDetailedLogYetSelectionNavigationAndEveryGitCommandAreRecordedHere;
+      return l10n.noDetailedLogYetSelectionNavigationAndEveryGitCommandAreRecordedHere;
     case 'noFilesHere':
       return l10n.noFilesHere;
+    case 'noMatchingCommands':
+      return l10n.noMatchingCommands;
     case 'noNormalLogYetOpeningARepositoryAndGitActionsCreateKeyEvents':
       return l10n.noNormalLogYetOpeningARepositoryAndGitActionsCreateKeyEvents;
     case 'noOldVersionsOrInstallersWereFoundTheDirectoryIsAlreadyClean':
@@ -757,14 +749,9 @@ String localizeAppMessage(
     case 'notDetected':
       return l10n.notDetected;
     case 'nothingIsPushedYetThePlanPushesTo':
-      return l10n.nothingIsPushedYetThePlanPushesTo(
-        values['branch']?.toString() ?? '',
-        values['platform']?.toString() ?? '',
-        values['url']?.toString() ?? '',
-      );
+      return l10n.nothingIsPushedYetThePlanPushesTo(values['branch']?.toString() ?? '', values['platform']?.toString() ?? '', values['url']?.toString() ?? '');
     case 'nothingIsPushedYetThePlanWillRunGitPushAndConfigureUpstreamWhenNeeded':
-      return l10n
-          .nothingIsPushedYetThePlanWillRunGitPushAndConfigureUpstreamWhenNeeded;
+      return l10n.nothingIsPushedYetThePlanWillRunGitPushAndConfigureUpstreamWhenNeeded;
     case 'notoSansScDescription':
       return l10n.notoSansScDescription;
     case 'oceanBlue':
@@ -776,8 +763,7 @@ String localizeAppMessage(
     case 'onlineReleaseNotes':
       return l10n.onlineReleaseNotes;
     case 'onlyTheCurrentUserPathIsChangedAndElevationIsNotRequiredTheAppOnlyAddsOrRemovesItsStableManagedRuntimePath':
-      return l10n
-          .onlyTheCurrentUserPathIsChangedAndElevationIsNotRequiredTheAppOnlyAddsOrRemovesItsStableManagedRuntimePath;
+      return l10n.onlyTheCurrentUserPathIsChangedAndElevationIsNotRequiredTheAppOnlyAddsOrRemovesItsStableManagedRuntimePath;
     case 'onlyTheLocalGitRemoteConfigurationIsRemoved':
       return l10n.onlyTheLocalGitRemoteConfigurationIsRemoved;
     case 'onlyVerifiedRepositoryRootsAreSaved':
@@ -785,10 +771,11 @@ String localizeAppMessage(
     case 'open':
       return l10n.open;
     case 'openAnExistingRepositoryInitializeAnEmptyFolderOrCloneARemoteRepository':
-      return l10n
-          .openAnExistingRepositoryInitializeAnEmptyFolderOrCloneARemoteRepository;
+      return l10n.openAnExistingRepositoryInitializeAnEmptyFolderOrCloneARemoteRepository;
     case 'openAnotherFolderOrRefreshToViewRepositoryContents':
       return l10n.openAnotherFolderOrRefreshToViewRepositoryContents;
+    case 'openCommandPalette':
+      return l10n.openCommandPalette;
     case 'openEmptyFolder':
       return l10n.openEmptyFolder;
     case 'openFolder':
@@ -801,6 +788,8 @@ String localizeAppMessage(
       return l10n.openRepository;
     case 'openRepository2':
       return l10n.openRepository2;
+    case 'openRepositoryFromTheWorkspace':
+      return l10n.openRepositoryFromTheWorkspace;
     case 'openWithDefaultApp':
       return l10n.openWithDefaultApp;
     case 'openingAnotherRepository':
@@ -816,10 +805,7 @@ String localizeAppMessage(
     case 'operationFailed':
       return l10n.operationFailed(values['error']?.toString() ?? '');
     case 'operationFailedFor':
-      return l10n.operationFailedFor(
-        values['error']?.toString() ?? '',
-        values['target']?.toString() ?? '',
-      );
+      return l10n.operationFailedFor(values['error']?.toString() ?? '', values['target']?.toString() ?? '');
     case 'operationInProgress':
       return l10n.operationInProgress;
     case 'operationPlanBusyClear':
@@ -832,6 +818,8 @@ String localizeAppMessage(
       return l10n.parentFolder;
     case 'paste':
       return l10n.paste;
+    case 'pasteClipboardEntriesIntoTheActiveExplorer':
+      return l10n.pasteClipboardEntriesIntoTheActiveExplorer;
     case 'pasteTarget':
       return l10n.pasteTarget;
     case 'pasteToLeft':
@@ -853,128 +841,65 @@ String localizeAppMessage(
     case 'planDangerousAcknowledgmentRequired':
       return l10n.planDangerousAcknowledgmentRequired;
     case 'planDescriptionAddRemote':
-      return l10n.planDescriptionAddRemote(
-        values['remote']?.toString() ?? '',
-        values['url']?.toString() ?? '',
-      );
+      return l10n.planDescriptionAddRemote(values['remote']?.toString() ?? '', values['url']?.toString() ?? '');
     case 'planDescriptionApplyStash':
-      return l10n.planDescriptionApplyStash(
-        values['selector']?.toString() ?? '',
-      );
+      return l10n.planDescriptionApplyStash(values['selector']?.toString() ?? '');
     case 'planDescriptionClearGitMetadata':
-      return l10n.planDescriptionClearGitMetadata(
-        values['path']?.toString() ?? '',
-      );
+      return l10n.planDescriptionClearGitMetadata(values['path']?.toString() ?? '');
     case 'planDescriptionClearRemote':
-      return l10n.planDescriptionClearRemote(
-        values['branch']?.toString() ?? '',
-        values['branches']?.toString() ?? '',
-        values['message']?.toString() ?? '',
-        values['project']?.toString() ?? '',
-        values['tags']?.toString() ?? '',
-      );
+      return l10n.planDescriptionClearRemote(values['branch']?.toString() ?? '', values['branches']?.toString() ?? '', values['message']?.toString() ?? '', values['project']?.toString() ?? '', values['tags']?.toString() ?? '');
     case 'planDescriptionCloneRepository':
-      return l10n.planDescriptionCloneRepository(
-        values['path']?.toString() ?? '',
-        values['url']?.toString() ?? '',
-      );
+      return l10n.planDescriptionCloneRepository(values['path']?.toString() ?? '', values['url']?.toString() ?? '');
     case 'planDescriptionCommitAll':
       return l10n.planDescriptionCommitAll(values['message']?.toString() ?? '');
     case 'planDescriptionCopy':
-      return l10n.planDescriptionCopy(
-        values['count']?.toString() ?? '',
-        values['destination']?.toString() ?? '',
-      );
+      return l10n.planDescriptionCopy(values['count']?.toString() ?? '', values['destination']?.toString() ?? '');
     case 'planDescriptionCreateBranch':
-      return l10n.planDescriptionCreateBranch(
-        values['branch']?.toString() ?? '',
-      );
+      return l10n.planDescriptionCreateBranch(values['branch']?.toString() ?? '');
     case 'planDescriptionCreateStash':
-      return l10n.planDescriptionCreateStash(
-        values['message']?.toString() ?? '',
-      );
+      return l10n.planDescriptionCreateStash(values['message']?.toString() ?? '');
     case 'planDescriptionCreateStashIncludeUntracked':
-      return l10n.planDescriptionCreateStashIncludeUntracked(
-        values['message']?.toString() ?? '',
-      );
+      return l10n.planDescriptionCreateStashIncludeUntracked(values['message']?.toString() ?? '');
     case 'planDescriptionDelete':
-      return l10n.planDescriptionDelete(
-        values['count']?.toString() ?? '',
-        values['paths']?.toString() ?? '',
-      );
+      return l10n.planDescriptionDelete(values['count']?.toString() ?? '', values['paths']?.toString() ?? '');
     case 'planDescriptionDeleteBranchForce':
-      return l10n.planDescriptionDeleteBranchForce(
-        values['branch']?.toString() ?? '',
-      );
+      return l10n.planDescriptionDeleteBranchForce(values['branch']?.toString() ?? '');
     case 'planDescriptionDeleteBranchSafe':
-      return l10n.planDescriptionDeleteBranchSafe(
-        values['branch']?.toString() ?? '',
-      );
+      return l10n.planDescriptionDeleteBranchSafe(values['branch']?.toString() ?? '');
     case 'planDescriptionDropStash':
-      return l10n.planDescriptionDropStash(
-        values['selector']?.toString() ?? '',
-      );
+      return l10n.planDescriptionDropStash(values['selector']?.toString() ?? '');
     case 'planDescriptionFetchAllRemotes':
-      return l10n.planDescriptionFetchAllRemotes(
-        values['remotes']?.toString() ?? '',
-      );
+      return l10n.planDescriptionFetchAllRemotes(values['remotes']?.toString() ?? '');
     case 'planDescriptionFetchRemote':
-      return l10n.planDescriptionFetchRemote(
-        values['remote']?.toString() ?? '',
-      );
+      return l10n.planDescriptionFetchRemote(values['remote']?.toString() ?? '');
     case 'planDescriptionInitializeRepository':
-      return l10n.planDescriptionInitializeRepository(
-        values['path']?.toString() ?? '',
-      );
+      return l10n.planDescriptionInitializeRepository(values['path']?.toString() ?? '');
     case 'planDescriptionMove':
-      return l10n.planDescriptionMove(
-        values['count']?.toString() ?? '',
-        values['destination']?.toString() ?? '',
-      );
+      return l10n.planDescriptionMove(values['count']?.toString() ?? '', values['destination']?.toString() ?? '');
     case 'planDescriptionPopStash':
       return l10n.planDescriptionPopStash(values['selector']?.toString() ?? '');
     case 'planDescriptionPull':
-      return l10n.planDescriptionPull(
-        values['branch']?.toString() ?? '',
-        values['remote']?.toString() ?? '',
-        values['upstream']?.toString() ?? '',
-      );
+      return l10n.planDescriptionPull(values['branch']?.toString() ?? '', values['remote']?.toString() ?? '', values['upstream']?.toString() ?? '');
     case 'planDescriptionPushAllRemotes':
-      return l10n.planDescriptionPushAllRemotes(
-        values['remotes']?.toString() ?? '',
-      );
+      return l10n.planDescriptionPushAllRemotes(values['remotes']?.toString() ?? '');
     case 'planDescriptionPushCurrent':
       return l10n.planDescriptionPushCurrent;
     case 'planDescriptionPushRemote':
-      return l10n.planDescriptionPushRemote(
-        values['branch']?.toString() ?? '',
-        values['remote']?.toString() ?? '',
-      );
+      return l10n.planDescriptionPushRemote(values['branch']?.toString() ?? '', values['remote']?.toString() ?? '');
     case 'planDescriptionRemoveRemote':
       return l10n.planDescriptionRemoveRemote;
     case 'planDescriptionRename':
-      return l10n.planDescriptionRename(
-        values['newName']?.toString() ?? '',
-        values['source']?.toString() ?? '',
-      );
+      return l10n.planDescriptionRename(values['newName']?.toString() ?? '', values['source']?.toString() ?? '');
     case 'planDescriptionRenameBranch':
-      return l10n.planDescriptionRenameBranch(
-        values['from']?.toString() ?? '',
-        values['to']?.toString() ?? '',
-      );
+      return l10n.planDescriptionRenameBranch(values['from']?.toString() ?? '', values['to']?.toString() ?? '');
     case 'planDescriptionStageAll':
       return l10n.planDescriptionStageAll;
     case 'planDescriptionSwitchBranch':
-      return l10n.planDescriptionSwitchBranch(
-        values['branch']?.toString() ?? '',
-      );
+      return l10n.planDescriptionSwitchBranch(values['branch']?.toString() ?? '');
     case 'planDescriptionUnstageAll':
       return l10n.planDescriptionUnstageAll;
     case 'planDescriptionUpdateRemote':
-      return l10n.planDescriptionUpdateRemote(
-        values['remote']?.toString() ?? '',
-        values['url']?.toString() ?? '',
-      );
+      return l10n.planDescriptionUpdateRemote(values['remote']?.toString() ?? '', values['url']?.toString() ?? '');
     case 'planExecutionComplete':
       return l10n.planExecutionComplete(values['count']?.toString() ?? '');
     case 'planKindAddRemote':
@@ -1037,21 +962,20 @@ String localizeAppMessage(
       return l10n.planOperationMissing;
     case 'planOperationRemoved':
       return l10n.planOperationRemoved;
+    case 'planRemoteWriteTargetsMissing':
+      return l10n.planRemoteWriteTargetsMissing;
+    case 'planScopedApprovalRequired':
+      return l10n.planScopedApprovalRequired;
     case 'planSnapshotFailed':
       return l10n.planSnapshotFailed(values['error']?.toString() ?? '');
     case 'planStateChanged':
       return l10n.planStateChanged;
     case 'planStepFailed':
-      return l10n.planStepFailed(
-        values['error']?.toString() ?? '',
-        values['step']?.toString() ?? '',
-      );
+      return l10n.planStepFailed(values['error']?.toString() ?? '', values['step']?.toString() ?? '');
     case 'planStepStateChanged':
       return l10n.planStepStateChanged(values['step']?.toString() ?? '');
     case 'planStrongConfirmationRequired':
-      return l10n.planStrongConfirmationRequired(
-        values['confirmation']?.toString() ?? '',
-      );
+      return l10n.planStrongConfirmationRequired(values['confirmation']?.toString() ?? '');
     case 'planTitleAddRemote':
       return l10n.planTitleAddRemote(values['remote']?.toString() ?? '');
     case 'planTitleApplyStash':
@@ -1065,18 +989,13 @@ String localizeAppMessage(
     case 'planTitleCommitAll':
       return l10n.planTitleCommitAll;
     case 'planTitleCopy':
-      return l10n.planTitleCopy(
-        values['count']?.toString() ?? '',
-        values['destination']?.toString() ?? '',
-      );
+      return l10n.planTitleCopy(values['count']?.toString() ?? '', values['destination']?.toString() ?? '');
     case 'planTitleCreateBranch':
       return l10n.planTitleCreateBranch(values['branch']?.toString() ?? '');
     case 'planTitleCreateStash':
       return l10n.planTitleCreateStash;
     case 'planTitleCreateStashNamed':
-      return l10n.planTitleCreateStashNamed(
-        values['message']?.toString() ?? '',
-      );
+      return l10n.planTitleCreateStashNamed(values['message']?.toString() ?? '');
     case 'planTitleDelete':
       return l10n.planTitleDelete(values['count']?.toString() ?? '');
     case 'planTitleDeleteBranch':
@@ -1090,10 +1009,7 @@ String localizeAppMessage(
     case 'planTitleInitializeRepository':
       return l10n.planTitleInitializeRepository;
     case 'planTitleMove':
-      return l10n.planTitleMove(
-        values['count']?.toString() ?? '',
-        values['destination']?.toString() ?? '',
-      );
+      return l10n.planTitleMove(values['count']?.toString() ?? '', values['destination']?.toString() ?? '');
     case 'planTitlePopStash':
       return l10n.planTitlePopStash(values['selector']?.toString() ?? '');
     case 'planTitlePull':
@@ -1111,10 +1027,7 @@ String localizeAppMessage(
     case 'planTitleRename':
       return l10n.planTitleRename(values['source']?.toString() ?? '');
     case 'planTitleRenameBranch':
-      return l10n.planTitleRenameBranch(
-        values['from']?.toString() ?? '',
-        values['to']?.toString() ?? '',
-      );
+      return l10n.planTitleRenameBranch(values['from']?.toString() ?? '', values['to']?.toString() ?? '');
     case 'planTitleStageAll':
       return l10n.planTitleStageAll;
     case 'planTitleSwitchBranch':
@@ -1124,19 +1037,21 @@ String localizeAppMessage(
     case 'planTitleUpdateRemote':
       return l10n.planTitleUpdateRemote(values['remote']?.toString() ?? '');
     case 'plannedStepsHaveNotRunWillDiscardThemNoRepositoryChangesWillOccur':
-      return l10n
-          .plannedStepsHaveNotRunWillDiscardThemNoRepositoryChangesWillOccur(
-            values['action']?.toString() ?? '',
-            values['count']?.toString() ?? '',
-          );
+      return l10n.plannedStepsHaveNotRunWillDiscardThemNoRepositoryChangesWillOccur(values['action']?.toString() ?? '', values['count']?.toString() ?? '');
     case 'popStash':
       return l10n.popStash;
+    case 'portableStorageReady':
+      return l10n.portableStorageReady;
+    case 'portableStorageWriteFailed':
+      return l10n.portableStorageWriteFailed(values['error']?.toString() ?? '', values['path']?.toString() ?? '');
     case 'preciseSizeView':
       return l10n.preciseSizeView;
     case 'preparingToExecute':
       return l10n.preparingToExecute;
     case 'preparingUpdate':
       return l10n.preparingUpdate;
+    case 'previewAndCopyReadOnlyWorkspaceDiagnostics':
+      return l10n.previewAndCopyReadOnlyWorkspaceDiagnostics;
     case 'previousPath':
       return l10n.previousPath;
     case 'projectFolder':
@@ -1146,26 +1061,15 @@ String localizeAppMessage(
     case 'projectSize':
       return l10n.projectSize;
     case 'projectTargetBranchTargetCommitEmptyCommitMessagePlanConfirmation':
-      return l10n
-          .projectTargetBranchTargetCommitEmptyCommitMessagePlanConfirmation(
-            values['branch']?.toString() ?? '',
-            values['confirmation']?.toString() ?? '',
-            values['message']?.toString() ?? '',
-            values['project']?.toString() ?? '',
-            values['target']?.toString() ?? '',
-          );
+      return l10n.projectTargetBranchTargetCommitEmptyCommitMessagePlanConfirmation(values['branch']?.toString() ?? '', values['confirmation']?.toString() ?? '', values['message']?.toString() ?? '', values['project']?.toString() ?? '', values['target']?.toString() ?? '');
     case 'pullAhead':
       return l10n.pullAhead;
     case 'pullCompleted':
-      return l10n.pullCompleted(
-        values['branch']?.toString() ?? '',
-        values['upstream']?.toString() ?? '',
-      );
+      return l10n.pullCompleted(values['branch']?.toString() ?? '', values['upstream']?.toString() ?? '');
     case 'pullDiverged':
       return l10n.pullDiverged;
     case 'pullFetchesAndRechecksAheadBehindAllowsFastForwardOnlyNeverCreatesAMergeCommitAndIsDisabledForADirtyWorktreeOrIndex':
-      return l10n
-          .pullFetchesAndRechecksAheadBehindAllowsFastForwardOnlyNeverCreatesAMergeCommitAndIsDisabledForADirtyWorktreeOrIndex;
+      return l10n.pullFetchesAndRechecksAheadBehindAllowsFastForwardOnlyNeverCreatesAMergeCommitAndIsDisabledForADirtyWorktreeOrIndex;
     case 'pullNoUpdate':
       return l10n.pullNoUpdate;
     case 'pullRelationUnknown':
@@ -1187,9 +1091,7 @@ String localizeAppMessage(
     case 'pushedToRemote':
       return l10n.pushedToRemote(values['remote']?.toString() ?? '');
     case 'readingBranchesAndTagsFrom':
-      return l10n.readingBranchesAndTagsFrom(
-        values['remote']?.toString() ?? '',
-      );
+      return l10n.readingBranchesAndTagsFrom(values['remote']?.toString() ?? '');
     case 'readingSynchronizationState':
       return l10n.readingSynchronizationState;
     case 'recentlyOpened':
@@ -1206,6 +1108,8 @@ String localizeAppMessage(
       return l10n.refreshRepositoryAndRebuildPlan;
     case 'refreshRepositoryCtrlR':
       return l10n.refreshRepositoryCtrlR;
+    case 'refreshRepositoryStatusExplorerAndSyncState':
+      return l10n.refreshRepositoryStatusExplorerAndSyncState;
     case 'refreshStashes':
       return l10n.refreshStashes;
     case 'refreshSynchronizationState':
@@ -1215,41 +1119,39 @@ String localizeAppMessage(
     case 'remoteAdded':
       return l10n.remoteAdded(values['remote']?.toString() ?? '');
     case 'remoteBatchPartialFailure':
-      return l10n.remoteBatchPartialFailure(
-        values['details']?.toString() ?? '',
-        values['failed']?.toString() ?? '',
-        values['succeeded']?.toString() ?? '',
-      );
+      return l10n.remoteBatchPartialFailure(values['details']?.toString() ?? '', values['failed']?.toString() ?? '', values['succeeded']?.toString() ?? '');
     case 'remoteCheck':
       return l10n.remoteCheck;
     case 'remoteFetched':
       return l10n.remoteFetched(values['remote']?.toString() ?? '');
     case 'remoteInspectionCounts':
-      return l10n.remoteInspectionCounts(
-        values['branches']?.toString() ?? '',
-        values['remote']?.toString() ?? '',
-        values['tags']?.toString() ?? '',
-      );
+      return l10n.remoteInspectionCounts(values['branches']?.toString() ?? '', values['remote']?.toString() ?? '', values['tags']?.toString() ?? '');
     case 'remoteInspectionEmpty':
       return l10n.remoteInspectionEmpty(values['remote']?.toString() ?? '');
     case 'remoteListRefreshed':
       return l10n.remoteListRefreshed;
     case 'remoteName':
       return l10n.remoteName;
+    case 'remoteRef':
+      return l10n.remoteRef;
     case 'remoteRefList':
       return l10n.remoteRefList;
     case 'remoteRemoved':
       return l10n.remoteRemoved(values['remote']?.toString() ?? '');
     case 'remoteRepositoriesWereDetectedSoClearingIsDisabled':
-      return l10n.remoteRepositoriesWereDetectedSoClearingIsDisabled(
-        values['remotes']?.toString() ?? '',
-      );
+      return l10n.remoteRepositoriesWereDetectedSoClearingIsDisabled(values['remotes']?.toString() ?? '');
     case 'remoteRepositoryUrl':
       return l10n.remoteRepositoryUrl;
     case 'remoteUpdated':
       return l10n.remoteUpdated(values['remote']?.toString() ?? '');
     case 'remoteUrl':
       return l10n.remoteUrl;
+    case 'remoteWriteForce':
+      return l10n.remoteWriteForce;
+    case 'remoteWriteHistoryReplacement':
+      return l10n.remoteWriteHistoryReplacement;
+    case 'remoteWriteOperation':
+      return l10n.remoteWriteOperation;
     case 'remotes':
       return l10n.remotes(values['count']?.toString() ?? '');
     case 'remotes2':
@@ -1267,21 +1169,17 @@ String localizeAppMessage(
     case 'removePortableGitFrom':
       return l10n.removePortableGitFrom(values['scope']?.toString() ?? '');
     case 'removedItemsAndFreed':
-      return l10n.removedItemsAndFreed(
-        values['count']?.toString() ?? '',
-        values['size']?.toString() ?? '',
-      );
+      return l10n.removedItemsAndFreed(values['count']?.toString() ?? '', values['size']?.toString() ?? '');
     case 'removedItemsCouldNotBeDeletedCheckTheDetailedLog':
-      return l10n.removedItemsCouldNotBeDeletedCheckTheDetailedLog(
-        values['failed']?.toString() ?? '',
-        values['removed']?.toString() ?? '',
-      );
+      return l10n.removedItemsCouldNotBeDeletedCheckTheDetailedLog(values['failed']?.toString() ?? '', values['removed']?.toString() ?? '');
     case 'rename':
       return l10n.rename;
     case 'renameBranch':
       return l10n.renameBranch;
     case 'renameSelectOne':
       return l10n.renameSelectOne;
+    case 'renameTheSingleSelectedExplorerEntry':
+      return l10n.renameTheSingleSelectedExplorerEntry;
     case 'repository':
       return l10n.repository(values['path']?.toString() ?? '');
     case 'repositoryAndRemoteOperationsAreAvailable':
@@ -1328,12 +1226,20 @@ String localizeAppMessage(
       return l10n.scanOldVersionsAndInstallers;
     case 'scrollDownForFontPreviewAndFontSizeSettings':
       return l10n.scrollDownForFontPreviewAndFontSizeSettings;
+    case 'searchAvailableWorkspaceCommandsAndShortcuts':
+      return l10n.searchAvailableWorkspaceCommandsAndShortcuts;
     case 'searchFontNameOrPurposeEGInterOrNoto':
       return l10n.searchFontNameOrPurposeEGInterOrNoto;
+    case 'searchWorkspaceCommands':
+      return l10n.searchWorkspaceCommands;
+    case 'selectAllItems':
+      return l10n.selectAllItems;
     case 'selectAnItemToRename':
       return l10n.selectAnItemToRename;
     case 'selectChangedFile':
       return l10n.selectChangedFile;
+    case 'selectEveryEntryInTheActiveExplorer':
+      return l10n.selectEveryEntryInTheActiveExplorer;
     case 'selectExactlyOneItemToRename':
       return l10n.selectExactlyOneItemToRename;
     case 'selectFilesToCutOrCopy':
@@ -1358,6 +1264,8 @@ String localizeAppMessage(
       return l10n.settingsDataDirectory;
     case 'settingsSaved':
       return l10n.settingsSaved;
+    case 'shortcut':
+      return l10n.shortcut;
     case 'showInFileExplorer':
       return l10n.showInFileExplorer;
     case 'si1000BaseBit':
@@ -1401,19 +1309,13 @@ String localizeAppMessage(
     case 'status':
       return l10n.status;
     case 'step':
-      return l10n.step(
-        values['step']?.toString() ?? '',
-        values['title']?.toString() ?? '',
-      );
+      return l10n.step(values['step']?.toString() ?? '', values['title']?.toString() ?? '');
     case 'stepsCount':
       return l10n.stepsCount(values['count']?.toString() ?? '');
     case 'stepsTheRepositoryIsUnchangedUntilConfirmation':
-      return l10n.stepsTheRepositoryIsUnchangedUntilConfirmation(
-        values['count']?.toString() ?? '',
-      );
+      return l10n.stepsTheRepositoryIsUnchangedUntilConfirmation(values['count']?.toString() ?? '');
     case 'supportsGithubGiteeGitlabBitbucketAndStandardGitRemotesChangesArePlannedFirst':
-      return l10n
-          .supportsGithubGiteeGitlabBitbucketAndStandardGitRemotesChangesArePlannedFirst;
+      return l10n.supportsGithubGiteeGitlabBitbucketAndStandardGitRemotesChangesArePlannedFirst;
     case 'switchBranch':
       return l10n.switchBranch;
     case 'sync':
@@ -1435,21 +1337,17 @@ String localizeAppMessage(
     case 'technicalDetails':
       return l10n.technicalDetails;
     case 'textCanBeSelectedAndCopiedHereTheFullGuideIsIn':
-      return l10n.textCanBeSelectedAndCopiedHereTheFullGuideIsIn(
-        values['path']?.toString() ?? '',
-      );
+      return l10n.textCanBeSelectedAndCopiedHereTheFullGuideIsIn(values['path']?.toString() ?? '');
     case 'theCloneDestinationFolderIsNotEmpty':
       return l10n.theCloneDestinationFolderIsNotEmpty;
     case 'theCloneDestinationParentFolderDoesNotExist':
       return l10n.theCloneDestinationParentFolderDoesNotExist;
     case 'theColorSchemeAppliesToButtonsSelectedStatesBordersIconsAndEmphasizedText':
-      return l10n
-          .theColorSchemeAppliesToButtonsSelectedStatesBordersIconsAndEmphasizedText;
+      return l10n.theColorSchemeAppliesToButtonsSelectedStatesBordersIconsAndEmphasizedText;
     case 'theCurrentBranchHasNoCommitAndCannotBePulled':
       return l10n.theCurrentBranchHasNoCommitAndCannotBePulled;
     case 'theCurrentBranchHasNoUpstreamFetchAllIsAvailableButPullRequiresTracking':
-      return l10n
-          .theCurrentBranchHasNoUpstreamFetchAllIsAvailableButPullRequiresTracking;
+      return l10n.theCurrentBranchHasNoUpstreamFetchAllIsAvailableButPullRequiresTracking;
     case 'theCurrentBranchIsSynchronizedWithUpstream':
       return l10n.theCurrentBranchIsSynchronizedWithUpstream;
     case 'theDetailedReasonHasBeenWrittenToTheApplicationLog':
@@ -1457,20 +1355,15 @@ String localizeAppMessage(
     case 'theGiteeSourceIsSuitedToMainlandChinaNetworks':
       return l10n.theGiteeSourceIsSuitedToMainlandChinaNetworks;
     case 'theInitializationTargetMustExistAndMustNotAlreadyContainGitMetadata':
-      return l10n
-          .theInitializationTargetMustExistAndMustNotAlreadyContainGitMetadata;
+      return l10n.theInitializationTargetMustExistAndMustNotAlreadyContainGitMetadata;
     case 'theLanguageChangeTakesEffectImmediatelyAfterSaving':
       return l10n.theLanguageChangeTakesEffectImmediatelyAfterSaving;
     case 'theLocalBranchHasUnpushedCommitsAndDoesNotNeedPull':
       return l10n.theLocalBranchHasUnpushedCommitsAndDoesNotNeedPull;
     case 'theNextStepOnlyCreatesAClonePreviewCancelCreatesNothingConfirmingThePlanRechecksTheDestinationAndRunsGitClone':
-      return l10n
-          .theNextStepOnlyCreatesAClonePreviewCancelCreatesNothingConfirmingThePlanRechecksTheDestinationAndRunsGitClone;
+      return l10n.theNextStepOnlyCreatesAClonePreviewCancelCreatesNothingConfirmingThePlanRechecksTheDestinationAndRunsGitClone;
     case 'thePlanPushesTo':
-      return l10n.thePlanPushesTo(
-        values['branch']?.toString() ?? '',
-        values['remotes']?.toString() ?? '',
-      );
+      return l10n.thePlanPushesTo(values['branch']?.toString() ?? '', values['remotes']?.toString() ?? '');
     case 'theRemoteHasNoBranchesOrTagsTheFirstEmptyCommitWillBeCreated':
       return l10n.theRemoteHasNoBranchesOrTagsTheFirstEmptyCommitWillBeCreated;
     case 'theRepositoryHasNoStashes':
@@ -1484,17 +1377,11 @@ String localizeAppMessage(
     case 'thisActionIsAddedToThePlanGitMvRunsOnlyAfterConfirmation':
       return l10n.thisActionIsAddedToThePlanGitMvRunsOnlyAfterConfirmation;
     case 'thisDangerousActionCannotBeUndoneTheRemoteIsBackedUpIsReplacedWithAnEmptyRootCommitOtherRefsAreDeletedAndTheLocalBranchIndexAreSynchronizedWithoutDeletingFiles':
-      return l10n
-          .thisDangerousActionCannotBeUndoneTheRemoteIsBackedUpIsReplacedWithAnEmptyRootCommitOtherRefsAreDeletedAndTheLocalBranchIndexAreSynchronizedWithoutDeletingFiles(
-            values['branch']?.toString() ?? '',
-          );
+      return l10n.thisDangerousActionCannotBeUndoneTheRemoteIsBackedUpIsReplacedWithAnEmptyRootCommitOtherRefsAreDeletedAndTheLocalBranchIndexAreSynchronizedWithoutDeletingFiles(values['branch']?.toString() ?? '');
     case 'thisOperationDeletesTheGitFolderInTheRepositoryRoot':
       return l10n.thisOperationDeletesTheGitFolderInTheRepositoryRoot;
     case 'thisPlanIncludesDangerousStepsFileDeletionCannotBeUndoneHereRemoteResetKeepsOnlyOneEmptyCommit':
-      return l10n
-          .thisPlanIncludesDangerousStepsFileDeletionCannotBeUndoneHereRemoteResetKeepsOnlyOneEmptyCommit(
-            values['count']?.toString() ?? '',
-          );
+      return l10n.thisPlanIncludesDangerousStepsFileDeletionCannotBeUndoneHereRemoteResetKeepsOnlyOneEmptyCommit(values['count']?.toString() ?? '');
     case 'thisProjectIsLicensedUnderTheMitLicense':
       return l10n.thisProjectIsLicensedUnderTheMitLicense;
     case 'threeSafeSizesPreventLayoutsFromBecomingTooSmallOrLarge':
@@ -1516,9 +1403,7 @@ String localizeAppMessage(
     case 'unableToOpenProjectFolder':
       return l10n.unableToOpenProjectFolder(values['error']?.toString() ?? '');
     case 'unableToOpenTheGitDownloadPage':
-      return l10n.unableToOpenTheGitDownloadPage(
-        values['error']?.toString() ?? '',
-      );
+      return l10n.unableToOpenTheGitDownloadPage(values['error']?.toString() ?? '');
     case 'unableToReadBranchSynchronizationStateRefreshAndTryAgain':
       return l10n.unableToReadBranchSynchronizationStateRefreshAndTryAgain;
     case 'unableToReadFolder':
@@ -1558,10 +1443,7 @@ String localizeAppMessage(
     case 'updateGithubNoRelease':
       return l10n.updateGithubNoRelease;
     case 'updateHttpError':
-      return l10n.updateHttpError(
-        values['platform']?.toString() ?? '',
-        values['status']?.toString() ?? '',
-      );
+      return l10n.updateHttpError(values['platform']?.toString() ?? '', values['status']?.toString() ?? '');
     case 'updateInstallSuccess':
       return l10n.updateInstallSuccess(values['version']?.toString() ?? '');
     case 'updateInvalidResponseGitee':
@@ -1621,10 +1503,7 @@ String localizeAppMessage(
     case 'userPath':
       return l10n.userPath;
     case 'usuallyProtectsTheDefaultBranchRemoveProtectionTemporarilyIfForceUpdateOrDeletionIsRejected':
-      return l10n
-          .usuallyProtectsTheDefaultBranchRemoveProtectionTemporarilyIfForceUpdateOrDeletionIsRejected(
-            values['platform']?.toString() ?? '',
-          );
+      return l10n.usuallyProtectsTheDefaultBranchRemoveProtectionTemporarilyIfForceUpdateOrDeletionIsRejected(values['platform']?.toString() ?? '');
     case 'versionNotFoundOrUnreadable':
       return l10n.versionNotFoundOrUnreadable;
     case 'versionV':
@@ -1638,12 +1517,13 @@ String localizeAppMessage(
     case 'viewLogs':
       return l10n.viewLogs;
     case 'workingFilesAreRetainedButTheFollowingGitDataWillBePermanentlyLostAllCommitHistoryAndReflogLocalBranchesTagsAndCurrentBranchStateStagedIndexStashesAndCommittedContentNotRetainedInWorkingFilesRefsRemoteConfigurationAndRepositoryLevelGitSettingsAndHooks':
-      return l10n
-          .workingFilesAreRetainedButTheFollowingGitDataWillBePermanentlyLostAllCommitHistoryAndReflogLocalBranchesTagsAndCurrentBranchStateStagedIndexStashesAndCommittedContentNotRetainedInWorkingFilesRefsRemoteConfigurationAndRepositoryLevelGitSettingsAndHooks;
+      return l10n.workingFilesAreRetainedButTheFollowingGitDataWillBePermanentlyLostAllCommitHistoryAndReflogLocalBranchesTagsAndCurrentBranchStateStagedIndexStashesAndCommittedContentNotRetainedInWorkingFilesRefsRemoteConfigurationAndRepositoryLevelGitSettingsAndHooks;
     case 'workingTree':
       return l10n.workingTree;
     case 'workingTreeClean':
       return l10n.workingTreeClean;
+    case 'workspaceDiagnostics':
+      return l10n.workspaceDiagnostics;
     case 'worktree':
       return l10n.worktree;
     case 'youAreUpToDate':
@@ -1655,315 +1535,162 @@ String localizeAppMessage(
 
 Set<String> appMessageParameters(String key) {
   switch (key) {
-    case 'addDeletionOfItemsToThePlan':
-      return const {'count'};
-    case 'addPortableGitTo':
-      return const {'scope'};
-    case 'addPushOfToThePlan':
-      return const {'branch'};
-    case 'addPushToToThePlan':
-      return const {'remote'};
-    case 'addRemovalOfRemoteToThePlan':
-      return const {'remote'};
-    case 'addressDestinationFolderCancelCreatesNothingConfirmingThePlanRechecksTheDestinationAndRunsGitClone':
-      return const {'path', 'url'};
-    case 'allRemotesFetched':
-      return const {'count'};
-    case 'allowedRange':
-      return const {'max', 'min'};
-    case 'alreadyContainsPortablegit':
-      return const {'scope'};
-    case 'alreadyOnBranch':
-      return const {'branch'};
-    case 'andMore':
-      return const {'count'};
-    case 'branchCreated':
-      return const {'branch'};
-    case 'branchDeleted':
-      return const {'branch'};
-    case 'branchRenamed':
-      return const {'from', 'to'};
-    case 'branchSwitched':
-      return const {'branch'};
-    case 'changes':
-      return const {'count'};
-    case 'clearRemoteCompleted':
-      return const {'branch', 'commit', 'remote'};
-    case 'clearRemoteDrift':
-      return const {'branches', 'error', 'remote', 'tags'};
-    case 'clearRemoteHistoryFor':
-      return const {'remote'};
-    case 'clipboardPendingCopy':
-      return const {'count'};
-    case 'clipboardPendingCut':
-      return const {'count'};
-    case 'currentBranch2':
-      return const {'branch'};
-    case 'currentSelection':
-      return const {'theme'};
-    case 'currentV':
-      return const {'version'};
-    case 'currentVersionOnlyOldVersionsInstallersAndLegacyFlatApplicationFilesAreRemovedUserdataIsRetained':
-      return const {'version'};
-    case 'desktopShortcutCreated':
-      return const {'path'};
-    case 'destinationFolder':
-      return const {'path'};
-    case 'destinationFolderAfterConfirmationRunGitInitInTheDestinationAndOpenTheRepository':
-      return const {'path'};
-    case 'detectionDetails':
-      return const {'error'};
-    case 'doesNotContainTheManagedPortablegitPath':
-      return const {'scope'};
-    case 'enterProjectBranchToConfirm':
-      return const {'confirmation'};
-    case 'enterProjectBranchToConfirmAgain':
-      return const {'confirmation'};
-    case 'fileRenamed':
-      return const {'name'};
-    case 'foundItemsAndCanBeFreed':
-      return const {'count', 'size'};
-    case 'gitRepositories':
-      return const {'count'};
-    case 'items':
-      return const {'count'};
-    case 'logDetail':
-      return const {'eventId'};
-    case 'logError':
-      return const {'eventId'};
-    case 'logInfo':
-      return const {'eventId'};
-    case 'logReadFailed':
-      return const {'error'};
-    case 'logWarning':
-      return const {'eventId'};
-    case 'nothingIsPushedYetThePlanPushesTo':
-      return const {'branch', 'platform', 'url'};
-    case 'operationCompletedFor':
-      return const {'target'};
-    case 'operationCompletedForItems':
-      return const {'count'};
-    case 'operationFailed':
-      return const {'error'};
-    case 'operationFailedFor':
-      return const {'error', 'target'};
-    case 'optionsFound':
-      return const {'count'};
-    case 'pathChangeFailed':
-      return const {'error'};
-    case 'pending':
-      return const {'count'};
-    case 'planCleared':
-      return const {'count'};
-    case 'planDescriptionAddRemote':
-      return const {'remote', 'url'};
-    case 'planDescriptionApplyStash':
-      return const {'selector'};
-    case 'planDescriptionClearGitMetadata':
-      return const {'path'};
-    case 'planDescriptionClearRemote':
-      return const {'branch', 'branches', 'message', 'project', 'tags'};
-    case 'planDescriptionCloneRepository':
-      return const {'path', 'url'};
-    case 'planDescriptionCommitAll':
-      return const {'message'};
-    case 'planDescriptionCopy':
-      return const {'count', 'destination'};
-    case 'planDescriptionCreateBranch':
-      return const {'branch'};
-    case 'planDescriptionCreateStash':
-      return const {'message'};
-    case 'planDescriptionCreateStashIncludeUntracked':
-      return const {'message'};
-    case 'planDescriptionDelete':
-      return const {'count', 'paths'};
-    case 'planDescriptionDeleteBranchForce':
-      return const {'branch'};
-    case 'planDescriptionDeleteBranchSafe':
-      return const {'branch'};
-    case 'planDescriptionDropStash':
-      return const {'selector'};
-    case 'planDescriptionFetchAllRemotes':
-      return const {'remotes'};
-    case 'planDescriptionFetchRemote':
-      return const {'remote'};
-    case 'planDescriptionInitializeRepository':
-      return const {'path'};
-    case 'planDescriptionMove':
-      return const {'count', 'destination'};
-    case 'planDescriptionPopStash':
-      return const {'selector'};
-    case 'planDescriptionPull':
-      return const {'branch', 'remote', 'upstream'};
-    case 'planDescriptionPushAllRemotes':
-      return const {'remotes'};
-    case 'planDescriptionPushRemote':
-      return const {'branch', 'remote'};
-    case 'planDescriptionRename':
-      return const {'newName', 'source'};
-    case 'planDescriptionRenameBranch':
-      return const {'from', 'to'};
-    case 'planDescriptionSwitchBranch':
-      return const {'branch'};
-    case 'planDescriptionUpdateRemote':
-      return const {'remote', 'url'};
-    case 'planExecutionComplete':
-      return const {'count'};
-    case 'planSnapshotFailed':
-      return const {'error'};
-    case 'planStepFailed':
-      return const {'error', 'step'};
-    case 'planStepStateChanged':
-      return const {'step'};
-    case 'planStrongConfirmationRequired':
-      return const {'confirmation'};
-    case 'planTitleAddRemote':
-      return const {'remote'};
-    case 'planTitleApplyStash':
-      return const {'selector'};
-    case 'planTitleClearRemote':
-      return const {'remote'};
-    case 'planTitleCopy':
-      return const {'count', 'destination'};
-    case 'planTitleCreateBranch':
-      return const {'branch'};
-    case 'planTitleCreateStashNamed':
-      return const {'message'};
-    case 'planTitleDelete':
-      return const {'count'};
-    case 'planTitleDeleteBranch':
-      return const {'branch'};
-    case 'planTitleDropStash':
-      return const {'selector'};
-    case 'planTitleFetchAllRemotes':
-      return const {'count'};
-    case 'planTitleFetchRemote':
-      return const {'remote'};
-    case 'planTitleMove':
-      return const {'count', 'destination'};
-    case 'planTitlePopStash':
-      return const {'selector'};
-    case 'planTitlePull':
-      return const {'branch'};
-    case 'planTitlePushAllRemotes':
-      return const {'count'};
-    case 'planTitlePushBranch':
-      return const {'branch'};
-    case 'planTitlePushRemote':
-      return const {'remote'};
-    case 'planTitleRemoveRemote':
-      return const {'remote'};
-    case 'planTitleRename':
-      return const {'source'};
-    case 'planTitleRenameBranch':
-      return const {'from', 'to'};
-    case 'planTitleSwitchBranch':
-      return const {'branch'};
-    case 'planTitleUpdateRemote':
-      return const {'remote'};
-    case 'plannedStepsHaveNotRunWillDiscardThemNoRepositoryChangesWillOccur':
-      return const {'action', 'count'};
-    case 'projectTargetBranchTargetCommitEmptyCommitMessagePlanConfirmation':
-      return const {'branch', 'confirmation', 'message', 'project', 'target'};
-    case 'pullCompleted':
-      return const {'branch', 'upstream'};
-    case 'pushedBranch':
-      return const {'branch'};
-    case 'pushedToAllRemotes':
-      return const {'count'};
-    case 'pushedToRemote':
-      return const {'remote'};
-    case 'readingBranchesAndTagsFrom':
-      return const {'remote'};
-    case 'remoteAdded':
-      return const {'remote'};
-    case 'remoteBatchPartialFailure':
-      return const {'details', 'failed', 'succeeded'};
-    case 'remoteFetched':
-      return const {'remote'};
-    case 'remoteInspectionCounts':
-      return const {'branches', 'remote', 'tags'};
-    case 'remoteInspectionEmpty':
-      return const {'remote'};
-    case 'remoteRemoved':
-      return const {'remote'};
-    case 'remoteRepositoriesWereDetectedSoClearingIsDisabled':
-      return const {'remotes'};
-    case 'remoteUpdated':
-      return const {'remote'};
-    case 'remotes':
-      return const {'count'};
-    case 'removePortableGitFrom':
-      return const {'scope'};
-    case 'removedItemsAndFreed':
-      return const {'count', 'size'};
-    case 'removedItemsCouldNotBeDeletedCheckTheDetailedLog':
-      return const {'failed', 'removed'};
-    case 'repository':
-      return const {'path'};
-    case 'selected':
-      return const {'count'};
-    case 'selected2':
-      return const {'count'};
-    case 'staged':
-      return const {'count'};
-    case 'stashApplied':
-      return const {'selector'};
-    case 'stashDropped':
-      return const {'selector'};
-    case 'stashPopped':
-      return const {'selector'};
-    case 'step':
-      return const {'step', 'title'};
-    case 'stepsCount':
-      return const {'count'};
-    case 'stepsTheRepositoryIsUnchangedUntilConfirmation':
-      return const {'count'};
-    case 'syncAuthenticationFailed':
-      return const {'error'};
-    case 'syncNetworkFailed':
-      return const {'error'};
-    case 'textCanBeSelectedAndCopiedHereTheFullGuideIsIn':
-      return const {'path'};
-    case 'thePlanPushesTo':
-      return const {'branch', 'remotes'};
-    case 'thisDangerousActionCannotBeUndoneTheRemoteIsBackedUpIsReplacedWithAnEmptyRootCommitOtherRefsAreDeletedAndTheLocalBranchIndexAreSynchronizedWithoutDeletingFiles':
-      return const {'branch'};
-    case 'thisPlanIncludesDangerousStepsFileDeletionCannotBeUndoneHereRemoteResetKeepsOnlyOneEmptyCommit':
-      return const {'count'};
-    case 'today':
-      return const {'time'};
-    case 'unableToOpenFile':
-      return const {'error'};
-    case 'unableToOpenGuideLink':
-      return const {'error'};
-    case 'unableToOpenLogsFolder':
-      return const {'error'};
-    case 'unableToOpenProjectFolder':
-      return const {'error'};
-    case 'unableToOpenTheGitDownloadPage':
-      return const {'error'};
-    case 'unableToReadUserGuide':
-      return const {'error'};
-    case 'updateGiteeUpToDate':
-      return const {'version'};
-    case 'updateHttpError':
-      return const {'platform', 'status'};
-    case 'updateInstallSuccess':
-      return const {'version'};
-    case 'updateProgressDownloading':
-      return const {'asset'};
-    case 'updateUpToDate':
-      return const {'version'};
-    case 'updated':
-      return const {'scope'};
-    case 'usuallyProtectsTheDefaultBranchRemoveProtectionTemporarilyIfForceUpdateOrDeletionIsRejected':
-      return const {'platform'};
-    case 'versionV':
-      return const {'version'};
-    case 'versionVIsAvailable':
-      return const {'version'};
-    default:
-      return const <String>{};
+    case 'addDeletionOfItemsToThePlan': return const {'count'};
+    case 'addPortableGitTo': return const {'scope'};
+    case 'addPushOfToThePlan': return const {'branch'};
+    case 'addPushToToThePlan': return const {'remote'};
+    case 'addRemovalOfRemoteToThePlan': return const {'remote'};
+    case 'addressDestinationFolderCancelCreatesNothingConfirmingThePlanRechecksTheDestinationAndRunsGitClone': return const {'path', 'url'};
+    case 'allRemotesFetched': return const {'count'};
+    case 'allowedRange': return const {'max', 'min'};
+    case 'alreadyContainsPortablegit': return const {'scope'};
+    case 'alreadyOnBranch': return const {'branch'};
+    case 'andMore': return const {'count'};
+    case 'branchCreated': return const {'branch'};
+    case 'branchDeleted': return const {'branch'};
+    case 'branchRenamed': return const {'from', 'to'};
+    case 'branchSwitched': return const {'branch'};
+    case 'changes': return const {'count'};
+    case 'clearRemoteCompleted': return const {'branch', 'commit', 'remote'};
+    case 'clearRemoteDrift': return const {'branches', 'error', 'remote', 'tags'};
+    case 'clearRemoteHistoryFor': return const {'remote'};
+    case 'clipboardPendingCopy': return const {'count'};
+    case 'clipboardPendingCut': return const {'count'};
+    case 'currentBranch2': return const {'branch'};
+    case 'currentSelection': return const {'theme'};
+    case 'currentV': return const {'version'};
+    case 'currentVersionOnlyOldVersionsInstallersAndLegacyFlatApplicationFilesAreRemovedUserdataIsRetained': return const {'version'};
+    case 'desktopShortcutCreated': return const {'path'};
+    case 'destinationFolder': return const {'path'};
+    case 'destinationFolderAfterConfirmationRunGitInitInTheDestinationAndOpenTheRepository': return const {'path'};
+    case 'detectionDetails': return const {'error'};
+    case 'diagnosticsCopyFailed': return const {'error'};
+    case 'doesNotContainTheManagedPortablegitPath': return const {'scope'};
+    case 'enterProjectBranchToConfirm': return const {'confirmation'};
+    case 'enterProjectBranchToConfirmAgain': return const {'confirmation'};
+    case 'fileRenamed': return const {'name'};
+    case 'foundItemsAndCanBeFreed': return const {'count', 'size'};
+    case 'gitRepositories': return const {'count'};
+    case 'items': return const {'count'};
+    case 'logDetail': return const {'eventId'};
+    case 'logError': return const {'eventId'};
+    case 'logInfo': return const {'eventId'};
+    case 'logReadFailed': return const {'error'};
+    case 'logWarning': return const {'eventId'};
+    case 'nothingIsPushedYetThePlanPushesTo': return const {'branch', 'platform', 'url'};
+    case 'operationCompletedFor': return const {'target'};
+    case 'operationCompletedForItems': return const {'count'};
+    case 'operationFailed': return const {'error'};
+    case 'operationFailedFor': return const {'error', 'target'};
+    case 'optionsFound': return const {'count'};
+    case 'pathChangeFailed': return const {'error'};
+    case 'pending': return const {'count'};
+    case 'planCleared': return const {'count'};
+    case 'planDescriptionAddRemote': return const {'remote', 'url'};
+    case 'planDescriptionApplyStash': return const {'selector'};
+    case 'planDescriptionClearGitMetadata': return const {'path'};
+    case 'planDescriptionClearRemote': return const {'branch', 'branches', 'message', 'project', 'tags'};
+    case 'planDescriptionCloneRepository': return const {'path', 'url'};
+    case 'planDescriptionCommitAll': return const {'message'};
+    case 'planDescriptionCopy': return const {'count', 'destination'};
+    case 'planDescriptionCreateBranch': return const {'branch'};
+    case 'planDescriptionCreateStash': return const {'message'};
+    case 'planDescriptionCreateStashIncludeUntracked': return const {'message'};
+    case 'planDescriptionDelete': return const {'count', 'paths'};
+    case 'planDescriptionDeleteBranchForce': return const {'branch'};
+    case 'planDescriptionDeleteBranchSafe': return const {'branch'};
+    case 'planDescriptionDropStash': return const {'selector'};
+    case 'planDescriptionFetchAllRemotes': return const {'remotes'};
+    case 'planDescriptionFetchRemote': return const {'remote'};
+    case 'planDescriptionInitializeRepository': return const {'path'};
+    case 'planDescriptionMove': return const {'count', 'destination'};
+    case 'planDescriptionPopStash': return const {'selector'};
+    case 'planDescriptionPull': return const {'branch', 'remote', 'upstream'};
+    case 'planDescriptionPushAllRemotes': return const {'remotes'};
+    case 'planDescriptionPushRemote': return const {'branch', 'remote'};
+    case 'planDescriptionRename': return const {'newName', 'source'};
+    case 'planDescriptionRenameBranch': return const {'from', 'to'};
+    case 'planDescriptionSwitchBranch': return const {'branch'};
+    case 'planDescriptionUpdateRemote': return const {'remote', 'url'};
+    case 'planExecutionComplete': return const {'count'};
+    case 'planSnapshotFailed': return const {'error'};
+    case 'planStepFailed': return const {'error', 'step'};
+    case 'planStepStateChanged': return const {'step'};
+    case 'planStrongConfirmationRequired': return const {'confirmation'};
+    case 'planTitleAddRemote': return const {'remote'};
+    case 'planTitleApplyStash': return const {'selector'};
+    case 'planTitleClearRemote': return const {'remote'};
+    case 'planTitleCopy': return const {'count', 'destination'};
+    case 'planTitleCreateBranch': return const {'branch'};
+    case 'planTitleCreateStashNamed': return const {'message'};
+    case 'planTitleDelete': return const {'count'};
+    case 'planTitleDeleteBranch': return const {'branch'};
+    case 'planTitleDropStash': return const {'selector'};
+    case 'planTitleFetchAllRemotes': return const {'count'};
+    case 'planTitleFetchRemote': return const {'remote'};
+    case 'planTitleMove': return const {'count', 'destination'};
+    case 'planTitlePopStash': return const {'selector'};
+    case 'planTitlePull': return const {'branch'};
+    case 'planTitlePushAllRemotes': return const {'count'};
+    case 'planTitlePushBranch': return const {'branch'};
+    case 'planTitlePushRemote': return const {'remote'};
+    case 'planTitleRemoveRemote': return const {'remote'};
+    case 'planTitleRename': return const {'source'};
+    case 'planTitleRenameBranch': return const {'from', 'to'};
+    case 'planTitleSwitchBranch': return const {'branch'};
+    case 'planTitleUpdateRemote': return const {'remote'};
+    case 'plannedStepsHaveNotRunWillDiscardThemNoRepositoryChangesWillOccur': return const {'action', 'count'};
+    case 'portableStorageWriteFailed': return const {'error', 'path'};
+    case 'projectTargetBranchTargetCommitEmptyCommitMessagePlanConfirmation': return const {'branch', 'confirmation', 'message', 'project', 'target'};
+    case 'pullCompleted': return const {'branch', 'upstream'};
+    case 'pushedBranch': return const {'branch'};
+    case 'pushedToAllRemotes': return const {'count'};
+    case 'pushedToRemote': return const {'remote'};
+    case 'readingBranchesAndTagsFrom': return const {'remote'};
+    case 'remoteAdded': return const {'remote'};
+    case 'remoteBatchPartialFailure': return const {'details', 'failed', 'succeeded'};
+    case 'remoteFetched': return const {'remote'};
+    case 'remoteInspectionCounts': return const {'branches', 'remote', 'tags'};
+    case 'remoteInspectionEmpty': return const {'remote'};
+    case 'remoteRemoved': return const {'remote'};
+    case 'remoteRepositoriesWereDetectedSoClearingIsDisabled': return const {'remotes'};
+    case 'remoteUpdated': return const {'remote'};
+    case 'remotes': return const {'count'};
+    case 'removePortableGitFrom': return const {'scope'};
+    case 'removedItemsAndFreed': return const {'count', 'size'};
+    case 'removedItemsCouldNotBeDeletedCheckTheDetailedLog': return const {'failed', 'removed'};
+    case 'repository': return const {'path'};
+    case 'selected': return const {'count'};
+    case 'selected2': return const {'count'};
+    case 'staged': return const {'count'};
+    case 'stashApplied': return const {'selector'};
+    case 'stashDropped': return const {'selector'};
+    case 'stashPopped': return const {'selector'};
+    case 'step': return const {'step', 'title'};
+    case 'stepsCount': return const {'count'};
+    case 'stepsTheRepositoryIsUnchangedUntilConfirmation': return const {'count'};
+    case 'syncAuthenticationFailed': return const {'error'};
+    case 'syncNetworkFailed': return const {'error'};
+    case 'textCanBeSelectedAndCopiedHereTheFullGuideIsIn': return const {'path'};
+    case 'thePlanPushesTo': return const {'branch', 'remotes'};
+    case 'thisDangerousActionCannotBeUndoneTheRemoteIsBackedUpIsReplacedWithAnEmptyRootCommitOtherRefsAreDeletedAndTheLocalBranchIndexAreSynchronizedWithoutDeletingFiles': return const {'branch'};
+    case 'thisPlanIncludesDangerousStepsFileDeletionCannotBeUndoneHereRemoteResetKeepsOnlyOneEmptyCommit': return const {'count'};
+    case 'today': return const {'time'};
+    case 'unableToOpenFile': return const {'error'};
+    case 'unableToOpenGuideLink': return const {'error'};
+    case 'unableToOpenLogsFolder': return const {'error'};
+    case 'unableToOpenProjectFolder': return const {'error'};
+    case 'unableToOpenTheGitDownloadPage': return const {'error'};
+    case 'unableToReadUserGuide': return const {'error'};
+    case 'updateGiteeUpToDate': return const {'version'};
+    case 'updateHttpError': return const {'platform', 'status'};
+    case 'updateInstallSuccess': return const {'version'};
+    case 'updateProgressDownloading': return const {'asset'};
+    case 'updateUpToDate': return const {'version'};
+    case 'updated': return const {'scope'};
+    case 'usuallyProtectsTheDefaultBranchRemoveProtectionTemporarilyIfForceUpdateOrDeletionIsRejected': return const {'platform'};
+    case 'versionV': return const {'version'};
+    case 'versionVIsAvailable': return const {'version'};
+    default: return const <String>{};
   }
 }

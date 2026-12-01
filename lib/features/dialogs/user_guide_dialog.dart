@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/accessibility/accessible_identity.dart';
+import '../../core/accessibility/accessible_identities.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/markdown/guide_document.dart';
 import '../../core/markdown/guide_link.dart';
@@ -159,10 +161,16 @@ class _UserGuideDialogState extends State<UserGuideDialog> {
                       ],
                     ),
                   ),
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    tooltip: l10n.tr('closeUserGuide'),
-                    icon: const Icon(Icons.close_rounded),
+                  AccessibleIdentity(
+                    identifier: AccessibleIdentities.dialogAction(
+                      'user-guide',
+                      'close',
+                    ),
+                    child: IconButton(
+                      onPressed: () => Navigator.pop(context),
+                      tooltip: l10n.tr('closeUserGuide'),
+                      icon: const Icon(Icons.close_rounded),
+                    ),
                   ),
                 ],
               ),
@@ -195,10 +203,19 @@ class _UserGuideDialogState extends State<UserGuideDialog> {
                               ),
                             ),
                             const SizedBox(height: 12),
-                            FilledButton.tonalIcon(
-                              onPressed: _retry,
-                              icon: const Icon(Icons.refresh_rounded, size: 17),
-                              label: Text(l10n.tr('refresh')),
+                            AccessibleIdentity(
+                              identifier: AccessibleIdentities.dialogAction(
+                                'user-guide',
+                                'retry',
+                              ),
+                              child: FilledButton.tonalIcon(
+                                onPressed: _retry,
+                                icon: const Icon(
+                                  Icons.refresh_rounded,
+                                  size: 17,
+                                ),
+                                label: Text(l10n.tr('refresh')),
+                              ),
                             ),
                           ],
                         ),
@@ -235,9 +252,15 @@ class _UserGuideDialogState extends State<UserGuideDialog> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  FilledButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: Text(l10n.tr('gotIt')),
+                  AccessibleIdentity(
+                    identifier: AccessibleIdentities.dialogAction(
+                      'user-guide',
+                      'dismiss',
+                    ),
+                    child: FilledButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: Text(l10n.tr('gotIt')),
+                    ),
                   ),
                 ],
               ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/accessibility/accessible_identity.dart';
+import '../../core/accessibility/accessible_identities.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/models/repository_sync.dart';
 import '../repository/repository_controller.dart';
@@ -32,15 +34,21 @@ class _RepositorySyncDialogState extends State<RepositorySyncDialog> {
               Icon(Icons.sync_rounded, color: colors.primary),
               const SizedBox(width: 9),
               Expanded(child: Text(l10n.tr('branchSynchronization'))),
-              IconButton(
-                onPressed: controller.isBusy || _busy
-                    ? null
-                    : () async {
-                        await controller.refresh();
-                        if (mounted) setState(() {});
-                      },
-                tooltip: l10n.tr('refreshSynchronizationState'),
-                icon: const Icon(Icons.refresh_rounded, size: 18),
+              AccessibleIdentity(
+                identifier: AccessibleIdentities.dialogAction(
+                  'repository-sync',
+                  'refresh',
+                ),
+                child: IconButton(
+                  onPressed: controller.isBusy || _busy
+                      ? null
+                      : () async {
+                          await controller.refresh();
+                          if (mounted) setState(() {});
+                        },
+                  tooltip: l10n.tr('refreshSynchronizationState'),
+                  icon: const Icon(Icons.refresh_rounded, size: 18),
+                ),
               ),
             ],
           ),
@@ -63,36 +71,59 @@ class _RepositorySyncDialogState extends State<RepositorySyncDialog> {
                   spacing: 9,
                   runSpacing: 9,
                   children: [
-                    OutlinedButton.icon(
-                      key: const Key('repository-sync-fetch-current'),
-                      onPressed:
-                          controller.isBusy ||
-                              _busy ||
-                              state?.canFetchCurrent != true
-                          ? null
-                          : () => _run(() => controller.fetchCurrentUpstream()),
-                      icon: const Icon(Icons.download_rounded, size: 17),
-                      label: Text(l10n.tr('fetchCurrentUpstream')),
+                    AccessibleIdentity(
+                      identifier: AccessibleIdentities.dialogAction(
+                        'repository-sync',
+                        'fetch-current',
+                      ),
+                      child: OutlinedButton.icon(
+                        key: const Key('repository-sync-fetch-current'),
+                        onPressed:
+                            controller.isBusy ||
+                                _busy ||
+                                state?.canFetchCurrent != true
+                            ? null
+                            : () =>
+                                  _run(() => controller.fetchCurrentUpstream()),
+                        icon: const Icon(Icons.download_rounded, size: 17),
+                        label: Text(l10n.tr('fetchCurrentUpstream')),
+                      ),
                     ),
-                    OutlinedButton.icon(
-                      key: const Key('repository-sync-fetch-all'),
-                      onPressed:
-                          controller.isBusy ||
-                              _busy ||
-                              controller.remotes.isEmpty
-                          ? null
-                          : () => _run(controller.fetchAllRemotes),
-                      icon: const Icon(Icons.cloud_download_outlined, size: 17),
-                      label: Text(l10n.tr('fetchAllRemotes')),
+                    AccessibleIdentity(
+                      identifier: AccessibleIdentities.dialogAction(
+                        'repository-sync',
+                        'fetch-all',
+                      ),
+                      child: OutlinedButton.icon(
+                        key: const Key('repository-sync-fetch-all'),
+                        onPressed:
+                            controller.isBusy ||
+                                _busy ||
+                                controller.remotes.isEmpty
+                            ? null
+                            : () => _run(controller.fetchAllRemotes),
+                        icon: const Icon(
+                          Icons.cloud_download_outlined,
+                          size: 17,
+                        ),
+                        label: Text(l10n.tr('fetchAllRemotes')),
+                      ),
                     ),
-                    FilledButton.icon(
-                      key: const Key('repository-sync-pull'),
-                      onPressed:
-                          controller.isBusy || _busy || state?.canPull != true
-                          ? null
-                          : () => _run(controller.pullCurrentBranchFastForward),
-                      icon: const Icon(Icons.merge_type_rounded, size: 17),
-                      label: Text(l10n.tr('safeFastForwardPull')),
+                    AccessibleIdentity(
+                      identifier: AccessibleIdentities.dialogAction(
+                        'repository-sync',
+                        'pull',
+                      ),
+                      child: FilledButton.icon(
+                        key: const Key('repository-sync-pull'),
+                        onPressed:
+                            controller.isBusy || _busy || state?.canPull != true
+                            ? null
+                            : () =>
+                                  _run(controller.pullCurrentBranchFastForward),
+                        icon: const Icon(Icons.merge_type_rounded, size: 17),
+                        label: Text(l10n.tr('safeFastForwardPull')),
+                      ),
                     ),
                   ],
                 ),
@@ -111,11 +142,17 @@ class _RepositorySyncDialogState extends State<RepositorySyncDialog> {
             ),
           ),
           actions: [
-            TextButton(
-              onPressed: controller.isBusy || _busy
-                  ? null
-                  : () => Navigator.pop(context),
-              child: Text(l10n.tr('close')),
+            AccessibleIdentity(
+              identifier: AccessibleIdentities.dialogAction(
+                'repository-sync',
+                'close',
+              ),
+              child: TextButton(
+                onPressed: controller.isBusy || _busy
+                    ? null
+                    : () => Navigator.pop(context),
+                child: Text(l10n.tr('close')),
+              ),
             ),
           ],
         );

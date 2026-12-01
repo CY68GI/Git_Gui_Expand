@@ -5,6 +5,7 @@ import 'package:crypto/crypto.dart';
 import 'app_log_service.dart';
 import 'app_storage_service.dart';
 import 'git_runtime_installation_service.dart';
+import '../utils/portable_path_guard.dart';
 
 enum MaintenanceItemKind {
   oldVersion,
@@ -102,8 +103,30 @@ class InstallationMaintenanceService {
     );
   }
 
-  Future<MaintenanceCleanupResult> cleanup(MaintenanceScanResult scan) async {
-    final root = Directory(scan.softwareDirectory).absolute.path;
+  Future<MaintenanceCleanupResult> cleanup(
+    MaintenanceScanResult scan, {
+    String? openedRepositoryPath,
+  }) async {
+    final configuredRoot = await PortablePathGuard.canonicalizeResolved(
+      storage.softwareDirectory,
+    );
+    final scannedRoot = await PortablePathGuard.canonicalizeResolved(
+      scan.softwareDirectory,
+    );
+    if (!PortablePathGuard.isSameOrWithin(scannedRoot, configuredRoot) ||
+        !PortablePathGuard.isSameOrWithin(configuredRoot, scannedRoot)) {
+      _log.errorEvent(
+        'maintenance',
+        'maintenance.cleanup.rootMismatch',
+        details: {'scanRoot': scannedRoot, 'configuredRoot': configuredRoot},
+      );
+      return MaintenanceCleanupResult(
+        removed: const [],
+        failed: List.unmodifiable(scan.items),
+        removedBytes: 0,
+      );
+    }
+    final root = configuredRoot;
     final versionsRoot = '$root${Platform.pathSeparator}versions';
     final updatesRoot =
         '$root${Platform.pathSeparator}userdata'
@@ -117,11 +140,35 @@ class InstallationMaintenanceService {
     var removedBytes = 0;
 
     for (final item in scan.items) {
-      final allowed =
-          _isWithin(item.path, versionsRoot) ||
-          _isWithin(item.path, updatesRoot) ||
-          _isWithin(item.path, gitRuntimeVersionsRoot) ||
-          _isRootMaintenancePath(item.path, root);
+      var allowed = false;
+      String? resolvedPath;
+      try {
+        try {
+          resolvedPath = await PortablePathGuard.requireWithinAny(
+            path: item.path,
+            roots: [versionsRoot, updatesRoot, gitRuntimeVersionsRoot],
+          );
+          allowed = true;
+        } on PortablePathGuardException {
+          resolvedPath = await PortablePathGuard.canonicalizeResolved(
+            item.path,
+          );
+          allowed = await _isRootMaintenancePath(resolvedPath, root);
+        }
+        if (allowed) {
+          await PortablePathGuard.rejectRepositoryOverlap(
+            path: resolvedPath,
+            repositoryPath: openedRepositoryPath,
+          );
+        }
+      } on PortablePathGuardException catch (error) {
+        allowed = false;
+        _log.warningEvent(
+          'maintenance',
+          'maintenance.cleanup.pathRejected',
+          details: {'path': item.path, 'error': '$error'},
+        );
+      }
       if (!allowed) {
         failed.add(item);
         _log.warningEvent(
@@ -171,26 +218,48 @@ class InstallationMaintenanceService {
   }
 
   Future<void> scheduleLauncherSelfUpdate() async {
-    final root = Directory(storage.softwareDirectory).absolute;
+    final root = await PortablePathGuard.canonicalizeResolved(
+      storage.softwareDirectory,
+    );
     final currentVersion = await _readCurrentVersion();
     if (!_isSafeVersion(currentVersion)) return;
+    final versionRoot =
+        '$root${Platform.pathSeparator}versions'
+        '${Platform.pathSeparator}$currentVersion';
     final source = File(
-      '${root.path}${Platform.pathSeparator}versions'
-      '${Platform.pathSeparator}$currentVersion'
+      '$versionRoot'
       '${Platform.pathSeparator}maintenance'
       '${Platform.pathSeparator}GitGuiExpandLauncher.exe',
     );
     final target = storage.launcherFile;
+    await PortablePathGuard.requireWithin(path: source.path, root: versionRoot);
+    await PortablePathGuard.requireWithin(path: target.path, root: root);
     if (!await source.exists() || !await target.exists()) return;
     if (!await _filesDiffer(source, target)) return;
 
     final maintenanceDirectory = Directory(
       '${storage.dataDirectory.path}${Platform.pathSeparator}maintenance',
     );
+    await PortablePathGuard.requireWithin(
+      path: maintenanceDirectory.path,
+      root: storage.dataDirectory.path,
+    );
     await maintenanceDirectory.create(recursive: true);
     final helper = File(
       '${maintenanceDirectory.path}${Platform.pathSeparator}'
       'update-launcher.ps1',
+    );
+    await PortablePathGuard.requireWithin(
+      path: helper.path,
+      root: maintenanceDirectory.path,
+    );
+    final launcherLog = File(
+      '${maintenanceDirectory.path}${Platform.pathSeparator}'
+      'launcher-update.log',
+    );
+    await PortablePathGuard.requireWithin(
+      path: launcherLog.path,
+      root: maintenanceDirectory.path,
     );
     await helper.writeAsString(r'''
 $ErrorActionPreference = 'SilentlyContinue'
@@ -227,8 +296,7 @@ Add-Content -LiteralPath $logPath -Value "$(Get-Date -Format o) Launcher update 
         'GIT_GUI_LAUNCHER_SOURCE': source.path,
         'GIT_GUI_LAUNCHER_TARGET': target.path,
         'GIT_GUI_APP_PID': pid.toString(),
-        'GIT_GUI_LAUNCHER_LOG':
-            '${maintenanceDirectory.path}${Platform.pathSeparator}launcher-update.log',
+        'GIT_GUI_LAUNCHER_LOG': launcherLog.path,
       },
       includeParentEnvironment: true,
       runInShell: false,
@@ -393,24 +461,22 @@ Add-Content -LiteralPath $logPath -Value "$(Get-Date -Format o) Launcher update 
     return normalized.split('/').where((part) => part.isNotEmpty).last;
   }
 
-  bool _isWithin(String path, String directory) {
-    final normalizedPath = File(path).absolute.path.toLowerCase();
-    final normalizedDirectory =
-        '${Directory(directory).absolute.path.toLowerCase()}\\';
-    return normalizedPath.startsWith(normalizedDirectory);
-  }
-
-  bool _isRootMaintenancePath(String path, String root) {
+  Future<bool> _isRootMaintenancePath(String path, String root) async {
     final name = _lastSegment(path).toLowerCase();
-    return const {
-          'git_gui_expand.exe',
-          'flutter_windows.dll',
-          'version.json',
-          'native_assets.json',
-          'data',
-        }.contains(name) &&
-        File(path).parent.absolute.path.toLowerCase() ==
-            Directory(root).absolute.path.toLowerCase();
+    if (!const {
+      'git_gui_expand.exe',
+      'flutter_windows.dll',
+      'version.json',
+      'native_assets.json',
+      'data',
+    }.contains(name)) {
+      return false;
+    }
+    final parent = await PortablePathGuard.canonicalizeResolved(
+      File(path).parent.path,
+    );
+    return PortablePathGuard.isSameOrWithin(parent, root) &&
+        PortablePathGuard.isSameOrWithin(root, parent);
   }
 
   Future<int> _sizeOf(Directory directory) async {

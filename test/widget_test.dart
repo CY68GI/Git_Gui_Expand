@@ -3,6 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:git_gui_expand/app.dart';
+import 'package:git_gui_expand/core/accessibility/accessible_identities.dart';
 import 'package:git_gui_expand/core/constants/app_info.dart';
 import 'package:git_gui_expand/core/localization/app_localizations.dart';
 import 'package:git_gui_expand/core/localization/runtime_messages.dart';
@@ -172,7 +173,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('Git change review and project acknowledgements'),
+      find.text('Accessible command palette and read-only diagnostics'),
       findsOneWidget,
     );
     expect(find.text('v0.9.6'), findsNothing);
@@ -182,6 +183,7 @@ void main() {
   testWidgets('settings page exposes all sections and attribution', (
     WidgetTester tester,
   ) async {
+    final semantics = tester.ensureSemantics();
     tester.binding.platformDispatcher.localeTestValue = const Locale(
       'en',
       'US',
@@ -206,6 +208,15 @@ void main() {
       ),
     );
     await tester.pump();
+
+    const closeIdentity = 'dialog:settings.close';
+    const saveIdentity = 'dialog:settings.save';
+    expect(
+      closeIdentity,
+      AccessibleIdentities.dialogAction('settings', 'close'),
+    );
+    expect(find.bySemanticsIdentifier(closeIdentity), findsOneWidget);
+    expect(find.bySemanticsIdentifier(saveIdentity), findsOneWidget);
 
     expect(find.text('字体'), findsWidgets);
     expect(find.text('软件内置 UI 字体'), findsOneWidget);
@@ -265,9 +276,12 @@ void main() {
     );
     expect(find.text('一键发送到桌面'), findsOneWidget);
     expect(find.text('扫描旧版本与安装包'), findsOneWidget);
-    expect(find.text('0.11.0+24'), findsOneWidget);
-    expect(find.text('0.11.0.24'), findsOneWidget);
+    expect(find.text('0.12.0+25'), findsOneWidget);
+    expect(find.text('0.12.0.25'), findsOneWidget);
     expect(find.text('本项目使用 MIT License 开源许可证。'), findsOneWidget);
+    expect(find.bySemanticsIdentifier(closeIdentity), findsOneWidget);
+    expect(find.bySemanticsIdentifier(saveIdentity), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets(
@@ -486,8 +500,8 @@ void main() {
     expect(find.text('待执行操作计划'), findsOneWidget);
     expect(find.text('确认前仓库不会发生任何改变'), findsNothing);
     expect(find.textContaining('确认前仓库不会发生任何改变'), findsOneWidget);
-    expect(find.text('删除 2 个项目'), findsOneWidget);
-    expect(find.text('清空远端历史 origin'), findsOneWidget);
+    expect(find.text('删除 2 个项目'), findsNWidgets(2));
+    expect(find.text('清空远端历史 origin'), findsNWidgets(2));
     expect(find.text('危险操作确认'), findsOneWidget);
     expect(find.textContaining('CY68GI/Git_Gui_Expand/main'), findsNWidgets(2));
   });
@@ -730,7 +744,10 @@ class _FakeMaintenanceService extends InstallationMaintenanceService {
   }
 
   @override
-  Future<MaintenanceCleanupResult> cleanup(MaintenanceScanResult scan) async {
+  Future<MaintenanceCleanupResult> cleanup(
+    MaintenanceScanResult scan, {
+    String? openedRepositoryPath,
+  }) async {
     cleanupCalls += 1;
     return MaintenanceCleanupResult(
       removed: scan.items,
@@ -744,9 +761,9 @@ class _FakeExecutableVersionService extends ExecutableVersionService {
   @override
   Future<ExecutableVersionInfo> load() async {
     return const ExecutableVersionInfo(
-      applicationVersion: '0.11.0+24',
-      launcherVersion: '0.11.0.24',
-      applicationPath: 'C:\\Software\\versions\\0.11.0\\git_gui_expand.exe',
+      applicationVersion: '0.12.0+25',
+      launcherVersion: '0.12.0.25',
+      applicationPath: 'C:\\Software\\versions\\0.12.0\\git_gui_expand.exe',
       launcherPath: 'C:\\Software\\GitGuiExpandLauncher.exe',
     );
   }

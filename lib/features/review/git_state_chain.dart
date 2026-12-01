@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/accessibility/accessible_identities.dart';
 import '../../core/models/app_models.dart';
 import '../../core/models/git_review.dart';
 import '../../core/models/repository_sync.dart';
@@ -244,6 +245,8 @@ class _StateSegment extends StatelessWidget {
     );
     if (!enabled) return content;
     return Semantics(
+      key: ValueKey(AccessibleIdentities.reviewScope(segmentScope.name)),
+      identifier: AccessibleIdentities.reviewScope(segmentScope.name),
       button: true,
       selected: selected,
       label: '$selectScopeLabel: $label',

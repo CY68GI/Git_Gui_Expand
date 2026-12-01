@@ -18,6 +18,12 @@ plan.
 4. Remove or clear any unwanted steps.
 5. Confirm the plan to execute it step by step.
 
+Every supported Git operation has a visible interface entry with a human-readable
+effect, unavailable reason, progress, and result; shortcuts are accelerators.
+Git performs repository mutations whenever possible. Direct filesystem behavior
+is limited to copy plumbing, eligible `.git` removal, OS integration, and app-owned
+portable data.
+
 If a step fails, execution stops. The failed step and later steps remain in the
 plan. Completed steps are not automatically rolled back.
 
@@ -287,6 +293,46 @@ Logs are stored in `userdata/logs` beneath the software directory.
 `Ctrl+R` refreshes the repository.
 
 `Ctrl+Shift+U` adds a push of the current branch to the plan.
+
+`Ctrl+K` opens the searchable command palette.
+
+Shortcuts are matched while the repository workspace has focus. Open dialogs,
+editable fields, and selectable text such as the diff review keep priority, and
+the shortcut chord must match exactly, so `Ctrl+Shift+O` does not trigger
+`Ctrl+O`.
+
+### If a shortcut does not respond
+
+1. Close the current dialog or leave the commit-message field or selectable diff
+   text, then click the left or right explorer once to restore workspace focus.
+2. Check the command conditions: `F2` requires exactly one selected entry, Paste
+   requires a cut/copy selection, and file mutations are unavailable while a
+   locking plan step or another operation is running.
+3. Open **Logs → Detailed log** and search for `keyboard.command.received`. A
+   rejected command records its reason, while accepted commands link receipt,
+   start, and completion through the same `requestId`. If no receipt appears,
+   Windows did not deliver the key to the application or another window has focus.
+
+### Command palette and diagnostics
+
+The left and right explorer rows expose distinct stable semantic identities, so
+the same relative path in both panes remains distinguishable to keyboard users,
+screen readers, and automated verification. Each row reports its side, path,
+kind, selection, Git status, formatted size, and open hint.
+
+Press `Ctrl+K` to search commands by the active-language name, stable command ID,
+or shortcut. Available commands are listed before unavailable commands. Every
+unavailable entry explains whether it needs a different selection, a clipboard,
+an idle repository, or an active non-text workspace. Selecting an entry uses the
+same command dispatcher as its button and shortcut, so operation plans and
+confirmation rules remain unchanged.
+
+The diagnostics button and the **Workspace diagnostics** palette entry open a
+read-only snapshot preview. Review the exact text before copying it: the snapshot
+contains repository context, selections, command availability, pending-plan
+summaries, and workspace state, but excludes credentials, environment variables,
+clipboard data, logs, and raw Git output. Generating or copying diagnostics never
+executes a pending operation.
 
 ## 12. Safety recommendations
 

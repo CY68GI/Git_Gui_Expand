@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/accessibility/accessible_identity.dart';
+import '../../core/accessibility/accessible_identities.dart';
 import '../../core/constants/app_info.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/models/bundled_font.dart';
@@ -12,6 +14,7 @@ import '../../core/services/external_link_service.dart';
 import '../../core/services/font_catalog_service.dart';
 import '../../core/services/git_runtime_service.dart';
 import '../../core/services/git_environment_service.dart';
+import '../../core/services/installation_maintenance_service.dart';
 import '../../core/services/update_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/size_formatter.dart';
@@ -29,6 +32,7 @@ class SettingsDialog extends StatefulWidget {
     this.versionInfoService,
     this.initialSection = SettingsSection.font,
     this.gitPathService,
+    this.storageInspectionOverride,
   });
 
   final RepositoryController controller;
@@ -37,6 +41,7 @@ class SettingsDialog extends StatefulWidget {
   final ExecutableVersionService? versionInfoService;
   final SettingsSection initialSection;
   final GitPathIntegrationService? gitPathService;
+  final PortableStorageInspection? storageInspectionOverride;
 
   @override
   State<SettingsDialog> createState() => _SettingsDialogState();
@@ -58,7 +63,9 @@ class _SettingsDialogState extends State<SettingsDialog> {
   List<String> _fontFamilies = const [];
   bool _loadingFonts = true;
   ExecutableVersionInfo? _executableVersions;
+  PortableStorageInspection? _storageInspection;
   bool _versionsRequested = false;
+  bool _checkingStorage = false;
   bool _saving = false;
   bool _creatingShortcut = false;
   bool _checkingGit = false;
@@ -68,6 +75,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
   void initState() {
     super.initState();
     _section = widget.initialSection;
+    _storageInspection = widget.storageInspectionOverride;
     _loadFonts();
   }
 
@@ -90,6 +98,19 @@ class _SettingsDialogState extends State<SettingsDialog> {
     final versions = await _versionInfo.load();
     if (!mounted) return;
     setState(() => _executableVersions = versions);
+  }
+
+  Future<void> _loadStorageInspection() async {
+    if (_checkingStorage) return;
+    setState(() => _checkingStorage = true);
+    final inspection = await widget.controller.storage.inspectLocations(
+      openedRepositoryPath: widget.controller.repositoryPath,
+    );
+    if (!mounted) return;
+    setState(() {
+      _storageInspection = inspection;
+      _checkingStorage = false;
+    });
   }
 
   String _fontQuery = '';
@@ -173,10 +194,16 @@ class _SettingsDialogState extends State<SettingsDialog> {
                     ),
                   ),
                   const Spacer(),
-                  IconButton(
-                    onPressed: _saving ? null : () => Navigator.pop(context),
-                    tooltip: context.l10n.tr('close'),
-                    icon: const Icon(Icons.close_rounded, size: 19),
+                  AccessibleIdentity(
+                    identifier: AccessibleIdentities.dialogAction(
+                      'settings',
+                      'close',
+                    ),
+                    child: IconButton(
+                      onPressed: _saving ? null : () => Navigator.pop(context),
+                      tooltip: context.l10n.tr('close'),
+                      icon: const Icon(Icons.close_rounded, size: 19),
+                    ),
                   ),
                 ],
               ),
@@ -281,26 +308,41 @@ class _SettingsDialogState extends State<SettingsDialog> {
                                 ),
                               ),
                               const Spacer(),
-                              TextButton(
-                                onPressed: _saving
-                                    ? null
-                                    : () => Navigator.pop(context),
-                                child: Text(context.l10n.tr('cancel2')),
+                              AccessibleIdentity(
+                                identifier: AccessibleIdentities.dialogAction(
+                                  'settings',
+                                  'cancel',
+                                ),
+                                child: TextButton(
+                                  onPressed: _saving
+                                      ? null
+                                      : () => Navigator.pop(context),
+                                  child: Text(context.l10n.tr('cancel2')),
+                                ),
                               ),
                               const SizedBox(width: 4),
-                              FilledButton.icon(
-                                onPressed: _saving ? null : _save,
-                                icon: _saving
-                                    ? SizedBox(
-                                        width: 14,
-                                        height: 14,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: colors.onPrimary,
+                              AccessibleIdentity(
+                                identifier: AccessibleIdentities.dialogAction(
+                                  'settings',
+                                  'save',
+                                ),
+                                child: FilledButton.icon(
+                                  onPressed: _saving ? null : _save,
+                                  icon: _saving
+                                      ? SizedBox(
+                                          width: 14,
+                                          height: 14,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: colors.onPrimary,
+                                          ),
+                                        )
+                                      : const Icon(
+                                          Icons.check_rounded,
+                                          size: 17,
                                         ),
-                                      )
-                                    : const Icon(Icons.check_rounded, size: 17),
-                                label: Text(context.l10n.tr('saveSettings2')),
+                                  label: Text(context.l10n.tr('saveSettings2')),
+                                ),
                               ),
                             ],
                           ),
@@ -391,13 +433,25 @@ class _SettingsDialogState extends State<SettingsDialog> {
           ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.tr('cancel2')),
+          AccessibleIdentity(
+            identifier: AccessibleIdentities.dialogAction(
+              'settings.git-path',
+              'cancel',
+            ),
+            child: TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l10n.tr('cancel2')),
+            ),
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.tr(add ? 'confirmAdd' : 'confirmRemove')),
+          AccessibleIdentity(
+            identifier: AccessibleIdentities.dialogAction(
+              'settings.git-path',
+              'confirm',
+            ),
+            child: FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l10n.tr(add ? 'confirmAdd' : 'confirmRemove')),
+            ),
           ),
         ],
       ),
@@ -441,6 +495,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
     final l10n = context.l10n;
     final status = widget.controller.gitRuntimeStatus;
     final available = status.isAvailable;
+    final storageInspection = _storageInspection;
     final sourceLabel = switch (status.source) {
       GitRuntimeSource.system => l10n.tr('systemGit'),
       GitRuntimeSource.bundled => l10n.tr('bundledPortablegit'),
@@ -506,18 +561,24 @@ class _SettingsDialogState extends State<SettingsDialog> {
                       ],
                     ),
                   ),
-                  FilledButton.tonalIcon(
-                    onPressed: _checkingGit || status.isChecking
-                        ? null
-                        : _recheckGit,
-                    icon: _checkingGit || status.isChecking
-                        ? const SizedBox(
-                            width: 14,
-                            height: 14,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.refresh_rounded, size: 17),
-                    label: Text(l10n.tr('checkAgain')),
+                  AccessibleIdentity(
+                    identifier: AccessibleIdentities.dialogAction(
+                      'settings',
+                      'check-git',
+                    ),
+                    child: FilledButton.tonalIcon(
+                      onPressed: _checkingGit || status.isChecking
+                          ? null
+                          : _recheckGit,
+                      icon: _checkingGit || status.isChecking
+                          ? const SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.refresh_rounded, size: 17),
+                      label: Text(l10n.tr('checkAgain')),
+                    ),
                   ),
                 ],
               ),
@@ -540,6 +601,79 @@ class _SettingsDialogState extends State<SettingsDialog> {
                     ? l10n.tr('notCheckedYet')
                     : status.checkedAt!.toLocal().toString(),
               ),
+              const SizedBox(height: 8),
+              Divider(color: colors.outlineVariant),
+              const SizedBox(height: 8),
+              _GitDetailRow(
+                label: l10n.tr('settingsDataDirectory'),
+                value: widget.controller.storage.dataDirectory.path,
+                selectable: true,
+              ),
+              _GitDetailRow(
+                label: l10n.tr('managedGitRuntimeLocation'),
+                value: widget.controller.storage.gitRuntimeRoot.path,
+                selectable: true,
+              ),
+              if (storageInspection != null && !storageInspection.isWritable)
+                for (final failure in [
+                  (
+                    path: storageInspection.dataDirectory,
+                    error: storageInspection.dataWriteError,
+                  ),
+                  (
+                    path: storageInspection.gitRuntimeDirectory,
+                    error: storageInspection.runtimeWriteError,
+                  ),
+                ])
+                  if (failure.error != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        l10n.tr('portableStorageWriteFailed', {
+                          'path': failure.path,
+                          'error': failure.error!,
+                        }),
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          height: 1.45,
+                          color: colors.error,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+              if (storageInspection?.isWritable == true)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    l10n.tr('portableStorageReady'),
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: colors.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: AccessibleIdentity(
+                  identifier: AccessibleIdentities.dialogAction(
+                    'settings',
+                    'check-storage',
+                  ),
+                  child: OutlinedButton.icon(
+                    onPressed: _checkingStorage ? null : _loadStorageInspection,
+                    icon: _checkingStorage
+                        ? const SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.fact_check_outlined, size: 17),
+                    label: Text(l10n.tr('checkStorageAccess')),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
               if (!available) ...[
                 const SizedBox(height: 12),
                 Container(
@@ -561,10 +695,16 @@ class _SettingsDialogState extends State<SettingsDialog> {
                 const SizedBox(height: 10),
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: OutlinedButton.icon(
-                    onPressed: _downloadGit,
-                    icon: const Icon(Icons.download_rounded, size: 17),
-                    label: Text(l10n.tr('downloadGit')),
+                  child: AccessibleIdentity(
+                    identifier: AccessibleIdentities.dialogAction(
+                      'settings',
+                      'download-git',
+                    ),
+                    child: OutlinedButton.icon(
+                      onPressed: _downloadGit,
+                      icon: const Icon(Icons.download_rounded, size: 17),
+                      label: Text(l10n.tr('downloadGit')),
+                    ),
                   ),
                 ),
               ],
@@ -595,25 +735,49 @@ class _SettingsDialogState extends State<SettingsDialog> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    FilledButton.tonal(
-                      onPressed: () =>
-                          _changeGitPath(GitPathScope.user, add: true),
-                      child: Text(l10n.tr('addToUserPath')),
+                    AccessibleIdentity(
+                      identifier: AccessibleIdentities.dialogAction(
+                        'settings',
+                        'add-user-path',
+                      ),
+                      child: FilledButton.tonal(
+                        onPressed: () =>
+                            _changeGitPath(GitPathScope.user, add: true),
+                        child: Text(l10n.tr('addToUserPath')),
+                      ),
                     ),
-                    OutlinedButton(
-                      onPressed: () =>
-                          _changeGitPath(GitPathScope.system, add: true),
-                      child: Text(l10n.tr('addToSystemPath')),
+                    AccessibleIdentity(
+                      identifier: AccessibleIdentities.dialogAction(
+                        'settings',
+                        'add-system-path',
+                      ),
+                      child: OutlinedButton(
+                        onPressed: () =>
+                            _changeGitPath(GitPathScope.system, add: true),
+                        child: Text(l10n.tr('addToSystemPath')),
+                      ),
                     ),
-                    TextButton(
-                      onPressed: () =>
-                          _changeGitPath(GitPathScope.user, add: false),
-                      child: Text(l10n.tr('removeFromUserPath')),
+                    AccessibleIdentity(
+                      identifier: AccessibleIdentities.dialogAction(
+                        'settings',
+                        'remove-user-path',
+                      ),
+                      child: TextButton(
+                        onPressed: () =>
+                            _changeGitPath(GitPathScope.user, add: false),
+                        child: Text(l10n.tr('removeFromUserPath')),
+                      ),
                     ),
-                    TextButton(
-                      onPressed: () =>
-                          _changeGitPath(GitPathScope.system, add: false),
-                      child: Text(l10n.tr('removeFromSystemPath')),
+                    AccessibleIdentity(
+                      identifier: AccessibleIdentities.dialogAction(
+                        'settings',
+                        'remove-system-path',
+                      ),
+                      child: TextButton(
+                        onPressed: () =>
+                            _changeGitPath(GitPathScope.system, add: false),
+                        child: Text(l10n.tr('removeFromSystemPath')),
+                      ),
                     ),
                   ],
                 ),
@@ -683,13 +847,19 @@ class _SettingsDialogState extends State<SettingsDialog> {
             prefixIcon: const Icon(Icons.search_rounded, size: 19),
             suffixIcon: _fontQuery.isEmpty
                 ? null
-                : IconButton(
-                    tooltip: l10n.tr('clearSearch'),
-                    onPressed: () {
-                      _fontSearchController.clear();
-                      setState(() => _fontQuery = '');
-                    },
-                    icon: const Icon(Icons.close_rounded, size: 17),
+                : AccessibleIdentity(
+                    identifier: AccessibleIdentities.dialogAction(
+                      'settings',
+                      'clear-font-search',
+                    ),
+                    child: IconButton(
+                      tooltip: l10n.tr('clearSearch'),
+                      onPressed: () {
+                        _fontSearchController.clear();
+                        setState(() => _fontQuery = '');
+                      },
+                      icon: const Icon(Icons.close_rounded, size: 17),
+                    ),
                   ),
           ),
         ),
@@ -983,7 +1153,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
   Widget _buildUnitsPage(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final l10n = context.l10n;
-    final dataPath = const AppStorageService().dataDirectory.path;
+    final dataPath = widget.controller.storage.dataDirectory.path;
     return _SettingsPage(
       title: l10n.tr('units'),
       subtitle: l10n.tr('controlHowProjectAndIndividualFileSizesAreDisplayed'),
@@ -1165,11 +1335,17 @@ class _SettingsDialogState extends State<SettingsDialog> {
                       ],
                     ),
                   ),
-                  OutlinedButton.icon(
-                    onPressed: () =>
-                        _externalLinks.openExternalUrl(AppInfo.repositoryUrl),
-                    icon: const Icon(Icons.code_rounded, size: 16),
-                    label: Text(l10n.tr('openRepository2')),
+                  AccessibleIdentity(
+                    identifier: AccessibleIdentities.dialogAction(
+                      'settings',
+                      'open-repository',
+                    ),
+                    child: OutlinedButton.icon(
+                      onPressed: () =>
+                          _externalLinks.openExternalUrl(AppInfo.repositoryUrl),
+                      icon: const Icon(Icons.code_rounded, size: 16),
+                      label: Text(l10n.tr('openRepository2')),
+                    ),
                   ),
                 ],
               ),
@@ -1222,32 +1398,44 @@ class _SettingsDialogState extends State<SettingsDialog> {
                 spacing: 9,
                 runSpacing: 8,
                 children: [
-                  FilledButton.tonalIcon(
-                    onPressed: _creatingShortcut
-                        ? null
-                        : _createDesktopShortcut,
-                    icon: _creatingShortcut
-                        ? const SizedBox(
-                            width: 15,
-                            height: 15,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.add_to_drive_rounded, size: 17),
-                    label: Text(
-                      l10n.tr(
-                        _creatingShortcut
-                            ? 'creatingShortcut'
-                            : 'oneClickSendToDesktop',
+                  AccessibleIdentity(
+                    identifier: AccessibleIdentities.dialogAction(
+                      'settings',
+                      'create-desktop-shortcut',
+                    ),
+                    child: FilledButton.tonalIcon(
+                      onPressed: _creatingShortcut
+                          ? null
+                          : _createDesktopShortcut,
+                      icon: _creatingShortcut
+                          ? const SizedBox(
+                              width: 15,
+                              height: 15,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.add_to_drive_rounded, size: 17),
+                      label: Text(
+                        l10n.tr(
+                          _creatingShortcut
+                              ? 'creatingShortcut'
+                              : 'oneClickSendToDesktop',
+                        ),
                       ),
                     ),
                   ),
-                  OutlinedButton.icon(
-                    onPressed: _openInstallationCleanup,
-                    icon: const Icon(
-                      Icons.cleaning_services_outlined,
-                      size: 17,
+                  AccessibleIdentity(
+                    identifier: AccessibleIdentities.dialogAction(
+                      'settings',
+                      'open-installation-cleanup',
                     ),
-                    label: Text(l10n.tr('scanOldVersionsAndInstallers')),
+                    child: OutlinedButton.icon(
+                      onPressed: _openInstallationCleanup,
+                      icon: const Icon(
+                        Icons.cleaning_services_outlined,
+                        size: 17,
+                      ),
+                      label: Text(l10n.tr('scanOldVersionsAndInstallers')),
+                    ),
                   ),
                 ],
               ),
@@ -1380,7 +1568,13 @@ class _SettingsDialogState extends State<SettingsDialog> {
   Future<void> _openInstallationCleanup() async {
     await showDialog<void>(
       context: context,
-      builder: (context) => const InstallationCleanupDialog(),
+      builder: (context) => InstallationCleanupDialog(
+        service: InstallationMaintenanceService(
+          storage: widget.controller.storage,
+          logService: AppLogService.instance,
+        ),
+        repositoryPath: widget.controller.repositoryPath,
+      ),
     );
   }
 }

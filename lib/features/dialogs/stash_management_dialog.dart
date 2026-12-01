@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../core/accessibility/accessible_identity.dart';
+import '../../core/accessibility/accessible_identities.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/models/app_models.dart';
+import '../../core/models/git_capability_contract.dart';
 import '../repository/repository_controller.dart';
 import 'operation_plan_dialog.dart';
 
@@ -102,10 +105,16 @@ class _StashManagementDialogState extends State<StashManagementDialog> {
           Icon(Icons.inventory_2_outlined, color: colors.primary),
           const SizedBox(width: 9),
           Expanded(child: Text(l10n.tr('stashManagement'))),
-          IconButton(
-            onPressed: _loading || _busy ? null : _loadStashes,
-            tooltip: l10n.tr('refreshStashes'),
-            icon: const Icon(Icons.refresh_rounded, size: 18),
+          AccessibleIdentity(
+            identifier: AccessibleIdentities.dialogAction(
+              'stash-management',
+              'refresh',
+            ),
+            child: IconButton(
+              onPressed: _loading || _busy ? null : _loadStashes,
+              tooltip: l10n.tr('refreshStashes'),
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+            ),
           ),
         ],
       ),
@@ -140,17 +149,26 @@ class _StashManagementDialogState extends State<StashManagementDialog> {
             ),
             Align(
               alignment: Alignment.centerLeft,
-              child: FilledButton.icon(
-                onPressed: _busy
-                    ? null
-                    : () => _runAction(
-                        () => widget.controller.createStash(
-                          message: _messageController.text,
-                          includeUntracked: _includeUntracked,
+              child: AccessibleIdentity(
+                identifier: AccessibleIdentities.dialogAction(
+                  'stash-management',
+                  'create',
+                ),
+                child: FilledButton.icon(
+                  key: ValueKey(
+                    gitCapabilityById('stash.create').visibleEntryKey,
+                  ),
+                  onPressed: _busy
+                      ? null
+                      : () => _runAction(
+                          () => widget.controller.createStash(
+                            message: _messageController.text,
+                            includeUntracked: _includeUntracked,
+                          ),
                         ),
-                      ),
-                icon: const Icon(Icons.add_box_outlined, size: 17),
-                label: Text(l10n.tr('createStash')),
+                  icon: const Icon(Icons.add_box_outlined, size: 17),
+                  label: Text(l10n.tr('createStash')),
+                ),
               ),
             ),
             const SizedBox(height: 14),
@@ -214,34 +232,63 @@ class _StashManagementDialogState extends State<StashManagementDialog> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                OutlinedButton.icon(
-                  onPressed: _busy || selected == null
-                      ? null
-                      : () => _runAction(
-                          () => widget.controller.applyStash(selected.selector),
-                        ),
-                  icon: const Icon(Icons.merge_type_rounded, size: 17),
-                  label: Text(l10n.tr('applyStash')),
+                AccessibleIdentity(
+                  identifier: AccessibleIdentities.dialogAction(
+                    'stash-management',
+                    'apply',
+                  ),
+                  child: OutlinedButton.icon(
+                    key: ValueKey(
+                      gitCapabilityById('stash.apply').visibleEntryKey,
+                    ),
+                    onPressed: _busy || selected == null
+                        ? null
+                        : () => _runAction(
+                            () =>
+                                widget.controller.applyStash(selected.selector),
+                          ),
+                    icon: const Icon(Icons.merge_type_rounded, size: 17),
+                    label: Text(l10n.tr('applyStash')),
+                  ),
                 ),
-                OutlinedButton.icon(
-                  onPressed: _busy || selected == null
-                      ? null
-                      : () => _runAction(
-                          () => widget.controller.popStash(selected.selector),
-                        ),
-                  icon: const Icon(Icons.unarchive_outlined, size: 17),
-                  label: Text(l10n.tr('popStash')),
+                AccessibleIdentity(
+                  identifier: AccessibleIdentities.dialogAction(
+                    'stash-management',
+                    'pop',
+                  ),
+                  child: OutlinedButton.icon(
+                    key: ValueKey(
+                      gitCapabilityById('stash.pop').visibleEntryKey,
+                    ),
+                    onPressed: _busy || selected == null
+                        ? null
+                        : () => _runAction(
+                            () => widget.controller.popStash(selected.selector),
+                          ),
+                    icon: const Icon(Icons.unarchive_outlined, size: 17),
+                    label: Text(l10n.tr('popStash')),
+                  ),
                 ),
-                OutlinedButton.icon(
-                  onPressed: _busy || selected == null
-                      ? null
-                      : () => _runAction(
-                          () => widget.controller.dropStash(selected.selector),
-                        ),
-                  icon: const Icon(Icons.delete_outline_rounded, size: 17),
-                  label: Text(l10n.tr('deleteStash')),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: colors.error,
+                AccessibleIdentity(
+                  identifier: AccessibleIdentities.dialogAction(
+                    'stash-management',
+                    'drop',
+                  ),
+                  child: OutlinedButton.icon(
+                    key: ValueKey(
+                      gitCapabilityById('stash.drop').visibleEntryKey,
+                    ),
+                    onPressed: _busy || selected == null
+                        ? null
+                        : () => _runAction(
+                            () =>
+                                widget.controller.dropStash(selected.selector),
+                          ),
+                    icon: const Icon(Icons.delete_outline_rounded, size: 17),
+                    label: Text(l10n.tr('deleteStash')),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: colors.error,
+                    ),
                   ),
                 ),
               ],
@@ -250,9 +297,15 @@ class _StashManagementDialogState extends State<StashManagementDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: _busy ? null : () => Navigator.pop(context),
-          child: Text(l10n.tr('close')),
+        AccessibleIdentity(
+          identifier: AccessibleIdentities.dialogAction(
+            'stash-management',
+            'close',
+          ),
+          child: TextButton(
+            onPressed: _busy ? null : () => Navigator.pop(context),
+            child: Text(l10n.tr('close')),
+          ),
         ),
       ],
     );

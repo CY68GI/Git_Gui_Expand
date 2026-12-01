@@ -22,7 +22,7 @@ Git GUI Expand 是一套以 Windows 為優先的 Flutter 桌面應用程式，�
 檔案工作區操作已初始化的 Git 儲存庫。檔案與版本控制變更都交由本機 Git CLI
 執行，軟體提供可視化操作，不會自行取代 Git。
 
-目前版本：`0.11.0`
+目前版本：`0.12.0`
 
 - GitHub：<https://github.com/CY68GI/Git_Gui_Expand>
 - Gitee：<https://gitee.com/CY68EWZRY/Git_Gui_Expand>
@@ -156,7 +156,7 @@ build\windows\x64\runner\Release\
 建立發布 ZIP：
 
 ```powershell
-.\tool\package_windows_release.ps1 -Tag v0.11.0
+.\tool\package_windows_release.ps1 -Tag v0.12.0
 ```
 
 ## 發布目錄結構
@@ -166,7 +166,7 @@ Git GUI Expand/
   GitGuiExpandLauncher.exe
   current-version.txt
   versions/
-    0.11.0/
+    0.12.0/
       maintenance/
         GitGuiExpandLauncher.exe
       git_gui_expand.exe
@@ -194,6 +194,11 @@ Git GUI Expand/
 遠端引用；危險操作需要明確勾選確認。清除遠端歷史會比較每個引用和物件雜湊，並以
 atomic push 加逐引用 `--force-with-lease` 執行，還必須準確輸入
 `遠端擁有者/專案/分支`。
+
+每項已支援 Git 能力都有可見入口、可理解預覽、不可用原因、執行進度與結果；快速鍵、
+按鈕、命令面板及 AI 入口必須指向相同能力身份。Git 支援的儲存庫修改使用 Git 命令或
+plumbing。直接檔案系統行為僅限沒有原生 `git cp` 時的索引複製、符合獨立條件的 `.git`
+刪除、系統開啟動作與可攜軟體資料維護。
 
 ## 自動更新與版本保留
 

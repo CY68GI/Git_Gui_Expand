@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../../core/accessibility/accessible_identity.dart';
+import '../../core/accessibility/accessible_identities.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/services/folder_picker_service.dart';
 import '../../core/services/git_service.dart';
@@ -157,10 +159,16 @@ class _CloneRepositoryDialogState extends State<CloneRepositoryDialog> {
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
                 labelText: l10n.tr('cloneIntoParentFolder'),
-                suffixIcon: IconButton(
-                  onPressed: _cloning ? null : _pickParent,
-                  tooltip: l10n.tr('chooseFolder'),
-                  icon: const Icon(Icons.folder_open_rounded, size: 18),
+                suffixIcon: AccessibleIdentity(
+                  identifier: AccessibleIdentities.dialogAction(
+                    'clone-repository',
+                    'choose-parent',
+                  ),
+                  child: IconButton(
+                    onPressed: _cloning ? null : _pickParent,
+                    tooltip: l10n.tr('chooseFolder'),
+                    icon: const Icon(Icons.folder_open_rounded, size: 18),
+                  ),
                 ),
               ),
             ),
@@ -202,21 +210,33 @@ class _CloneRepositoryDialogState extends State<CloneRepositoryDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: _cloning ? null : () => Navigator.pop(context),
-          child: Text(l10n.tr('cancel2')),
+        AccessibleIdentity(
+          identifier: AccessibleIdentities.dialogAction(
+            'clone-repository',
+            'cancel',
+          ),
+          child: TextButton(
+            onPressed: _cloning ? null : () => Navigator.pop(context),
+            child: Text(l10n.tr('cancel2')),
+          ),
         ),
-        FilledButton.icon(
-          onPressed: _cloning ? null : _previewClone,
-          icon: _cloning
-              ? const SizedBox(
-                  width: 15,
-                  height: 15,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.download_rounded, size: 18),
-          label: Text(
-            _cloning ? l10n.tr('checking2') : l10n.tr('addCloneToPlan'),
+        AccessibleIdentity(
+          identifier: AccessibleIdentities.dialogAction(
+            'clone-repository',
+            'add-to-plan',
+          ),
+          child: FilledButton.icon(
+            onPressed: _cloning ? null : _previewClone,
+            icon: _cloning
+                ? const SizedBox(
+                    width: 15,
+                    height: 15,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.download_rounded, size: 18),
+            label: Text(
+              _cloning ? l10n.tr('checking2') : l10n.tr('addCloneToPlan'),
+            ),
           ),
         ),
       ],

@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../../core/accessibility/accessible_identity.dart';
+import '../../core/accessibility/accessible_identities.dart';
 import '../../core/constants/app_info.dart';
 import '../../core/constants/changelog.dart';
 import '../../core/localization/app_localizations.dart';
@@ -121,25 +123,31 @@ class _UpdateDialogState extends State<UpdateDialog> {
                           ],
                         ),
                       ),
-                      TextButton.icon(
-                        onPressed: _isChecking || _isInstalling
-                            ? null
-                            : _checkForUpdates,
-                        icon: _isChecking || _isInstalling
-                            ? const SizedBox(
-                                width: 14,
-                                height: 14,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(Icons.refresh_rounded, size: 16),
-                        label: Text(
-                          _isInstalling
-                              ? l10n.tr('updating')
-                              : _isChecking
-                              ? l10n.tr('checking')
-                              : l10n.tr('checkForUpdates'),
+                      AccessibleIdentity(
+                        identifier: AccessibleIdentities.dialogAction(
+                          'update',
+                          'check',
+                        ),
+                        child: TextButton.icon(
+                          onPressed: _isChecking || _isInstalling
+                              ? null
+                              : _checkForUpdates,
+                          icon: _isChecking || _isInstalling
+                              ? const SizedBox(
+                                  width: 14,
+                                  height: 14,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(Icons.refresh_rounded, size: 16),
+                          label: Text(
+                            _isInstalling
+                                ? l10n.tr('updating')
+                                : _isChecking
+                                ? l10n.tr('checking')
+                                : l10n.tr('checkForUpdates'),
+                          ),
                         ),
                       ),
                     ],
@@ -264,47 +272,65 @@ class _UpdateDialogState extends State<UpdateDialog> {
         ),
       ),
       actions: [
-        TextButton.icon(
-          onPressed: _isInstalling
-              ? null
-              : () => _service.openExternalUrl(
-                  _source == UpdateSource.gitee
-                      ? AppInfo.giteeRepositoryUrl
-                      : AppInfo.repositoryUrl,
-                ),
-          icon: const Icon(Icons.code_rounded, size: 16),
-          label: Text(l10n.tr('openRepository2')),
-        ),
-        if (_result?.releaseUrl.isNotEmpty == true)
-          TextButton.icon(
+        AccessibleIdentity(
+          identifier: AccessibleIdentities.dialogAction(
+            'update',
+            'open-repository',
+          ),
+          child: TextButton.icon(
             onPressed: _isInstalling
                 ? null
-                : () => _service.openExternalUrl(_result!.releaseUrl),
-            icon: const Icon(Icons.open_in_new_rounded, size: 16),
-            label: Text(l10n.tr('openReleasePage')),
+                : () => _service.openExternalUrl(
+                    _source == UpdateSource.gitee
+                        ? AppInfo.giteeRepositoryUrl
+                        : AppInfo.repositoryUrl,
+                  ),
+            icon: const Icon(Icons.code_rounded, size: 16),
+            label: Text(l10n.tr('openRepository2')),
           ),
-        if (_result?.status == UpdateCheckStatus.updateAvailable)
-          FilledButton.icon(
-            onPressed: _isInstalling ? null : _installUpdate,
-            icon: _isInstalling
-                ? SizedBox(
-                    width: 15,
-                    height: 15,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: colors.onPrimary,
-                    ),
-                  )
-                : const Icon(Icons.rocket_launch_outlined, size: 17),
-            label: Text(
-              _isInstalling
-                  ? l10n.tr('installing')
-                  : l10n.tr('updateAndRestartNow'),
+        ),
+        if (_result?.releaseUrl.isNotEmpty == true)
+          AccessibleIdentity(
+            identifier: AccessibleIdentities.dialogAction(
+              'update',
+              'open-release',
+            ),
+            child: TextButton.icon(
+              onPressed: _isInstalling
+                  ? null
+                  : () => _service.openExternalUrl(_result!.releaseUrl),
+              icon: const Icon(Icons.open_in_new_rounded, size: 16),
+              label: Text(l10n.tr('openReleasePage')),
             ),
           ),
-        TextButton(
-          onPressed: _isInstalling ? null : () => Navigator.pop(context),
-          child: Text(l10n.tr('close')),
+        if (_result?.status == UpdateCheckStatus.updateAvailable)
+          AccessibleIdentity(
+            identifier: AccessibleIdentities.dialogAction('update', 'install'),
+            child: FilledButton.icon(
+              onPressed: _isInstalling ? null : _installUpdate,
+              icon: _isInstalling
+                  ? SizedBox(
+                      width: 15,
+                      height: 15,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: colors.onPrimary,
+                      ),
+                    )
+                  : const Icon(Icons.rocket_launch_outlined, size: 17),
+              label: Text(
+                _isInstalling
+                    ? l10n.tr('installing')
+                    : l10n.tr('updateAndRestartNow'),
+              ),
+            ),
+          ),
+        AccessibleIdentity(
+          identifier: AccessibleIdentities.dialogAction('update', 'close'),
+          child: TextButton(
+            onPressed: _isInstalling ? null : () => Navigator.pop(context),
+            child: Text(l10n.tr('close')),
+          ),
         ),
       ],
     );

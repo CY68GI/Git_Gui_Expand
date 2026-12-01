@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:git_gui_expand/core/models/git_review.dart';
 import 'package:git_gui_expand/core/services/app_log_service.dart';
 import 'package:git_gui_expand/core/services/app_storage_service.dart';
 import 'package:git_gui_expand/core/services/git_service.dart';
@@ -43,15 +44,40 @@ void main() {
       expect(controller.remotes.map((item) => item.name), contains('origin'));
       expect((await service.repositoryStats()).fileCount, greaterThan(0));
 
-      await service.copyPaths(['README.md'], 'docs');
-      await service.movePaths(['docs/README.md'], 'src');
-      await service.renamePath('src/README.md', 'README-copy.md');
+      final smokeName =
+          'smoke-${DateTime.now().microsecondsSinceEpoch}.txt';
+      final smokeSource = File(
+        '$repositoryPath${Platform.pathSeparator}$smokeName',
+      );
+      await smokeSource.writeAsString('full-function smoke source', flush: true);
+      await service.stageAll();
+      await service.commit('test: initialize smoke artifacts');
+
+      await service.copyPaths([smokeName], 'docs');
+      await service.movePaths(['docs/$smokeName'], 'src');
+      await service.renamePath('src/$smokeName', 'renamed-$smokeName');
       await File(
         '$repositoryPath${Platform.pathSeparator}docs'
-        '${Platform.pathSeparator}full-function-data.txt',
+        '${Platform.pathSeparator}full-function-$smokeName',
       ).writeAsString('full-function test data', flush: true);
       await service.stageAll();
       await service.commit('test: verify file operations and commit');
+
+      await File('$repositoryPath${Platform.pathSeparator}README.md')
+          .writeAsString('\nreview smoke test\n', mode: FileMode.append);
+      await controller.refresh(refreshStats: false);
+      final reviewFiles = await controller.reviewFilesForScope(
+        GitReviewScope.unstaged,
+      );
+      final reviewedFile = reviewFiles.firstWhere(
+        (file) => file.path == 'README.md',
+      );
+      final review = await controller.loadReviewDiff(
+        reviewedFile,
+        scope: GitReviewScope.unstaged,
+      );
+      expect(review.isAvailable, isTrue);
+      expect(review.hasChanges, isTrue);
 
       await controller.createBranch('test/force-delete');
       await _execute(controller);
@@ -67,13 +93,11 @@ void main() {
       await _execute(controller);
 
       await controller.deleteBranch('test/force-delete');
-      final safeDelete = await controller.executePendingOperations(
-        confirmedDangerous: true,
-      );
+      final safeDelete = await _approvePlan(controller);
       expect(safeDelete.isSuccess, isFalse);
       controller.clearPendingOperations();
       await controller.deleteBranch('test/force-delete', force: true);
-      await _execute(controller, dangerous: true);
+      await _execute(controller);
       expect(
         await controller.localBranches(),
         isNot(contains('test/force-delete')),
@@ -93,7 +117,7 @@ void main() {
       final stashes = await controller.listStashes();
       expect(stashes, hasLength(1));
       await controller.dropStash(stashes.first.selector);
-      await _execute(controller, dangerous: true);
+      await _execute(controller);
       expect(await controller.listStashes(), isEmpty);
 
       await _git(repositoryPath, ['branch', 'remote-extra']);
@@ -129,13 +153,13 @@ void main() {
       expect(preview.branchCount, greaterThanOrEqualTo(2));
       expect(preview.tagCount, greaterThanOrEqualTo(1));
       await controller.queueClearRemote(preview);
-      final wrongConfirmation = await controller.executePendingOperations(
-        confirmedDangerous: true,
+      final wrongConfirmation = await _approvePlan(
+        controller,
         strongConfirmationText: 'wrong confirmation',
       );
       expect(wrongConfirmation.isSuccess, isFalse);
-      final cleared = await controller.executePendingOperations(
-        confirmedDangerous: true,
+      final cleared = await _approvePlan(
+        controller,
         strongConfirmationText: preview.confirmationText,
       );
       expect(cleared.isSuccess, isTrue, reason: fixtureText(cleared.message));
@@ -163,8 +187,8 @@ void main() {
       expect(finalInspection.remotes, isEmpty);
       final metadataQueued = await controller.clearGitMetadata();
       expect(metadataQueued.isSuccess, isTrue);
-      final metadataCleared = await controller.executePendingOperations(
-        confirmedDangerous: true,
+      final metadataCleared = await _approvePlan(
+        controller,
         strongConfirmationText: 'CLEAR GIT',
       );
       expect(
@@ -192,14 +216,42 @@ void main() {
   }, timeout: const Timeout(Duration(minutes: 4)));
 }
 
-Future<void> _execute(
-  RepositoryController controller, {
-  bool dangerous = false,
-}) async {
-  final result = await controller.executePendingOperations(
-    confirmedDangerous: dangerous,
+Future<void> _execute(RepositoryController controller) async {
+  var progressCount = 0;
+  final result = await _approvePlan(
+    controller,
+    strongConfirmationText: _strongConfirmation(controller),
+    onProgress: (_) => progressCount += 1,
   );
+  expect(progressCount, greaterThan(0));
   expect(result.isSuccess, isTrue, reason: fixtureText(result.message));
+}
+
+Future<OperationPlanResult> _approvePlan(
+  RepositoryController controller, {
+  String? strongConfirmationText,
+  void Function(OperationPlanProgress progress)? onProgress,
+}) {
+  final hazardIds = controller.pendingOperations
+      .where((operation) => operation.isDangerous)
+      .map((operation) => operation.hazardId)
+      .toList(growable: false);
+  expect(hazardIds, everyElement(isNotNull));
+  expect(hazardIds.toSet(), hasLength(hazardIds.length));
+  return controller.executeApprovedOperations(
+    confirmedDangerous: hazardIds.isNotEmpty,
+    approvedPlanRevision: controller.pendingPlanRevision,
+    acknowledgedHazardIds: hazardIds.cast<String>().toSet(),
+    strongConfirmationText: strongConfirmationText,
+    onProgress: onProgress,
+  );
+}
+
+String? _strongConfirmation(RepositoryController controller) {
+  return controller.pendingOperations
+      .where((operation) => operation.strongConfirmationText != null)
+      .map((operation) => operation.strongConfirmationText)
+      .firstOrNull;
 }
 
 Future<void> _git(String repository, List<String> arguments) async {

@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../core/accessibility/accessible_control_semantics.dart';
+import '../../core/accessibility/accessible_identities.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/models/app_models.dart';
+import '../../core/models/git_capability_contract.dart';
 import '../../core/models/repository_sync.dart';
 import '../dialogs/repository_sync_dialog.dart';
+import '../project/project_commands.dart';
 import '../repository/repository_controller.dart';
 
 class CommitPanel extends StatefulWidget {
@@ -19,6 +23,7 @@ class CommitPanel extends StatefulWidget {
     required this.onPlanRequested,
     required this.onReviewChanges,
     required this.onReviewFile,
+    this.pushCommandEnabled = true,
   });
 
   final RepositoryController controller;
@@ -31,6 +36,7 @@ class CommitPanel extends StatefulWidget {
   final Future<void> Function() onPlanRequested;
   final VoidCallback onReviewChanges;
   final ValueChanged<GitFileStatus> onReviewFile;
+  final bool pushCommandEnabled;
 
   @override
   State<CommitPanel> createState() => _CommitPanelState();
@@ -105,25 +111,37 @@ class _CommitPanelState extends State<CommitPanel> {
                 ],
                 const Spacer(),
                 Tooltip(
+                  key: ValueKey(
+                    gitCapabilityById('review.changes').visibleEntryKey,
+                  ),
                   message: context.l10n.tr('reviewChanges'),
-                  child: TextButton.icon(
-                    key: const Key('commit-review-changes'),
-                    onPressed: controller.isBusy
-                        ? null
-                        : widget.onReviewChanges,
-                    icon: const Icon(Icons.difference_outlined, size: 16),
-                    label: Text(context.l10n.tr('review')),
-                    style: TextButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 7,
-                        vertical: 6,
+                  child: AccessibleControlSemantics(
+                    identifier: AccessibleIdentities.command('review.changes'),
+                    label: context.l10n.tr('reviewChanges'),
+                    enabled: !controller.isBusy,
+                    hint: controller.isBusy
+                        ? context.l10n.tr('operationInProgress')
+                        : null,
+                    onTap: widget.onReviewChanges,
+                    child: TextButton.icon(
+                      key: const Key('commit-review-changes'),
+                      onPressed: controller.isBusy
+                          ? null
+                          : widget.onReviewChanges,
+                      icon: const Icon(Icons.difference_outlined, size: 16),
+                      label: Text(context.l10n.tr('review')),
+                      style: TextButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 6,
+                        ),
+                        textStyle: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                            ),
                       ),
-                      textStyle: Theme.of(context).textTheme.labelMedium
-                          ?.copyWith(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
-                          ),
                     ),
                   ),
                 ),
@@ -183,24 +201,39 @@ class _CommitPanelState extends State<CommitPanel> {
                 ),
                 const SizedBox(width: 5),
                 Tooltip(
+                  key: ValueKey(
+                    gitCapabilityById('push.current-branch').visibleEntryKey,
+                  ),
                   message: context.l10n.tr('pushCurrentBranchCtrlShiftU'),
-                  child: TextButton.icon(
-                    onPressed: controller.isBusy
-                        ? null
-                        : widget.onPushRequested,
-                    icon: const Icon(Icons.cloud_upload_outlined, size: 16),
-                    label: Text(context.l10n.tr('push')),
-                    style: TextButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 6,
+                  child: AccessibleControlSemantics(
+                    identifier:
+                        ProjectCommandDefinition.pushCurrentBranch.semanticId,
+                    label: context.l10n.tr('push'),
+                    enabled: widget.pushCommandEnabled,
+                    hint: widget.pushCommandEnabled
+                        ? ProjectCommandDefinition
+                              .pushCurrentBranch
+                              .shortcutLabel
+                        : context.l10n.tr('operationInProgress'),
+                    onTap: widget.onPushRequested,
+                    child: TextButton.icon(
+                      onPressed: widget.pushCommandEnabled
+                          ? widget.onPushRequested
+                          : null,
+                      icon: const Icon(Icons.cloud_upload_outlined, size: 16),
+                      label: Text(context.l10n.tr('push')),
+                      style: TextButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 6,
+                        ),
+                        textStyle: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                            ),
                       ),
-                      textStyle: Theme.of(context).textTheme.labelMedium
-                          ?.copyWith(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
-                          ),
                     ),
                   ),
                 ),
@@ -341,6 +374,46 @@ class _CommitPanelState extends State<CommitPanel> {
     final hasChanges = widget.controller.changedFiles.isNotEmpty;
     final canQueueCommit =
         hasChanges || widget.controller.hasPendingFileChanges;
+    final canStage =
+        canQueueCommit &&
+        !widget.controller.isBusy &&
+        !widget.controller.localOperationsLocked;
+    final canUnstage =
+        hasChanges &&
+        !widget.controller.isBusy &&
+        !widget.controller.localOperationsLocked;
+    final canCommit =
+        hasChanges &&
+        !widget.controller.isBusy &&
+        !widget.controller.localOperationsLocked;
+    final unavailableReason =
+        widget.controller.isBusy || widget.controller.localOperationsLocked
+        ? context.l10n.tr('operationInProgress')
+        : context.l10n.tr('noChangesToCommit');
+
+    Future<void> stageAll() async {
+      final outcome = await widget.controller.stageAllChanges();
+      widget.showOutcome(outcome);
+    }
+
+    Future<void> unstageAll() async {
+      final outcome = await widget.controller.unstageAllChanges();
+      widget.showOutcome(outcome);
+    }
+
+    Future<void> commitAndPlan() async {
+      final outcome = await widget.controller.commitAll(
+        _messageController.text,
+      );
+      if (outcome.isSuccess) {
+        _messageController.clear();
+      }
+      widget.showOutcome(outcome);
+      if (outcome.isSuccess) {
+        await widget.onPlanRequested();
+      }
+    }
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(12),
       child: Column(
@@ -366,46 +439,48 @@ class _CommitPanelState extends State<CommitPanel> {
           Row(
             children: [
               Expanded(
-                child: OutlinedButton.icon(
-                  onPressed:
-                      canQueueCommit &&
-                          !widget.controller.isBusy &&
-                          !widget.controller.localOperationsLocked
-                      ? () async {
-                          final outcome = await widget.controller
-                              .stageAllChanges();
-                          widget.showOutcome(outcome);
-                        }
-                      : null,
-                  icon: const Icon(Icons.add_task_rounded, size: 16),
-                  label: Text(context.l10n.tr('stageAll')),
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 12,
+                child: AccessibleControlSemantics(
+                  identifier: AccessibleIdentities.command('index.stage-all'),
+                  label: context.l10n.tr('stageAll'),
+                  enabled: canStage,
+                  hint: canStage ? null : unavailableReason,
+                  onTap: stageAll,
+                  child: OutlinedButton.icon(
+                    key: ValueKey(
+                      gitCapabilityById('index.stage-all').visibleEntryKey,
+                    ),
+                    onPressed: canStage ? stageAll : null,
+                    icon: const Icon(Icons.add_task_rounded, size: 16),
+                    label: Text(context.l10n.tr('stageAll')),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 12,
+                      ),
                     ),
                   ),
                 ),
               ),
               const SizedBox(width: 7),
               Expanded(
-                child: OutlinedButton.icon(
-                  onPressed:
-                      hasChanges &&
-                          !widget.controller.isBusy &&
-                          !widget.controller.localOperationsLocked
-                      ? () async {
-                          final outcome = await widget.controller
-                              .unstageAllChanges();
-                          widget.showOutcome(outcome);
-                        }
-                      : null,
-                  icon: const Icon(Icons.remove_done_rounded, size: 16),
-                  label: Text(context.l10n.tr('unstage')),
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 12,
+                child: AccessibleControlSemantics(
+                  identifier: AccessibleIdentities.command('index.unstage-all'),
+                  label: context.l10n.tr('unstage'),
+                  enabled: canUnstage,
+                  hint: canUnstage ? null : unavailableReason,
+                  onTap: unstageAll,
+                  child: OutlinedButton.icon(
+                    key: ValueKey(
+                      gitCapabilityById('index.unstage-all').visibleEntryKey,
+                    ),
+                    onPressed: canUnstage ? unstageAll : null,
+                    icon: const Icon(Icons.remove_done_rounded, size: 16),
+                    label: Text(context.l10n.tr('unstage')),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 12,
+                      ),
                     ),
                   ),
                 ),
@@ -413,39 +488,33 @@ class _CommitPanelState extends State<CommitPanel> {
               const SizedBox(width: 7),
               Expanded(
                 flex: 2,
-                child: FilledButton.icon(
-                  onPressed:
-                      hasChanges &&
-                          !widget.controller.isBusy &&
-                          !widget.controller.localOperationsLocked
-                      ? () async {
-                          final outcome = await widget.controller.commitAll(
-                            _messageController.text,
-                          );
-                          if (outcome.isSuccess) {
-                            _messageController.clear();
-                          }
-                          widget.showOutcome(outcome);
-                          if (outcome.isSuccess) {
-                            await widget.onPlanRequested();
-                          }
-                        }
-                      : null,
-                  icon: widget.controller.isBusy
-                      ? SizedBox(
-                          width: 14,
-                          height: 14,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Theme.of(context).colorScheme.onPrimary,
-                          ),
-                        )
-                      : const Icon(Icons.check_rounded, size: 17),
-                  label: Text(context.l10n.tr('addCommitToPlan')),
-                  style: FilledButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 12,
+                child: AccessibleControlSemantics(
+                  identifier: AccessibleIdentities.command('commit.create'),
+                  label: context.l10n.tr('addCommitToPlan'),
+                  enabled: canCommit,
+                  hint: canCommit ? null : unavailableReason,
+                  onTap: commitAndPlan,
+                  child: FilledButton.icon(
+                    key: ValueKey(
+                      gitCapabilityById('commit.create').visibleEntryKey,
+                    ),
+                    onPressed: canCommit ? commitAndPlan : null,
+                    icon: widget.controller.isBusy
+                        ? SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Theme.of(context).colorScheme.onPrimary,
+                            ),
+                          )
+                        : const Icon(Icons.check_rounded, size: 17),
+                    label: Text(context.l10n.tr('addCommitToPlan')),
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
                     ),
                   ),
                 ),
@@ -502,8 +571,13 @@ class _ChangeRow extends StatelessWidget {
       child: Tooltip(
         message: reviewLabel,
         child: Semantics(
+          key: ValueKey('review.file:${status.path}'),
+          identifier: 'review.file:${status.path}',
           button: true,
           label: '$reviewLabel: ${status.path}',
+          value: status.isStaged
+              ? context.l10n.tr('index')
+              : context.l10n.tr('workingTree'),
           child: Material(
             color: Colors.transparent,
             child: InkWell(

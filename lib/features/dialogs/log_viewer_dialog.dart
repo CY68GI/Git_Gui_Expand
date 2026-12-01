@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/accessibility/accessible_identity.dart';
+import '../../core/accessibility/accessible_identities.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/services/app_log_service.dart';
 
@@ -98,16 +100,28 @@ class _LogViewerDialogState extends State<LogViewerDialog> {
                         ],
                       ),
                     ),
-                    IconButton(
-                      onPressed: _refresh,
-                      tooltip: l10n.tr('refreshLogs'),
-                      icon: const Icon(Icons.refresh_rounded, size: 19),
+                    AccessibleIdentity(
+                      identifier: AccessibleIdentities.dialogAction(
+                        'log-viewer',
+                        'refresh',
+                      ),
+                      child: IconButton(
+                        onPressed: _refresh,
+                        tooltip: l10n.tr('refreshLogs'),
+                        icon: const Icon(Icons.refresh_rounded, size: 19),
+                      ),
                     ),
                     const SizedBox(width: 4),
-                    OutlinedButton.icon(
-                      onPressed: _openFolder,
-                      icon: const Icon(Icons.folder_open_rounded, size: 16),
-                      label: Text(l10n.tr('openFolder')),
+                    AccessibleIdentity(
+                      identifier: AccessibleIdentities.dialogAction(
+                        'log-viewer',
+                        'open-folder',
+                      ),
+                      child: OutlinedButton.icon(
+                        onPressed: _openFolder,
+                        icon: const Icon(Icons.folder_open_rounded, size: 16),
+                        label: Text(l10n.tr('openFolder')),
+                      ),
                     ),
                   ],
                 ),
@@ -160,9 +174,15 @@ class _LogViewerDialogState extends State<LogViewerDialog> {
           ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.tr('close')),
+          AccessibleIdentity(
+            identifier: AccessibleIdentities.dialogAction(
+              'log-viewer',
+              'close',
+            ),
+            child: TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(l10n.tr('close')),
+            ),
           ),
         ],
       ),

@@ -1106,6 +1106,9 @@ class AppL10nEn extends AppL10n {
   String get selectAnItemToRename => 'Select an item to rename.';
 
   @override
+  String get selectAllItems => 'Select all entries';
+
+  @override
   String get selectExactlyOneItemToRename =>
       'Select exactly one item to rename.';
 
@@ -1134,6 +1137,20 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get settingsDataDirectory => 'Settings data directory';
+
+  @override
+  String get managedGitRuntimeLocation => 'Managed Git runtime location';
+
+  @override
+  String get checkStorageAccess => 'Check storage write access';
+
+  @override
+  String get portableStorageReady => 'Portable storage locations are writable.';
+
+  @override
+  String portableStorageWriteFailed(String path, String error) {
+    return 'Cannot write portable storage at $path: $error. Repository-local fallback is disabled.';
+  }
 
   @override
   String get showInFileExplorer => 'Show in File Explorer';
@@ -1661,6 +1678,14 @@ class AppL10nEn extends AppL10n {
   @override
   String get planDangerousAcknowledgmentRequired =>
       'Select the dangerous-operation acknowledgement before executing.';
+
+  @override
+  String get planRemoteWriteTargetsMissing =>
+      'Remote-write targets are missing or invalid. Remove and re-add the remote operation.';
+
+  @override
+  String get planScopedApprovalRequired =>
+      'This operation requires approval tied to the currently displayed plan. Reopen the confirmation before executing.';
 
   @override
   String get planStateChanged =>
@@ -2667,7 +2692,22 @@ class AppL10nEn extends AppL10n {
   String get localBranch => 'Local Branch';
 
   @override
+  String get dangerous => 'Dangerous';
+
+  @override
   String get remote => 'Remote';
+
+  @override
+  String get remoteRef => 'Remote ref';
+
+  @override
+  String get remoteWriteOperation => 'Operation';
+
+  @override
+  String get remoteWriteForce => 'Force behavior';
+
+  @override
+  String get remoteWriteHistoryReplacement => 'History replacement';
 
   @override
   String get selectReviewScope => 'Select review scope';
@@ -2695,6 +2735,125 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get changeUnknown => 'Unknown';
+
+  @override
+  String get commandPalette => 'Command palette';
+
+  @override
+  String get workspaceDiagnostics => 'Workspace diagnostics';
+
+  @override
+  String get openRepositoryFromTheWorkspace =>
+      'Open a Git repository from the workspace.';
+
+  @override
+  String get cutSelectedExplorerEntriesIntoTheOperationClipboard =>
+      'Cut the selected explorer entries into the operation clipboard.';
+
+  @override
+  String get copySelectedExplorerEntriesIntoTheOperationClipboard =>
+      'Copy the selected explorer entries into the operation clipboard.';
+
+  @override
+  String get pasteClipboardEntriesIntoTheActiveExplorer =>
+      'Paste clipboard entries into the active explorer.';
+
+  @override
+  String get renameTheSingleSelectedExplorerEntry =>
+      'Rename the single selected explorer entry.';
+
+  @override
+  String get deleteSelectedExplorerEntriesThroughTheOperationPlan =>
+      'Delete the selected explorer entries through the operation plan.';
+
+  @override
+  String get refreshRepositoryStatusExplorerAndSyncState =>
+      'Refresh repository status, explorer contents, and synchronization state.';
+
+  @override
+  String get selectEveryEntryInTheActiveExplorer =>
+      'Select every entry in the active explorer.';
+
+  @override
+  String get addTheCurrentBranchPushToTheOperationPlan =>
+      'Add the current branch push to the operation plan.';
+
+  @override
+  String get searchAvailableWorkspaceCommandsAndShortcuts =>
+      'Search available workspace commands and shortcuts.';
+
+  @override
+  String get previewAndCopyReadOnlyWorkspaceDiagnostics =>
+      'Preview and copy read-only workspace diagnostics.';
+
+  @override
+  String get searchWorkspaceCommands => 'Search workspace commands';
+
+  @override
+  String get commandPaletteHelp =>
+      'Search by command name, stable ID, or shortcut.';
+
+  @override
+  String get noMatchingCommands => 'No matching commands.';
+
+  @override
+  String get commandAvailable => 'Available';
+
+  @override
+  String get commandUnavailable => 'Unavailable';
+
+  @override
+  String get commandUnavailableWhileDialogOpen =>
+      'Unavailable while a dialog is open.';
+
+  @override
+  String get commandUnavailableWhileTextFocused =>
+      'Unavailable while text is being edited or selected.';
+
+  @override
+  String get shortcut => 'Shortcut';
+
+  @override
+  String get openCommandPalette => 'Open command palette (Ctrl+K)';
+
+  @override
+  String get diagnosticsPreviewDescription =>
+      'Review the exact read-only snapshot before copying it for troubleshooting.';
+
+  @override
+  String get diagnosticsReadOnlyNotice =>
+      'This preview cannot execute or modify any pending operation.';
+
+  @override
+  String get copyDiagnostics => 'Copy diagnostics';
+
+  @override
+  String get diagnosticsCopied => 'Workspace diagnostics copied.';
+
+  @override
+  String diagnosticsCopyFailed(String error) {
+    return 'Unable to copy workspace diagnostics: $error';
+  }
+
+  @override
+  String get changelog0120Title =>
+      'Accessible command palette and read-only diagnostics';
+
+  @override
+  String get changelog0120ItemSemantics =>
+      'Added stable semantic identities and keyboard operation for both explorers, dialogs, review controls, and operation-plan actions.';
+
+  @override
+  String get changelog0120ItemPalette =>
+      'Added a searchable Ctrl+K command palette with keyboard navigation, shortcuts, availability, and localized disabled reasons.';
+
+  @override
+  String get changelog0120ItemDiagnostics =>
+      'Added an explicitly invoked read-only workspace diagnostic preview with credential redaction and exact-text copying.';
+
+  @override
+  String get changelog0120ItemSafety =>
+      'Added screen-reader announcements for validation, progress, results, and unavailable commands while preserving every safety confirmation.';
 
   @override
   String get changelog0110Title =>

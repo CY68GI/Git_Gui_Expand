@@ -23,7 +23,7 @@ an existing Git repository through a dual-pane file workspace. File and history
 changes run through the local Git CLI; the application is a visual layer over
 Git rather than a replacement implementation.
 
-Current version: `0.11.0`
+Current version: `0.12.0`
 
 - GitHub: <https://github.com/CY68GI/Git_Gui_Expand>
 - Gitee: <https://gitee.com/CY68EWZRY/Git_Gui_Expand>
@@ -156,7 +156,7 @@ build\windows\x64\runner\Release\
 Create the distributable ZIP with:
 
 ```powershell
-.\tool\package_windows_release.ps1 -Tag v0.11.0
+.\tool\package_windows_release.ps1 -Tag v0.12.0
 ```
 
 ## Downloads
@@ -187,7 +187,7 @@ Git GUI Expand/
   GitGuiExpandLauncher.exe
   current-version.txt
   versions/
-    0.11.0/
+    0.12.0/
       maintenance/
         GitGuiExpandLauncher.exe
       git_gui_expand.exe
@@ -222,6 +222,12 @@ revalidated before mutation. Nothing is executed until the plan is confirmed;
 dangerous steps require explicit confirmation;
 remote history clearing additionally requires
 `remote-owner/project/branch` to be typed exactly.
+
+Every supported Git capability has a visible entry, preview, unavailable reason,
+progress, and outcome; shortcuts and command identifiers are accelerators rather
+than hidden alternatives. Repository mutations use Git commands or plumbing.
+Direct filesystem behavior is limited to Git-equivalent copy, eligible `.git`
+removal, OS integration, and portable application-data maintenance.
 
 Git commands are executed without shell string concatenation. Protected
 branches, authentication failures, network failures, and servers that do not

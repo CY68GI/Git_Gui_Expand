@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../models/settings_models.dart';
+import '../utils/portable_path_guard.dart';
 import 'app_log_service.dart';
 import 'app_storage_service.dart';
 
@@ -57,6 +58,10 @@ class SettingsService {
 
   Future<void> save(AppSettings settings) async {
     final file = await _settingsFile();
+    await PortablePathGuard.requireWithin(
+      path: file.path,
+      root: storage.softwareDirectory,
+    );
     await file.parent.create(recursive: true);
     const encoder = JsonEncoder.withIndent('  ');
     await file.writeAsString(encoder.convert(settings.toJson()), flush: true);

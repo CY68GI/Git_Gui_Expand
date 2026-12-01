@@ -1,14 +1,21 @@
 import 'package:flutter/material.dart';
 
+import '../../core/accessibility/accessible_identity.dart';
+import '../../core/accessibility/accessible_identities.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/models/settings_models.dart';
 import '../../core/services/installation_maintenance_service.dart';
 import '../../core/utils/size_formatter.dart';
 
 class InstallationCleanupDialog extends StatefulWidget {
-  const InstallationCleanupDialog({super.key, this.service});
+  const InstallationCleanupDialog({
+    super.key,
+    this.service,
+    this.repositoryPath,
+  });
 
   final InstallationMaintenanceService? service;
+  final String? repositoryPath;
 
   @override
   State<InstallationCleanupDialog> createState() =>
@@ -49,7 +56,10 @@ class _InstallationCleanupDialogState extends State<InstallationCleanupDialog> {
       _clearing = true;
       _message = null;
     });
-    final result = await _service.cleanup(scan);
+    final result = await _service.cleanup(
+      scan,
+      openedRepositoryPath: widget.repositoryPath,
+    );
     final refreshed = await _service.scan();
     if (!mounted) return;
     setState(() {
@@ -224,26 +234,46 @@ class _InstallationCleanupDialogState extends State<InstallationCleanupDialog> {
         ),
       ),
       actions: [
-        TextButton.icon(
-          onPressed: _scanning || _clearing ? null : _scanFiles,
-          icon: const Icon(Icons.refresh_rounded, size: 17),
-          label: Text(l10n.tr('scanAgain')),
+        AccessibleIdentity(
+          identifier: AccessibleIdentities.dialogAction(
+            'installation-cleanup',
+            'scan-again',
+          ),
+          child: TextButton.icon(
+            onPressed: _scanning || _clearing ? null : _scanFiles,
+            icon: const Icon(Icons.refresh_rounded, size: 17),
+            label: Text(l10n.tr('scanAgain')),
+          ),
         ),
-        FilledButton.icon(
-          onPressed: _scanning || _clearing || items.isEmpty ? null : _clearAll,
-          icon: _clearing
-              ? const SizedBox(
-                  width: 15,
-                  height: 15,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.delete_sweep_rounded, size: 18),
-          label: Text(l10n.tr('cleanAll')),
-          style: FilledButton.styleFrom(backgroundColor: colors.error),
+        AccessibleIdentity(
+          identifier: AccessibleIdentities.dialogAction(
+            'installation-cleanup',
+            'clean-all',
+          ),
+          child: FilledButton.icon(
+            onPressed: _scanning || _clearing || items.isEmpty
+                ? null
+                : _clearAll,
+            icon: _clearing
+                ? const SizedBox(
+                    width: 15,
+                    height: 15,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.delete_sweep_rounded, size: 18),
+            label: Text(l10n.tr('cleanAll')),
+            style: FilledButton.styleFrom(backgroundColor: colors.error),
+          ),
         ),
-        TextButton(
-          onPressed: _clearing ? null : () => Navigator.pop(context),
-          child: Text(l10n.tr('close')),
+        AccessibleIdentity(
+          identifier: AccessibleIdentities.dialogAction(
+            'installation-cleanup',
+            'close',
+          ),
+          child: TextButton(
+            onPressed: _clearing ? null : () => Navigator.pop(context),
+            child: Text(l10n.tr('close')),
+          ),
         ),
       ],
     );

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../utils/path_utils.dart';
+import '../utils/portable_path_guard.dart';
 import 'app_storage_service.dart';
 
 class GitRuntimeManifest {
@@ -173,6 +174,10 @@ class GitRuntimePointerStore {
   }
 
   Future<void> write(GitRuntimePointer pointer) async {
+    await PortablePathGuard.requireWithin(
+      path: storage.gitRuntimeRoot.path,
+      root: storage.softwareDirectory,
+    );
     await storage.gitRuntimeRoot.create(recursive: true);
     final target = storage.gitRuntimeCurrentPointerFile;
     final temporary = File('${target.path}.tmp');
@@ -223,8 +228,16 @@ class GitRuntimeInstallationService {
     await waitUntilIdle?.call();
     final version = runtime.version;
     final target = storage.gitRuntimeVersionDirectory(version);
+    await PortablePathGuard.requireWithin(
+      path: target.path,
+      root: storage.gitRuntimeVersionsDirectory.path,
+    );
     var validated = runtime;
     if (runtime.directory.absolute.path != target.absolute.path) {
+      await PortablePathGuard.requireWithin(
+        path: runtime.directory.path,
+        root: storage.softwareDirectory,
+      );
       await storage.gitRuntimeVersionsDirectory.create(recursive: true);
       if (await target.exists()) {
         validated = await validate(target);
@@ -296,6 +309,13 @@ class GitRuntimeInstallationService {
   }
 
   Future<ValidatedGitRuntime> validate(Directory versionDirectory) async {
+    await PortablePathGuard.requireWithinAny(
+      path: versionDirectory.path,
+      roots: [
+        storage.gitRuntimeVersionsDirectory.path,
+        '${storage.dataDirectory.path}${Platform.pathSeparator}updates',
+      ],
+    );
     final directory = Directory(versionDirectory.absolute.path);
     if (!await directory.exists()) {
       throw const GitRuntimeValidationException(

@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
+import '../../core/accessibility/accessible_control_semantics.dart';
 import '../../core/constants/app_info.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/localization/runtime_messages.dart';
@@ -17,9 +17,11 @@ import '../../core/services/git_service.dart';
 import '../../core/services/installation_maintenance_service.dart';
 import '../../core/utils/path_utils.dart';
 import '../../core/utils/size_formatter.dart';
+import '../../core/widgets/git_capability_anchor.dart';
 import '../commit/commit_panel.dart';
 import '../dialogs/branch_management_dialog.dart';
 import '../dialogs/clone_repository_dialog.dart';
+import '../dialogs/diagnostic_snapshot_dialog.dart';
 import '../dialogs/git_metadata_clear_dialog.dart';
 import '../dialogs/git_runtime_recovery_dialog.dart';
 import '../dialogs/log_viewer_dialog.dart';
@@ -42,11 +44,18 @@ import '../start/start_view.dart';
 import '../start/repository_bootstrap_plan_controller.dart';
 import 'widgets/app_brand.dart';
 import 'widgets/app_outcome_snack_bar.dart';
+import 'project_commands.dart';
+import 'workspace_diagnostic_builder.dart';
+import 'widgets/command_palette.dart';
 
 class ProjectPage extends StatefulWidget {
   const ProjectPage({
     super.key,
     this.initialRepositoryPath,
+    this.repositoryController,
+    this.folderPickerService,
+    this.maintenanceService,
+    this.logService,
     required this.onThemeModeChanged,
     required this.onColorSchemeChanged,
     required this.onFontFamilyChanged,
@@ -55,6 +64,10 @@ class ProjectPage extends StatefulWidget {
   });
 
   final String? initialRepositoryPath;
+  final RepositoryController? repositoryController;
+  final FolderPickerService? folderPickerService;
+  final InstallationMaintenanceService? maintenanceService;
+  final AppLogService? logService;
   final ValueChanged<ThemeMode> onThemeModeChanged;
   final ValueChanged<AppColorSchemePreference> onColorSchemeChanged;
   final ValueChanged<String> onFontFamilyChanged;
@@ -66,11 +79,11 @@ class ProjectPage extends StatefulWidget {
 }
 
 class _ProjectPageState extends State<ProjectPage> {
-  final RepositoryController _controller = RepositoryController();
-  final FolderPickerService _folderPicker = const FolderPickerService();
+  late final RepositoryController _controller;
+  late final FolderPickerService _folderPicker;
+  final FocusNode _commandFocus = FocusNode(debugLabel: 'project-commands');
   final FocusNode _explorerFocus = FocusNode(debugLabel: 'explorer-shortcuts');
-  final InstallationMaintenanceService _maintenance =
-      const InstallationMaintenanceService();
+  late final InstallationMaintenanceService _maintenance;
   final ExternalLinkService _externalLinks = ExternalLinkService();
 
   bool _isOpening = false;
@@ -80,15 +93,23 @@ class _ProjectPageState extends State<ProjectPage> {
   String _lastFontFamily = '';
   double _lastFontScale = AppSettings.defaultFontScale;
   AppLanguagePreference _lastLanguagePreference = AppLanguagePreference.system;
-  final AppLogService _log = AppLogService.instance;
+  late final AppLogService _log;
+  late final ProjectCommandDispatcher _commandDispatcher;
   GitReviewController? _reviewController;
   bool _reviewVisible = false;
 
   @override
   void initState() {
     super.initState();
+    _controller = widget.repositoryController ?? RepositoryController();
+    _folderPicker = widget.folderPickerService ?? const FolderPickerService();
+    _maintenance =
+        widget.maintenanceService ?? const InstallationMaintenanceService();
+    _log = widget.logService ?? AppLogService.instance;
     _controller.addListener(_onControllerChanged);
-    HardwareKeyboard.instance.addHandler(_handleHardwareKey);
+    _commandDispatcher = ProjectCommandDispatcher((eventId, details) {
+      _log.detailEvent('keyboard', eventId, details: details);
+    });
     _initialize();
   }
 
@@ -141,9 +162,10 @@ class _ProjectPageState extends State<ProjectPage> {
   @override
   void dispose() {
     _controller.removeListener(_onControllerChanged);
-    HardwareKeyboard.instance.removeHandler(_handleHardwareKey);
+    _commandDispatcher.dispose();
     _reviewController?.dispose();
     _controller.dispose();
+    _commandFocus.dispose();
     _explorerFocus.dispose();
     super.dispose();
   }
@@ -219,99 +241,133 @@ class _ProjectPageState extends State<ProjectPage> {
     });
   }
 
-  bool _handleHardwareKey(KeyEvent event) {
-    if (event is! KeyDownEvent || !mounted) {
-      return false;
-    }
-    final keyboard = HardwareKeyboard.instance;
-    final key = event.logicalKey;
-    if (keyboard.isControlPressed && key == LogicalKeyboardKey.keyO) {
-      _log.detailEvent(
-        'shortcut',
-        'shortcut.openRepository',
-        details: {'shortcut': 'Ctrl+O'},
-      );
-      _runShortcut(() => unawaited(_openRepository()));
-      return true;
-    }
-    if (!_controller.hasRepository) {
-      return false;
-    }
-    if (ModalRoute.of(context)?.isCurrent != true ||
-        _isCommitFieldFocused ||
-        _primaryFocusIsEditable()) {
-      return false;
-    }
-    if (key == LogicalKeyboardKey.f2) {
-      _log.detailEvent(
-        'shortcut',
-        'shortcut.rename',
-        details: {'shortcut': 'F2'},
-      );
-      _runShortcut(_renameActiveSelection);
-      return true;
-    }
-    if (key == LogicalKeyboardKey.delete) {
-      _log.detailEvent(
-        'shortcut',
-        'shortcut.delete',
-        details: {'shortcut': 'Delete'},
-      );
-      _runShortcut(_deleteActiveSelection);
-      return true;
-    }
-    if (keyboard.isControlPressed &&
-        keyboard.isShiftPressed &&
-        key == LogicalKeyboardKey.keyU) {
-      _log.detailEvent(
-        'shortcut',
-        'shortcut.push',
-        details: {'shortcut': 'Ctrl+Shift+U'},
-      );
-      _runShortcut(_pushCurrentBranch);
-      return true;
-    }
-    if (!keyboard.isControlPressed ||
-        keyboard.isShiftPressed ||
-        keyboard.isAltPressed) {
-      return false;
-    }
-    final action = switch (key) {
-      LogicalKeyboardKey.keyX => () => _handleClipboard(ClipboardMode.cut),
-      LogicalKeyboardKey.keyC => () => _handleClipboard(ClipboardMode.copy),
-      LogicalKeyboardKey.keyV => () => unawaited(_handlePaste()),
-      LogicalKeyboardKey.keyA => () => _controller.selectAll(
-        _controller.activeSide,
-      ),
-      LogicalKeyboardKey.keyR => () => unawaited(_refreshRepository()),
-      _ => null,
-    };
-    if (action == null) {
-      return false;
-    }
-    _log.detailEvent(
-      'shortcut',
-      'shortcut.command',
-      details: {'key': key.keyLabel, 'control': '${keyboard.isControlPressed}'},
+  void _requestProjectCommand(
+    ProjectCommandId commandId, {
+    required ProjectCommandInvocationSource source,
+  }) {
+    if (!mounted) return;
+    final definition = ProjectCommandDefinition.byId(commandId);
+    _commandDispatcher.dispatch(
+      command: definition,
+      availability: _commandAvailability(commandId),
+      source: source,
+      action: () => _executeProjectCommand(commandId),
+      onRejected: (availability) {
+        final reason = availability.reason;
+        if (reason == null || !mounted) return;
+        final messageKey = projectCommandRejectionMessageKey(commandId, reason);
+        if (messageKey == null) return;
+        _showOutcome(
+          OperationOutcome.failure(
+            RuntimeMessages.messageFor(
+              messageKey,
+              eventId: 'keyboard.command.rejected.${reason.name}',
+              technicalDetails: {
+                'commandId': definition.commandId,
+                'reason': reason.name,
+              },
+            ),
+          ),
+        );
+      },
     );
-    _runShortcut(action);
-    return true;
   }
 
-  bool _primaryFocusIsEditable() {
-    final focusContext = FocusManager.instance.primaryFocus?.context;
-    if (focusContext == null) {
-      return false;
+  ProjectCommandAvailability _commandAvailability(ProjectCommandId commandId) {
+    return _currentCommandContext().evaluate(commandId);
+  }
+
+  bool _isCommandAvailable(ProjectCommandId commandId) {
+    return _commandAvailability(commandId).isAvailable;
+  }
+
+  String? _commandHint(ProjectCommandId commandId) {
+    final definition = ProjectCommandDefinition.byId(commandId);
+    final reasonKey = definition.unavailableReasonKey(
+      _commandAvailability(commandId),
+    );
+    if (reasonKey != null) return context.l10n.tr(reasonKey);
+    return definition.shortcutLabel.isEmpty ? null : definition.shortcutLabel;
+  }
+
+  ProjectCommandContext _currentCommandContext() {
+    final panel = _controller.panelFor(_controller.activeSide);
+    return ProjectCommandContext(
+      hasRepository: _controller.hasRepository,
+      routeIsCurrent: ModalRoute.of(context)?.isCurrent == true,
+      editableFocus: projectCommandTextInteractionOwnsFocus(),
+      commitFieldFocused: _isCommitFieldFocused,
+      busy: _controller.isBusy || _isOpening,
+      localOperationsLocked: _controller.localOperationsLocked,
+      selectionCount: panel.selectedPaths.length,
+      hasClipboard: _controller.clipboard != null,
+    );
+  }
+
+  FutureOr<void> _executeProjectCommand(ProjectCommandId commandId) {
+    switch (commandId) {
+      case ProjectCommandId.openRepository:
+        return _openRepository();
+      case ProjectCommandId.cutSelection:
+        _handleClipboard(ClipboardMode.cut);
+        return Future<void>.value();
+      case ProjectCommandId.copySelection:
+        _handleClipboard(ClipboardMode.copy);
+        return Future<void>.value();
+      case ProjectCommandId.pasteSelection:
+        return _handlePaste();
+      case ProjectCommandId.renameSelection:
+        return _renameActiveSelection();
+      case ProjectCommandId.deleteSelection:
+        return _deleteActiveSelection();
+      case ProjectCommandId.refreshRepository:
+        return _refreshRepository();
+      case ProjectCommandId.selectAllEntries:
+        _controller.selectAll(_controller.activeSide);
+        return Future<void>.value();
+      case ProjectCommandId.pushCurrentBranch:
+        return _pushCurrentBranch();
+      case ProjectCommandId.showCommandPalette:
+        return _openCommandPalette();
+      case ProjectCommandId.showDiagnostics:
+        return _showDiagnostics();
     }
-    return focusContext.widget is EditableText ||
-        focusContext.findAncestorStateOfType<EditableTextState>() != null;
   }
 
-  void _runShortcut(VoidCallback action) {
+  Future<void> _openCommandPalette() async {
+    final l10n = context.l10n;
+    final previousFocus = FocusManager.instance.primaryFocus;
+    final items = ProjectCommandDefinition.paletteEntries
+        .map((definition) {
+          final availability = _commandAvailability(definition.id);
+          final unavailableKey = definition.unavailableReasonKey(availability);
+          return CommandPaletteItem(
+            command: definition,
+            availability: availability,
+            label: l10n.tr(definition.labelKey),
+            description: l10n.tr(definition.descriptionKey),
+            unavailableReason: unavailableKey == null
+                ? null
+                : l10n.tr(unavailableKey),
+          );
+        })
+        .toList(growable: false);
+    final selected = await showCommandPaletteDialog(
+      context,
+      items: items,
+      title: l10n.tr('commandPalette'),
+      searchHint: l10n.tr('searchWorkspaceCommands'),
+      noResultsLabel: l10n.tr('noMatchingCommands'),
+      closeLabel: l10n.tr('close'),
+    );
+    previousFocus?.requestFocus();
+    if (!mounted || selected == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        action();
-      }
+      if (!mounted) return;
+      _requestProjectCommand(
+        selected,
+        source: ProjectCommandInvocationSource.palette,
+      );
     });
   }
 
@@ -787,73 +843,19 @@ class _ProjectPageState extends State<ProjectPage> {
     }
 
     final path = panel.selectedPaths.single;
-    final l10n = context.l10n;
     _log.detailEvent('ui', 'ui.renameDialog.opened', details: {'path': path});
     final currentName = repositoryName(path);
-    final textController = TextEditingController(text: currentName);
     final isFile = panel.entries
         .where((entry) => entry.relativePath == path)
         .any((entry) => !entry.isDirectory);
-    final dotIndex = isFile ? currentName.lastIndexOf('.') : -1;
-    textController.selection = TextSelection(
-      baseOffset: 0,
-      extentOffset: dotIndex > 0 ? dotIndex : currentName.length,
-    );
     final newName = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Row(
-          children: [
-            const Icon(Icons.drive_file_rename_outline_rounded, size: 21),
-            const SizedBox(width: 9),
-            Text(l10n.tr('rename')),
-          ],
-        ),
-        content: SizedBox(
-          width: 430,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                path,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 11,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 14),
-              TextField(
-                controller: textController,
-                autofocus: true,
-                decoration: InputDecoration(labelText: l10n.tr('newName')),
-                onSubmitted: (value) => Navigator.pop(context, value),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                l10n.tr(
-                  'thisActionIsAddedToThePlanGitMvRunsOnlyAfterConfirmation',
-                ),
-                style: const TextStyle(fontSize: 12.5, height: 1.45),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.tr('cancel2')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, textController.text),
-            child: Text(l10n.tr('addToPlan')),
-          ),
-        ],
+      builder: (context) => _RenameEntryDialog(
+        path: path,
+        currentName: currentName,
+        isFile: isFile,
       ),
     );
-    textController.dispose();
     if (newName == null || !mounted) return;
     final outcome = await _controller.renameSelection(newName);
     if (mounted) {
@@ -1059,6 +1061,49 @@ class _ProjectPageState extends State<ProjectPage> {
     );
   }
 
+  Future<void> _showDiagnostics() async {
+    final snapshot = buildWorkspaceDiagnosticSnapshot(
+      controller: _controller,
+      reviewController: _reviewController,
+      reviewVisible: _reviewVisible,
+      commandAvailability: _commandAvailability,
+      localizations: context.l10n,
+    );
+    final preview = snapshot.serialize();
+    final fields = snapshot.toJson().keys.toList(growable: false)..sort();
+    _log.detailEvent(
+      'diagnostics',
+      'diagnostics.snapshot.generated',
+      details: {
+        'schemaVersion': '${snapshot.schemaVersion}',
+        'appVersion': snapshot.appVersion,
+        'characterCount': '${preview.length}',
+        'fields': fields.join(','),
+      },
+    );
+    await showDialog<void>(
+      context: context,
+      builder: (context) => DiagnosticSnapshotDialog(
+        snapshot: snapshot,
+        text: preview,
+        onCopied: (characterCount) {
+          _log.detailEvent(
+            'diagnostics',
+            'diagnostics.snapshot.copied',
+            details: {
+              'schemaVersion': '${snapshot.schemaVersion}',
+              'characterCount': '$characterCount',
+              'fields': fields.join(','),
+            },
+          );
+        },
+      ),
+    );
+    if (mounted) {
+      _explorerFocus.requestFocus();
+    }
+  }
+
   Future<void> _showUserGuide() async {
     _log.detailEvent('ui', 'ui.userGuide.opened');
     await showDialog<void>(
@@ -1187,6 +1232,7 @@ class _ProjectPageState extends State<ProjectPage> {
     _reviewController = null;
     _controller.closeRepository();
     _explorerFocus.unfocus();
+    _commandFocus.requestFocus();
   }
 
   void _prepareReviewController() {
@@ -1265,7 +1311,7 @@ class _ProjectPageState extends State<ProjectPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    final scaffold = Scaffold(
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(72),
         child: _buildTopBar(context),
@@ -1295,6 +1341,13 @@ class _ProjectPageState extends State<ProjectPage> {
           ),
         ],
       ),
+    );
+    return ProjectCommandShortcutScope(
+      onInvoke: (commandId) => _requestProjectCommand(
+        commandId,
+        source: ProjectCommandInvocationSource.keyboard,
+      ),
+      child: Focus(focusNode: _commandFocus, autofocus: true, child: scaffold),
     );
   }
 
@@ -1349,7 +1402,13 @@ class _ProjectPageState extends State<ProjectPage> {
           _TopBarButton(
             icon: Icons.folder_open_rounded,
             label: l10n.tr('open'),
-            onTap: _openRepository,
+            enabled: _isCommandAvailable(ProjectCommandId.openRepository),
+            identifier: ProjectCommandDefinition.openRepository.semanticId,
+            hint: _commandHint(ProjectCommandId.openRepository),
+            onTap: () => _requestProjectCommand(
+              ProjectCommandId.openRepository,
+              source: ProjectCommandInvocationSource.button,
+            ),
           ),
           if (_controller.hasRepository)
             _TopBarButton(
@@ -1358,10 +1417,13 @@ class _ProjectPageState extends State<ProjectPage> {
               onTap: _openProjectDirectory,
             ),
           if (_controller.hasRepository)
-            _TopBarButton(
-              icon: Icons.delete_forever_outlined,
-              label: l10n.tr('gitMetadata'),
-              onTap: _showGitMetadata,
+            GitCapabilityAnchor(
+              capabilityId: 'repository.metadata-clear',
+              child: _TopBarButton(
+                icon: Icons.delete_forever_outlined,
+                label: l10n.tr('gitMetadata'),
+                onTap: _showGitMetadata,
+              ),
             ),
           _TopBarButton(
             icon: Icons.system_update_alt_rounded,
@@ -1372,6 +1434,47 @@ class _ProjectPageState extends State<ProjectPage> {
             icon: Icons.receipt_long_outlined,
             label: l10n.tr('logs'),
             onTap: _showLogs,
+          ),
+          AccessibleControlSemantics(
+            identifier: ProjectCommandDefinition.showCommandPalette.semanticId,
+            label: l10n.tr('commandPalette'),
+            hint: _commandHint(ProjectCommandId.showCommandPalette),
+            enabled: _isCommandAvailable(ProjectCommandId.showCommandPalette),
+            onTap: () => _requestProjectCommand(
+              ProjectCommandId.showCommandPalette,
+              source: ProjectCommandInvocationSource.semantic,
+            ),
+            child: IconButton(
+              onPressed:
+                  _isCommandAvailable(ProjectCommandId.showCommandPalette)
+                  ? () => _requestProjectCommand(
+                      ProjectCommandId.showCommandPalette,
+                      source: ProjectCommandInvocationSource.button,
+                    )
+                  : null,
+              tooltip: l10n.tr('openCommandPalette'),
+              icon: const Icon(Icons.keyboard_command_key_rounded, size: 20),
+            ),
+          ),
+          AccessibleControlSemantics(
+            identifier: ProjectCommandDefinition.showDiagnostics.semanticId,
+            label: l10n.tr('workspaceDiagnostics'),
+            hint: _commandHint(ProjectCommandId.showDiagnostics),
+            enabled: _isCommandAvailable(ProjectCommandId.showDiagnostics),
+            onTap: () => _requestProjectCommand(
+              ProjectCommandId.showDiagnostics,
+              source: ProjectCommandInvocationSource.semantic,
+            ),
+            child: IconButton(
+              onPressed: _isCommandAvailable(ProjectCommandId.showDiagnostics)
+                  ? () => _requestProjectCommand(
+                      ProjectCommandId.showDiagnostics,
+                      source: ProjectCommandInvocationSource.button,
+                    )
+                  : null,
+              tooltip: l10n.tr('workspaceDiagnostics'),
+              icon: const Icon(Icons.monitor_heart_outlined, size: 20),
+            ),
           ),
           _TopBarButton(
             icon: Icons.menu_book_outlined,
@@ -1413,7 +1516,6 @@ class _ProjectPageState extends State<ProjectPage> {
                 Expanded(
                   child: Focus(
                     focusNode: _explorerFocus,
-                    autofocus: true,
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
                       child: Column(
@@ -1433,6 +1535,15 @@ class _ProjectPageState extends State<ProjectPage> {
                                         ExplorerSide.left,
                                     controller: _controller,
                                     showOutcome: _showOutcome,
+                                    onRefreshRequested: () =>
+                                        _requestProjectCommand(
+                                          ProjectCommandId.refreshRepository,
+                                          source: ProjectCommandInvocationSource
+                                              .button,
+                                        ),
+                                    refreshCommandEnabled: _isCommandAvailable(
+                                      ProjectCommandId.refreshRepository,
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(width: 12),
@@ -1447,6 +1558,15 @@ class _ProjectPageState extends State<ProjectPage> {
                                         ExplorerSide.right,
                                     controller: _controller,
                                     showOutcome: _showOutcome,
+                                    onRefreshRequested: () =>
+                                        _requestProjectCommand(
+                                          ProjectCommandId.refreshRepository,
+                                          source: ProjectCommandInvocationSource
+                                              .button,
+                                        ),
+                                    refreshCommandEnabled: _isCommandAvailable(
+                                      ProjectCommandId.refreshRepository,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -1466,7 +1586,13 @@ class _ProjectPageState extends State<ProjectPage> {
                               child: CommitPanel(
                                 controller: _controller,
                                 showOutcome: _showOutcome,
-                                onPushRequested: _pushCurrentBranch,
+                                onPushRequested: () => _requestProjectCommand(
+                                  ProjectCommandId.pushCurrentBranch,
+                                  source: ProjectCommandInvocationSource.button,
+                                ),
+                                pushCommandEnabled: _isCommandAvailable(
+                                  ProjectCommandId.pushCurrentBranch,
+                                ),
                                 onManageRemotes: _showRemotes,
                                 onManageBranches: _showBranches,
                                 onManageStashes: _showStashes,
@@ -1611,49 +1737,35 @@ class _ProjectPageState extends State<ProjectPage> {
         ),
         child: Row(
           children: [
-            _OperationButton(
+            _buildCommandOperationButton(
+              context,
+              commandId: ProjectCommandId.cutSelection,
               icon: Icons.content_cut_rounded,
-              label: l10n.tr('cut'),
-              shortcut: 'Ctrl X',
-              enabled: selectedCount > 0 && !_controller.isBusy,
-              onTap: () => _handleClipboard(ClipboardMode.cut),
             ),
-            _OperationButton(
+            _buildCommandOperationButton(
+              context,
+              commandId: ProjectCommandId.copySelection,
               icon: Icons.content_copy_rounded,
-              label: l10n.tr('copy'),
-              shortcut: 'Ctrl C',
-              enabled: selectedCount > 0 && !_controller.isBusy,
-              onTap: () => _handleClipboard(ClipboardMode.copy),
             ),
-            _OperationButton(
+            _buildCommandOperationButton(
+              context,
+              commandId: ProjectCommandId.pasteSelection,
               icon: Icons.content_paste_rounded,
-              label: l10n.tr('paste'),
-              shortcut: 'Ctrl V',
-              enabled:
-                  clipboard != null &&
-                  !_controller.isBusy &&
-                  !_controller.localOperationsLocked,
-              onTap: _handlePaste,
+              capabilityId: _controller.clipboard?.mode == ClipboardMode.copy
+                  ? 'file.copy'
+                  : 'file.move',
             ),
-            _OperationButton(
+            _buildCommandOperationButton(
+              context,
+              commandId: ProjectCommandId.renameSelection,
               icon: Icons.drive_file_rename_outline_rounded,
-              label: l10n.tr('rename'),
-              shortcut: 'F2',
-              enabled:
-                  selectedCount == 1 &&
-                  !_controller.isBusy &&
-                  !_controller.localOperationsLocked,
-              onTap: _renameActiveSelection,
+              capabilityId: 'file.rename',
             ),
-            _OperationButton(
+            _buildCommandOperationButton(
+              context,
+              commandId: ProjectCommandId.deleteSelection,
               icon: Icons.delete_outline_rounded,
-              label: l10n.tr('delete'),
-              shortcut: 'Delete',
-              enabled:
-                  selectedCount > 0 &&
-                  !_controller.isBusy &&
-                  !_controller.localOperationsLocked,
-              onTap: _deleteActiveSelection,
+              capabilityId: 'file.delete',
             ),
             Container(
               height: 22,
@@ -1763,6 +1875,127 @@ class _ProjectPageState extends State<ProjectPage> {
       ),
     );
   }
+
+  Widget _buildCommandOperationButton(
+    BuildContext context, {
+    required ProjectCommandId commandId,
+    required IconData icon,
+    String? capabilityId,
+  }) {
+    final definition = ProjectCommandDefinition.byId(commandId);
+    final availability = _commandAvailability(commandId);
+    final reasonKey = definition.unavailableReasonKey(availability);
+    final button = _OperationButton(
+      identifier: definition.semanticId,
+      icon: icon,
+      label: context.l10n.tr(definition.labelKey),
+      shortcut: definition.shortcutLabel,
+      enabled: availability.isAvailable,
+      hint: availability.isAvailable
+          ? definition.shortcutLabel
+          : reasonKey == null
+          ? null
+          : context.l10n.tr(reasonKey),
+      onTap: () => _requestProjectCommand(
+        commandId,
+        source: ProjectCommandInvocationSource.button,
+      ),
+    );
+    if (capabilityId == null) return button;
+    return GitCapabilityAnchor(capabilityId: capabilityId, child: button);
+  }
+}
+
+class _RenameEntryDialog extends StatefulWidget {
+  const _RenameEntryDialog({
+    required this.path,
+    required this.currentName,
+    required this.isFile,
+  });
+
+  final String path;
+  final String currentName;
+  final bool isFile;
+
+  @override
+  State<_RenameEntryDialog> createState() => _RenameEntryDialogState();
+}
+
+class _RenameEntryDialogState extends State<_RenameEntryDialog> {
+  late final TextEditingController _textController;
+
+  @override
+  void initState() {
+    super.initState();
+    _textController = TextEditingController(text: widget.currentName);
+    final dotIndex = widget.isFile ? widget.currentName.lastIndexOf('.') : -1;
+    _textController.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: dotIndex > 0 ? dotIndex : widget.currentName.length,
+    );
+  }
+
+  @override
+  void dispose() {
+    _textController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AlertDialog(
+      title: Row(
+        children: [
+          const Icon(Icons.drive_file_rename_outline_rounded, size: 21),
+          const SizedBox(width: 9),
+          Text(l10n.tr('rename')),
+        ],
+      ),
+      content: SizedBox(
+        width: 430,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              widget.path,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 14),
+            TextField(
+              controller: _textController,
+              autofocus: true,
+              decoration: InputDecoration(labelText: l10n.tr('newName')),
+              onSubmitted: (value) => Navigator.pop(context, value),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              l10n.tr(
+                'thisActionIsAddedToThePlanGitMvRunsOnlyAfterConfirmation',
+              ),
+              style: const TextStyle(fontSize: 12.5, height: 1.45),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.tr('cancel2')),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _textController.text),
+          child: Text(l10n.tr('addToPlan')),
+        ),
+      ],
+    );
+  }
 }
 
 class _TopBarButton extends StatelessWidget {
@@ -1770,24 +2003,47 @@ class _TopBarButton extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
+    this.enabled = true,
+    this.identifier,
+    this.hint,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
+  final bool enabled;
+  final String? identifier;
+  final String? hint;
 
   @override
   Widget build(BuildContext context) {
-    return TextButton.icon(
-      onPressed: onTap,
-      icon: Icon(icon, size: 17),
-      label: Text(label),
-      style: TextButton.styleFrom(
-        foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 13),
-        textStyle: Theme.of(context).textTheme.labelMedium
-            ?.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600),
-      ),
+    final compact = MediaQuery.sizeOf(context).width < 1280;
+    final button = compact
+        ? IconButton(
+            onPressed: enabled ? onTap : null,
+            tooltip: label,
+            icon: Icon(icon, size: 19),
+          )
+        : TextButton.icon(
+            onPressed: enabled ? onTap : null,
+            icon: Icon(icon, size: 17),
+            label: Text(label),
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 13),
+              textStyle: Theme.of(context).textTheme.labelMedium
+                  ?.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600),
+            ),
+          );
+    final semanticIdentifier = identifier;
+    if (semanticIdentifier == null) return button;
+    return AccessibleControlSemantics(
+      identifier: semanticIdentifier,
+      label: label,
+      hint: hint,
+      enabled: enabled,
+      onTap: onTap,
+      child: button,
     );
   }
 }
@@ -1869,6 +2125,8 @@ class _SummaryMetric extends StatelessWidget {
                 ),
                 Text(
                   label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 11,
                     color: colors.onSurfaceVariant,
@@ -1890,18 +2148,22 @@ class _OperationButton extends StatelessWidget {
     required this.shortcut,
     required this.enabled,
     required this.onTap,
+    this.identifier,
+    this.hint,
   });
 
+  final String? identifier;
   final IconData icon;
   final String label;
   final String shortcut;
   final bool enabled;
+  final String? hint;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Tooltip(
+    final button = Tooltip(
       message: '$label ($shortcut)',
       child: TextButton.icon(
         onPressed: enabled ? onTap : null,
@@ -1915,6 +2177,16 @@ class _OperationButton extends StatelessWidget {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
         ),
       ),
+    );
+    final semanticIdentifier = identifier;
+    if (semanticIdentifier == null) return button;
+    return AccessibleControlSemantics(
+      identifier: semanticIdentifier,
+      label: label,
+      hint: hint,
+      enabled: enabled,
+      onTap: onTap,
+      child: button,
     );
   }
 }

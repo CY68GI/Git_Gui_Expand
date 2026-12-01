@@ -1086,6 +1086,9 @@ class AppL10nZh extends AppL10n {
   String get selectAnItemToRename => '请先勾选要重命名的项目。';
 
   @override
+  String get selectAllItems => '全选当前面板项目';
+
+  @override
   String get selectExactlyOneItemToRename => '重命名时只能勾选一个项目。';
 
   @override
@@ -1112,6 +1115,20 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get settingsDataDirectory => '设置数据目录';
+
+  @override
+  String get managedGitRuntimeLocation => '托管的 Git 运行时位置';
+
+  @override
+  String get checkStorageAccess => '检查存储写入权限';
+
+  @override
+  String get portableStorageReady => '便携数据目录可正常写入。';
+
+  @override
+  String portableStorageWriteFailed(String path, String error) {
+    return '无法写入便携数据目录 $path：$error。不会回退到已打开仓库内部。';
+  }
 
   @override
   String get showInFileExplorer => '用文件资源打开';
@@ -1626,6 +1643,12 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get planDangerousAcknowledgmentRequired => '请先勾选危险操作确认项。';
+
+  @override
+  String get planRemoteWriteTargetsMissing => '远端写入目标缺失或无效，请移除后重新添加远端操作。';
+
+  @override
+  String get planScopedApprovalRequired => '此操作必须由当前显示的计划明确批准。请重新打开确认界面后再执行。';
 
   @override
   String get planStateChanged => '仓库状态与确认预览不一致，已停止执行。请刷新并重新建立操作计划。';
@@ -2579,7 +2602,22 @@ class AppL10nZh extends AppL10n {
   String get localBranch => '本地分支';
 
   @override
+  String get dangerous => '危险';
+
+  @override
   String get remote => '远端';
+
+  @override
+  String get remoteRef => '远端引用';
+
+  @override
+  String get remoteWriteOperation => '操作';
+
+  @override
+  String get remoteWriteForce => '强制行为';
+
+  @override
+  String get remoteWriteHistoryReplacement => '替换历史';
 
   @override
   String get selectReviewScope => '选择审查范围';
@@ -2607,6 +2645,111 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get changeUnknown => '未知';
+
+  @override
+  String get commandPalette => '命令面板';
+
+  @override
+  String get workspaceDiagnostics => '工作区诊断';
+
+  @override
+  String get openRepositoryFromTheWorkspace => '从工作区打开 Git 仓库。';
+
+  @override
+  String get cutSelectedExplorerEntriesIntoTheOperationClipboard =>
+      '将选中的资源管理器项目剪切到操作剪贴板。';
+
+  @override
+  String get copySelectedExplorerEntriesIntoTheOperationClipboard =>
+      '将选中的资源管理器项目复制到操作剪贴板。';
+
+  @override
+  String get pasteClipboardEntriesIntoTheActiveExplorer => '将剪贴板项目粘贴到当前资源管理器。';
+
+  @override
+  String get renameTheSingleSelectedExplorerEntry => '重命名唯一选中的资源管理器项目。';
+
+  @override
+  String get deleteSelectedExplorerEntriesThroughTheOperationPlan =>
+      '通过操作计划删除选中的资源管理器项目。';
+
+  @override
+  String get refreshRepositoryStatusExplorerAndSyncState =>
+      '刷新仓库状态、资源管理器内容和同步状态。';
+
+  @override
+  String get selectEveryEntryInTheActiveExplorer => '选择当前资源管理器中的全部项目。';
+
+  @override
+  String get addTheCurrentBranchPushToTheOperationPlan => '将当前分支推送加入操作计划。';
+
+  @override
+  String get searchAvailableWorkspaceCommandsAndShortcuts => '搜索可用的工作区命令和快捷键。';
+
+  @override
+  String get previewAndCopyReadOnlyWorkspaceDiagnostics => '预览并复制只读工作区诊断信息。';
+
+  @override
+  String get searchWorkspaceCommands => '搜索工作区命令';
+
+  @override
+  String get commandPaletteHelp => '可按命令名称、稳定 ID 或快捷键搜索。';
+
+  @override
+  String get noMatchingCommands => '没有匹配的命令。';
+
+  @override
+  String get commandAvailable => '可用';
+
+  @override
+  String get commandUnavailable => '不可用';
+
+  @override
+  String get commandUnavailableWhileDialogOpen => '对话框打开时不可用。';
+
+  @override
+  String get commandUnavailableWhileTextFocused => '编辑或选择文本时不可用。';
+
+  @override
+  String get shortcut => '快捷键';
+
+  @override
+  String get openCommandPalette => '打开命令面板（Ctrl+K）';
+
+  @override
+  String get diagnosticsPreviewDescription => '复制用于排查问题前，请检查以下只读快照的准确内容。';
+
+  @override
+  String get diagnosticsReadOnlyNotice => '此预览不能执行或修改任何待执行操作。';
+
+  @override
+  String get copyDiagnostics => '复制诊断信息';
+
+  @override
+  String get diagnosticsCopied => '工作区诊断信息已复制。';
+
+  @override
+  String diagnosticsCopyFailed(String error) {
+    return '无法复制工作区诊断信息：$error';
+  }
+
+  @override
+  String get changelog0120Title => '可访问命令面板与只读诊断';
+
+  @override
+  String get changelog0120ItemSemantics => '为双栏资源、对话框、审查区和操作计划加入稳定无障碍标识与键盘操作。';
+
+  @override
+  String get changelog0120ItemPalette =>
+      '新增可按 Ctrl+K 打开的搜索命令面板，显示快捷键、可用状态和本地化禁用原因。';
+
+  @override
+  String get changelog0120ItemDiagnostics =>
+      '新增显式调用的只读工作区诊断预览，可遮蔽凭据并复制与预览完全一致的文本。';
+
+  @override
+  String get changelog0120ItemSafety =>
+      '为校验错误、执行进度、结果和不可用命令增加屏幕阅读器实时提示，同时保留全部安全确认。';
 
   @override
   String get changelog0110Title => 'Git 变更审查与项目致谢';
@@ -3707,6 +3850,9 @@ class AppL10nZhHans extends AppL10nZh {
   String get selectAnItemToRename => '请先勾选要重命名的项目。';
 
   @override
+  String get selectAllItems => '全选当前面板项目';
+
+  @override
   String get selectExactlyOneItemToRename => '重命名时只能勾选一个项目。';
 
   @override
@@ -3733,6 +3879,20 @@ class AppL10nZhHans extends AppL10nZh {
 
   @override
   String get settingsDataDirectory => '设置数据目录';
+
+  @override
+  String get managedGitRuntimeLocation => '托管的 Git 运行时位置';
+
+  @override
+  String get checkStorageAccess => '检查存储写入权限';
+
+  @override
+  String get portableStorageReady => '便携数据目录可正常写入。';
+
+  @override
+  String portableStorageWriteFailed(String path, String error) {
+    return '无法写入便携数据目录 $path：$error。不会回退到已打开仓库内部。';
+  }
 
   @override
   String get showInFileExplorer => '用文件资源打开';
@@ -4247,6 +4407,12 @@ class AppL10nZhHans extends AppL10nZh {
 
   @override
   String get planDangerousAcknowledgmentRequired => '请先勾选危险操作确认项。';
+
+  @override
+  String get planRemoteWriteTargetsMissing => '远端写入目标缺失或无效，请移除后重新添加远端操作。';
+
+  @override
+  String get planScopedApprovalRequired => '此操作必须由当前显示的计划明确批准。请重新打开确认界面后再执行。';
 
   @override
   String get planStateChanged => '仓库状态与确认预览不一致，已停止执行。请刷新并重新建立操作计划。';
@@ -5200,7 +5366,22 @@ class AppL10nZhHans extends AppL10nZh {
   String get localBranch => '本地分支';
 
   @override
+  String get dangerous => '危险';
+
+  @override
   String get remote => '远端';
+
+  @override
+  String get remoteRef => '远端引用';
+
+  @override
+  String get remoteWriteOperation => '操作';
+
+  @override
+  String get remoteWriteForce => '强制行为';
+
+  @override
+  String get remoteWriteHistoryReplacement => '替换历史';
 
   @override
   String get selectReviewScope => '选择审查范围';
@@ -5228,6 +5409,111 @@ class AppL10nZhHans extends AppL10nZh {
 
   @override
   String get changeUnknown => '未知';
+
+  @override
+  String get commandPalette => '命令面板';
+
+  @override
+  String get workspaceDiagnostics => '工作区诊断';
+
+  @override
+  String get openRepositoryFromTheWorkspace => '从工作区打开 Git 仓库。';
+
+  @override
+  String get cutSelectedExplorerEntriesIntoTheOperationClipboard =>
+      '将选中的资源管理器项目剪切到操作剪贴板。';
+
+  @override
+  String get copySelectedExplorerEntriesIntoTheOperationClipboard =>
+      '将选中的资源管理器项目复制到操作剪贴板。';
+
+  @override
+  String get pasteClipboardEntriesIntoTheActiveExplorer => '将剪贴板项目粘贴到当前资源管理器。';
+
+  @override
+  String get renameTheSingleSelectedExplorerEntry => '重命名唯一选中的资源管理器项目。';
+
+  @override
+  String get deleteSelectedExplorerEntriesThroughTheOperationPlan =>
+      '通过操作计划删除选中的资源管理器项目。';
+
+  @override
+  String get refreshRepositoryStatusExplorerAndSyncState =>
+      '刷新仓库状态、资源管理器内容和同步状态。';
+
+  @override
+  String get selectEveryEntryInTheActiveExplorer => '选择当前资源管理器中的全部项目。';
+
+  @override
+  String get addTheCurrentBranchPushToTheOperationPlan => '将当前分支推送加入操作计划。';
+
+  @override
+  String get searchAvailableWorkspaceCommandsAndShortcuts => '搜索可用的工作区命令和快捷键。';
+
+  @override
+  String get previewAndCopyReadOnlyWorkspaceDiagnostics => '预览并复制只读工作区诊断信息。';
+
+  @override
+  String get searchWorkspaceCommands => '搜索工作区命令';
+
+  @override
+  String get commandPaletteHelp => '可按命令名称、稳定 ID 或快捷键搜索。';
+
+  @override
+  String get noMatchingCommands => '没有匹配的命令。';
+
+  @override
+  String get commandAvailable => '可用';
+
+  @override
+  String get commandUnavailable => '不可用';
+
+  @override
+  String get commandUnavailableWhileDialogOpen => '对话框打开时不可用。';
+
+  @override
+  String get commandUnavailableWhileTextFocused => '编辑或选择文本时不可用。';
+
+  @override
+  String get shortcut => '快捷键';
+
+  @override
+  String get openCommandPalette => '打开命令面板（Ctrl+K）';
+
+  @override
+  String get diagnosticsPreviewDescription => '复制用于排查问题前，请检查以下只读快照的准确内容。';
+
+  @override
+  String get diagnosticsReadOnlyNotice => '此预览不能执行或修改任何待执行操作。';
+
+  @override
+  String get copyDiagnostics => '复制诊断信息';
+
+  @override
+  String get diagnosticsCopied => '工作区诊断信息已复制。';
+
+  @override
+  String diagnosticsCopyFailed(String error) {
+    return '无法复制工作区诊断信息：$error';
+  }
+
+  @override
+  String get changelog0120Title => '可访问命令面板与只读诊断';
+
+  @override
+  String get changelog0120ItemSemantics => '为双栏资源、对话框、审查区和操作计划加入稳定无障碍标识与键盘操作。';
+
+  @override
+  String get changelog0120ItemPalette =>
+      '新增可按 Ctrl+K 打开的搜索命令面板，显示快捷键、可用状态和本地化禁用原因。';
+
+  @override
+  String get changelog0120ItemDiagnostics =>
+      '新增显式调用的只读工作区诊断预览，可遮蔽凭据并复制与预览完全一致的文本。';
+
+  @override
+  String get changelog0120ItemSafety =>
+      '为校验错误、执行进度、结果和不可用命令增加屏幕阅读器实时提示，同时保留全部安全确认。';
 
   @override
   String get changelog0110Title => 'Git 变更审查与项目致谢';
@@ -6329,6 +6615,9 @@ class AppL10nZhHant extends AppL10nZh {
   String get selectAnItemToRename => '請先勾選要重新命名的專案。';
 
   @override
+  String get selectAllItems => '全選目前面板項目';
+
+  @override
   String get selectExactlyOneItemToRename => '重新命名時只能勾選一個專案。';
 
   @override
@@ -6355,6 +6644,20 @@ class AppL10nZhHant extends AppL10nZh {
 
   @override
   String get settingsDataDirectory => '設定資料目錄';
+
+  @override
+  String get managedGitRuntimeLocation => '託管的 Git 執行階段位置';
+
+  @override
+  String get checkStorageAccess => '檢查儲存寫入權限';
+
+  @override
+  String get portableStorageReady => '可攜資料目錄可正常寫入。';
+
+  @override
+  String portableStorageWriteFailed(String path, String error) {
+    return '無法寫入可攜資料目錄 $path：$error。不會回退到已開啟儲存庫內部。';
+  }
 
   @override
   String get showInFileExplorer => '用檔案資源開啟';
@@ -6869,6 +7172,12 @@ class AppL10nZhHant extends AppL10nZh {
 
   @override
   String get planDangerousAcknowledgmentRequired => '請先勾選危險操作確認項。';
+
+  @override
+  String get planRemoteWriteTargetsMissing => '遠端寫入目標缺少或無效，請移除後重新加入遠端操作。';
+
+  @override
+  String get planScopedApprovalRequired => '此操作必須由目前顯示的計畫明確批准。請重新開啟確認介面後再執行。';
 
   @override
   String get planStateChanged => '儲存庫狀態與確認預覽不一致，已停止執行。請重新整理並重新建立操作計畫。';
@@ -7822,7 +8131,22 @@ class AppL10nZhHant extends AppL10nZh {
   String get localBranch => '本機分支';
 
   @override
+  String get dangerous => '危險';
+
+  @override
   String get remote => '遠端';
+
+  @override
+  String get remoteRef => '遠端引用';
+
+  @override
+  String get remoteWriteOperation => '操作';
+
+  @override
+  String get remoteWriteForce => '強制行為';
+
+  @override
+  String get remoteWriteHistoryReplacement => '替換歷史';
 
   @override
   String get selectReviewScope => '選擇審查範圍';
@@ -7850,6 +8174,111 @@ class AppL10nZhHant extends AppL10nZh {
 
   @override
   String get changeUnknown => '未知';
+
+  @override
+  String get commandPalette => '命令面板';
+
+  @override
+  String get workspaceDiagnostics => '工作區診斷';
+
+  @override
+  String get openRepositoryFromTheWorkspace => '從工作區開啟 Git 儲存庫。';
+
+  @override
+  String get cutSelectedExplorerEntriesIntoTheOperationClipboard =>
+      '將選取的檔案總管項目剪下到操作剪貼簿。';
+
+  @override
+  String get copySelectedExplorerEntriesIntoTheOperationClipboard =>
+      '將選取的檔案總管項目複製到操作剪貼簿。';
+
+  @override
+  String get pasteClipboardEntriesIntoTheActiveExplorer => '將剪貼簿項目貼到目前檔案總管。';
+
+  @override
+  String get renameTheSingleSelectedExplorerEntry => '重新命名唯一選取的檔案總管項目。';
+
+  @override
+  String get deleteSelectedExplorerEntriesThroughTheOperationPlan =>
+      '透過操作計畫刪除選取的檔案總管項目。';
+
+  @override
+  String get refreshRepositoryStatusExplorerAndSyncState =>
+      '重新整理儲存庫狀態、檔案總管內容與同步狀態。';
+
+  @override
+  String get selectEveryEntryInTheActiveExplorer => '選取目前檔案總管中的全部項目。';
+
+  @override
+  String get addTheCurrentBranchPushToTheOperationPlan => '將目前分支推送加入操作計畫。';
+
+  @override
+  String get searchAvailableWorkspaceCommandsAndShortcuts => '搜尋可用的工作區命令與快速鍵。';
+
+  @override
+  String get previewAndCopyReadOnlyWorkspaceDiagnostics => '預覽並複製唯讀工作區診斷資訊。';
+
+  @override
+  String get searchWorkspaceCommands => '搜尋工作區命令';
+
+  @override
+  String get commandPaletteHelp => '可依命令名稱、穩定 ID 或快速鍵搜尋。';
+
+  @override
+  String get noMatchingCommands => '沒有符合的命令。';
+
+  @override
+  String get commandAvailable => '可用';
+
+  @override
+  String get commandUnavailable => '不可用';
+
+  @override
+  String get commandUnavailableWhileDialogOpen => '對話方塊開啟時不可用。';
+
+  @override
+  String get commandUnavailableWhileTextFocused => '編輯或選取文字時不可用。';
+
+  @override
+  String get shortcut => '快速鍵';
+
+  @override
+  String get openCommandPalette => '開啟命令面板（Ctrl+K）';
+
+  @override
+  String get diagnosticsPreviewDescription => '複製供疑難排解前，請檢查以下唯讀快照的準確內容。';
+
+  @override
+  String get diagnosticsReadOnlyNotice => '此預覽不能執行或修改任何待執行操作。';
+
+  @override
+  String get copyDiagnostics => '複製診斷資訊';
+
+  @override
+  String get diagnosticsCopied => '工作區診斷資訊已複製。';
+
+  @override
+  String diagnosticsCopyFailed(String error) {
+    return '無法複製工作區診斷資訊：$error';
+  }
+
+  @override
+  String get changelog0120Title => '可存取命令面板與唯讀診斷';
+
+  @override
+  String get changelog0120ItemSemantics => '為雙欄資源、對話方塊、審查區和操作計畫加入穩定無障礙識別與鍵盤操作。';
+
+  @override
+  String get changelog0120ItemPalette =>
+      '新增可按 Ctrl+K 開啟的搜尋命令面板，顯示快速鍵、可用狀態和本地化停用原因。';
+
+  @override
+  String get changelog0120ItemDiagnostics =>
+      '新增明確叫用的唯讀工作區診斷預覽，可遮蔽憑證並複製與預覽完全一致的文字。';
+
+  @override
+  String get changelog0120ItemSafety =>
+      '為驗證錯誤、執行進度、結果和無法使用的命令加入螢幕閱讀器即時提示，同時保留全部安全確認。';
 
   @override
   String get changelog0110Title => 'Git 變更審查與專案致謝';

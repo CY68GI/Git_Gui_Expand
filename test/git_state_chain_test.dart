@@ -1,5 +1,8 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:git_gui_expand/core/accessibility/accessible_identities.dart';
 import 'package:git_gui_expand/core/models/app_models.dart';
 import 'package:git_gui_expand/core/models/git_review.dart';
 import 'package:git_gui_expand/core/models/repository_sync.dart';
@@ -74,6 +77,7 @@ void main() {
   testWidgets('renders state values and supports scope selection', (
     tester,
   ) async {
+    final semantics = tester.ensureSemantics();
     tester.view.physicalSize = const Size(1400, 600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -116,11 +120,25 @@ void main() {
     expect(find.text('origin/main'), findsOneWidget);
     expect(find.text('\u21913 \u21932'), findsOneWidget);
 
+    final workingTreeId = AccessibleIdentities.reviewScope(
+      GitReviewScope.unstaged.name,
+    );
+    final workingTreeNode = tester.getSemantics(
+      find.bySemanticsIdentifier(workingTreeId),
+    );
+    expect(workingTreeNode.identifier, workingTreeId);
+    expect(workingTreeNode.label, contains('Working Tree'));
+    expect(
+      workingTreeNode.getSemanticsData().flagsCollection.isSelected,
+      ui.Tristate.isTrue,
+    );
+
     await tester.tap(find.text('Working Tree'));
     expect(selected, GitReviewScope.unstaged);
     await tester.tap(find.text('Index'));
     expect(selected, GitReviewScope.staged);
     await tester.tap(find.text('Local Branch'));
     expect(selected, GitReviewScope.combined);
+    semantics.dispose();
   });
 }

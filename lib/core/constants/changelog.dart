@@ -18,6 +18,24 @@ class ChangelogEntry {
 
 const List<ChangelogEntry> builtInChangelog = [
   ChangelogEntry(
+    version: '0.12.0',
+    date: '2026-12-01',
+    title: '可访问命令面板与只读诊断',
+    titleKey: 'changelog0120Title',
+    items: [
+      '为双栏资源、对话框、审查区和操作计划加入稳定无障碍标识与键盘操作。',
+      '新增可按 Ctrl+K 打开的搜索命令面板，显示快捷键、可用状态和禁用原因。',
+      '新增只读工作区诊断预览与复制，并对远端凭据和敏感参数进行遮蔽。',
+      '为校验错误、执行进度、结果和不可用命令增加屏幕阅读器实时提示，同时保留安全确认。',
+    ],
+    itemKeys: [
+      'changelog0120ItemSemantics',
+      'changelog0120ItemPalette',
+      'changelog0120ItemDiagnostics',
+      'changelog0120ItemSafety',
+    ],
+  ),
+  ChangelogEntry(
     version: '0.11.0',
     date: '2026-11-29',
     title: 'Git 变更审查与项目致谢',

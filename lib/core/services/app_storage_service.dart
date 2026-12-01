@@ -1,5 +1,25 @@
 import 'dart:io';
 
+import '../utils/portable_path_guard.dart';
+
+class PortableStorageInspection {
+  const PortableStorageInspection({
+    required this.softwareDirectory,
+    required this.dataDirectory,
+    required this.gitRuntimeDirectory,
+    required this.dataWriteError,
+    required this.runtimeWriteError,
+  });
+
+  final String softwareDirectory;
+  final String dataDirectory;
+  final String gitRuntimeDirectory;
+  final String? dataWriteError;
+  final String? runtimeWriteError;
+
+  bool get isWritable => dataWriteError == null && runtimeWriteError == null;
+}
+
 class AppStorageService {
   const AppStorageService({
     this.softwareDirectoryOverride,
@@ -16,12 +36,12 @@ class AppStorageService {
   String get softwareDirectory {
     final override = softwareDirectoryOverride;
     if (override != null && override.isNotEmpty) {
-      return override;
+      return PortablePathGuard.canonicalizeLexical(override);
     }
     final launcherRoot =
         launcherRootOverride ?? Platform.environment['GIT_GUI_EXPAND_ROOT'];
     if (launcherRoot != null && launcherRoot.trim().isNotEmpty) {
-      return launcherRoot.trim();
+      return PortablePathGuard.canonicalizeLexical(launcherRoot);
     }
     final executableDirectory = File(
       executablePathOverride ?? Platform.resolvedExecutable,
@@ -30,9 +50,11 @@ class AppStorageService {
     final versionsDirectory = executableDirectory.parent;
     if (versionDirectoryName != null &&
         _lastPathSegment(versionsDirectory.uri) == 'versions') {
-      return versionsDirectory.parent.path;
+      return PortablePathGuard.canonicalizeLexical(
+        versionsDirectory.parent.path,
+      );
     }
-    return executableDirectory.path;
+    return PortablePathGuard.canonicalizeLexical(executableDirectory.path);
   }
 
   Directory get dataDirectory =>
@@ -79,17 +101,16 @@ class AppStorageService {
     '${dataDirectory.path}${Platform.pathSeparator}git-path-backups',
   );
 
-  Directory gitRuntimeStageDirectory(String version) => Directory(
-    '${dataDirectory.path}${Platform.pathSeparator}updates'
-    '${Platform.pathSeparator}git-stage-$version',
-  );
+  Directory gitRuntimeStageDirectory(String version) {
+    _validateVersionSegment(version);
+    return Directory(
+      '${dataDirectory.path}${Platform.pathSeparator}updates'
+      '${Platform.pathSeparator}git-stage-$version',
+    );
+  }
 
   Directory gitRuntimeVersionDirectory(String version) {
-    if (!RegExp(r'^[A-Za-z0-9._-]+$').hasMatch(version)) {
-      throw const FormatException(
-        'Git runtime version contains unsafe characters.',
-      );
-    }
+    _validateVersionSegment(version);
     return Directory(
       '${gitRuntimeVersionsDirectory.path}${Platform.pathSeparator}$version',
     );
@@ -114,6 +135,10 @@ class AppStorageService {
   );
 
   Future<Directory> ensureDataDirectory() async {
+    await PortablePathGuard.requireWithin(
+      path: dataDirectory.path,
+      root: softwareDirectory,
+    );
     if (!await dataDirectory.exists()) {
       await dataDirectory.create(recursive: true);
     }
@@ -121,10 +146,95 @@ class AppStorageService {
   }
 
   Future<Directory> ensureLogsDirectory() async {
+    await PortablePathGuard.requireWithin(
+      path: logsDirectory.path,
+      root: dataDirectory.path,
+    );
     if (!await logsDirectory.exists()) {
       await logsDirectory.create(recursive: true);
     }
     return logsDirectory;
+  }
+
+  Future<PortableStorageInspection> inspectLocations({
+    String? openedRepositoryPath,
+  }) async {
+    final dataError = await _probeWritable(
+      dataDirectory,
+      repositoryPath: openedRepositoryPath,
+    );
+    final runtimeError = await _probeWritable(
+      gitRuntimeRoot,
+      repositoryPath: openedRepositoryPath,
+    );
+    return PortableStorageInspection(
+      softwareDirectory: softwareDirectory,
+      dataDirectory: dataDirectory.path,
+      gitRuntimeDirectory: gitRuntimeRoot.path,
+      dataWriteError: dataError,
+      runtimeWriteError: runtimeError,
+    );
+  }
+
+  Future<String?> _probeWritable(
+    Directory directory, {
+    String? repositoryPath,
+  }) async {
+    File? probe;
+    try {
+      var probeDirectory = Directory(
+        await PortablePathGuard.canonicalizeResolved(directory.path),
+      );
+      var type = await FileSystemEntity.type(
+        probeDirectory.path,
+        followLinks: false,
+      );
+      while (type != FileSystemEntityType.directory) {
+        if (type == FileSystemEntityType.file ||
+            type == FileSystemEntityType.link) {
+          throw FileSystemException(
+            'Portable storage ancestor is not a directory',
+            probeDirectory.path,
+          );
+        }
+        final parent = probeDirectory.parent;
+        if (parent.path == probeDirectory.path) {
+          throw FileSystemException(
+            'Portable storage has no writable ancestor',
+            directory.path,
+          );
+        }
+        probeDirectory = parent;
+        type = await FileSystemEntity.type(
+          probeDirectory.path,
+          followLinks: false,
+        );
+      }
+      await PortablePathGuard.rejectRepositoryOverlap(
+        path: probeDirectory.path,
+        repositoryPath: repositoryPath,
+      );
+      probe = File(
+        '${probeDirectory.path}${Platform.pathSeparator}.write-probe-'
+        '${DateTime.now().microsecondsSinceEpoch}',
+      );
+      await probe.writeAsString('portable-storage-probe', flush: true);
+      await probe.delete();
+      return null;
+    } catch (error) {
+      try {
+        if (probe != null && await probe.exists()) await probe.delete();
+      } catch (_) {}
+      return '$error';
+    }
+  }
+
+  void _validateVersionSegment(String version) {
+    if (!RegExp(r'^[A-Za-z0-9._-]+$').hasMatch(version)) {
+      throw const FormatException(
+        'Git runtime version contains unsafe characters.',
+      );
+    }
   }
 
   String? _lastPathSegment(Uri uri) {

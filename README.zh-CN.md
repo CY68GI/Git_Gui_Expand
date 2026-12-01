@@ -22,7 +22,7 @@ Git GUI Expand 是一个以 Windows 为首要目标的 Flutter 桌面应用。�
 仓库中的文件浏览、批量移动、复制、重命名、暂存与提交集中到左右双栏界面中，
 所有文件和提交变更都通过本机 Git CLI 执行。
 
-当前版本：`0.11.0`
+当前版本：`0.12.0`
 
 远程仓库：<https://github.com/CY68GI/Git_Gui_Expand>
 Gitee 镜像：<https://gitee.com/CY68EWZRY/Git_Gui_Expand>
@@ -210,11 +210,16 @@ build\windows\x64\runner\Release\
 | `Ctrl+R` | 刷新仓库、状态与容量 |
 | `Ctrl+Shift+U` | 把当前分支推送加入计划 |
 
-资源快捷键由窗口级事件处理。提交说明输入框获得焦点时，文本编辑会优先处理
-`Ctrl+C`、`Ctrl+V`，不会被文件剪贴板抢占。
+资源快捷键由工作区焦点上的统一命令分发器处理。提交说明输入框、弹窗以及 Diff 等可选文本
+区域会优先处理键盘输入，`Ctrl+C`、`Ctrl+A`、`Ctrl+V`、`Delete` 不会被文件命令抢占；
+组合键必须完全匹配，详细日志会使用同一 `requestId` 记录快捷键的接收、拒绝、开始和完成状态。
 
 ## Git 行为
 
+- 每项已支持 Git 能力都有可见入口、可理解预览、不可用原因、执行进度和结果；快捷键、
+  按钮、命令面板及 AI 入口必须指向同一能力身份。
+- Git 支持的仓库修改使用 Git 命令或 plumbing。直接文件系统行为仅限无原生 `git cp`
+  时的索引复制、满足独立条件的 `.git` 删除、系统打开动作和便携软件数据维护。
 - 重命名、移动使用 `git mv`。
 - 未跟踪项目在移动或重命名前可能先通过 `git add --all -- <path>` 加入索引，
   否则 `git mv` 无法处理未跟踪项目。
@@ -261,7 +266,7 @@ build\windows\x64\runner\Release\
   current-version.txt
   pending-version.txt          # 仅更新准备完成后出现
   versions/
-    0.11.0/                   # 当前唯一保留的版本
+    0.12.0/                   # 当前唯一保留的版本
       maintenance/
         GitGuiExpandLauncher.exe
       git_gui_expand.exe
@@ -354,7 +359,8 @@ tool/                # 图标、发布说明等构建辅助脚本
 ```
 
 更多说明见 [架构文档](docs/ARCHITECTURE.md)、
-[交互说明](docs/UX.md) 和 [平台路线](docs/PLATFORM_ROADMAP.md)。
+[交互说明](docs/UX.md)、[贡献与安全约束](docs/CONTRIBUTING.md) 和
+[平台路线](docs/PLATFORM_ROADMAP.md)。
 
 ## 已知边界
 

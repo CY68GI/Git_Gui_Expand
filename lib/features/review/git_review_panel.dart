@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/accessibility/accessible_control_semantics.dart';
+import '../../core/accessibility/accessible_identities.dart';
 import '../../core/models/git_review.dart';
 import 'git_change_badge.dart';
 import 'git_review_controller.dart';
@@ -229,18 +231,29 @@ class _ReviewHeader extends StatelessWidget {
               style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
             ),
           ),
-          IconButton(
-            onPressed: onRefresh,
-            tooltip: labels.refresh,
-            icon: const Icon(Icons.refresh_rounded, size: 18),
-            visualDensity: VisualDensity.compact,
+          AccessibleControlSemantics(
+            identifier: AccessibleIdentities.command('review.refresh'),
+            label: labels.refresh,
+            enabled: onRefresh != null,
+            onTap: onRefresh,
+            child: IconButton(
+              onPressed: onRefresh,
+              tooltip: labels.refresh,
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+              visualDensity: VisualDensity.compact,
+            ),
           ),
-          IconButton(
-            key: const Key('git-review-close'),
-            onPressed: onClose,
-            tooltip: labels.close,
-            icon: const Icon(Icons.close_rounded, size: 18),
-            visualDensity: VisualDensity.compact,
+          AccessibleControlSemantics(
+            identifier: AccessibleIdentities.command('review.close'),
+            label: labels.close,
+            onTap: onClose,
+            child: IconButton(
+              key: const Key('git-review-close'),
+              onPressed: onClose,
+              tooltip: labels.close,
+              icon: const Icon(Icons.close_rounded, size: 18),
+              visualDensity: VisualDensity.compact,
+            ),
           ),
         ],
       ),
@@ -319,15 +332,42 @@ class _ScopeSelector extends StatelessWidget {
         segments: [
           ButtonSegment(
             value: GitReviewScope.unstaged,
-            label: Text(labels.unstagedScope),
+            label: Semantics(
+              identifier: AccessibleIdentities.reviewScope(
+                GitReviewScope.unstaged.name,
+              ),
+              button: true,
+              selected: controller.scope == GitReviewScope.unstaged,
+              enabled: !controller.isLoading,
+              label: labels.unstagedScope,
+              child: Text(labels.unstagedScope),
+            ),
           ),
           ButtonSegment(
             value: GitReviewScope.staged,
-            label: Text(labels.stagedScope),
+            label: Semantics(
+              identifier: AccessibleIdentities.reviewScope(
+                GitReviewScope.staged.name,
+              ),
+              button: true,
+              selected: controller.scope == GitReviewScope.staged,
+              enabled: !controller.isLoading,
+              label: labels.stagedScope,
+              child: Text(labels.stagedScope),
+            ),
           ),
           ButtonSegment(
             value: GitReviewScope.combined,
-            label: Text(labels.combinedScope),
+            label: Semantics(
+              identifier: AccessibleIdentities.reviewScope(
+                GitReviewScope.combined.name,
+              ),
+              button: true,
+              selected: controller.scope == GitReviewScope.combined,
+              enabled: !controller.isLoading,
+              label: labels.combinedScope,
+              child: Text(labels.combinedScope),
+            ),
           ),
         ],
         selected: {controller.scope},
@@ -490,6 +530,8 @@ class _ReviewFileTile extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final original = file.originalPath;
     return Semantics(
+      key: ValueKey('review.file:${file.path}'),
+      identifier: 'review.file:${file.path}',
       selected: selected,
       button: true,
       label: file.path,

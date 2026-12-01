@@ -142,6 +142,36 @@ void main() {
     expect(await storage.pendingVersionFile.exists(), isFalse);
   });
 
+  test(
+    'prepared update archives outside the portable root are preserved',
+    () async {
+      final outsideRoot = await Directory.systemTemp.createTemp(
+        'git_update_outside_',
+      );
+      addTearDown(() async {
+        if (await outsideRoot.exists()) {
+          await outsideRoot.delete(recursive: true);
+        }
+      });
+      final archive = await _createApplicationArchive(
+        outsideRoot,
+        version: '1.2.3',
+        includeRuntime: false,
+      );
+      final release = await _releaseForArchive(archive, '1.2.3');
+
+      final result = await installer.installPreparedArchive(
+        release,
+        archive,
+        onProgress: (_) {},
+      );
+
+      expect(result.success, isFalse);
+      expect(fixtureText(result.message), contains('outsideBoundary'));
+      expect(await archive.exists(), isTrue);
+    },
+  );
+
   test('mirror bytes with a mismatched digest are rejected', () async {
     final archive = await _createApplicationArchive(
       root,

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../core/accessibility/accessible_identity.dart';
+import '../../core/accessibility/accessible_identities.dart';
 import '../../core/localization/app_localizations.dart';
+import '../../core/models/git_capability_contract.dart';
 import '../repository/repository_controller.dart';
 
 class GitMetadataClearDialog extends StatefulWidget {
@@ -64,6 +67,9 @@ class _GitMetadataClearDialogState extends State<GitMetadataClearDialog> {
         !hasRemotes &&
         !hasPending;
     return AlertDialog(
+      key: ValueKey(
+        gitCapabilityById('repository.metadata-clear').previewSurfaceKey,
+      ),
       icon: Icon(Icons.warning_amber_rounded, color: colors.error, size: 30),
       title: Text(l10n.tr('clearGitMetadata')),
       content: SizedBox(
@@ -173,21 +179,33 @@ class _GitMetadataClearDialogState extends State<GitMetadataClearDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: _clearing ? null : () => Navigator.pop(context),
-          child: Text(l10n.tr('cancel2')),
+        AccessibleIdentity(
+          identifier: AccessibleIdentities.dialogAction(
+            'git-metadata-clear',
+            'cancel',
+          ),
+          child: TextButton(
+            onPressed: _clearing ? null : () => Navigator.pop(context),
+            child: Text(l10n.tr('cancel2')),
+          ),
         ),
-        FilledButton.icon(
-          onPressed: canClear ? _clear : null,
-          icon: _clearing
-              ? const SizedBox(
-                  width: 15,
-                  height: 15,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.delete_forever_rounded, size: 18),
-          label: Text(l10n.tr('addClearOperationToPlan')),
-          style: FilledButton.styleFrom(backgroundColor: colors.error),
+        AccessibleIdentity(
+          identifier: AccessibleIdentities.dialogAction(
+            'git-metadata-clear',
+            'add-to-plan',
+          ),
+          child: FilledButton.icon(
+            onPressed: canClear ? _clear : null,
+            icon: _clearing
+                ? const SizedBox(
+                    width: 15,
+                    height: 15,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.delete_forever_rounded, size: 18),
+            label: Text(l10n.tr('addClearOperationToPlan')),
+            style: FilledButton.styleFrom(backgroundColor: colors.error),
+          ),
         ),
       ],
     );

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_info.dart';
+import '../../core/accessibility/accessible_identity.dart';
+import '../../core/accessibility/accessible_identities.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/services/external_link_service.dart';
 import '../../core/services/git_runtime_service.dart';
@@ -117,26 +119,44 @@ class _GitRuntimeRecoveryDialogState extends State<GitRuntimeRecoveryDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: _checking ? null : () => Navigator.pop(context, false),
-          child: Text(l10n.tr('close')),
+        AccessibleIdentity(
+          identifier: AccessibleIdentities.dialogAction(
+            'git-runtime-recovery',
+            'close',
+          ),
+          child: TextButton(
+            onPressed: _checking ? null : () => Navigator.pop(context, false),
+            child: Text(l10n.tr('close')),
+          ),
         ),
-        OutlinedButton.icon(
-          onPressed: _openingDownload ? null : _downloadGit,
-          icon: const Icon(Icons.download_rounded, size: 17),
-          label: Text(l10n.tr('downloadGit')),
+        AccessibleIdentity(
+          identifier: AccessibleIdentities.dialogAction(
+            'git-runtime-recovery',
+            'download',
+          ),
+          child: OutlinedButton.icon(
+            onPressed: _openingDownload ? null : _downloadGit,
+            icon: const Icon(Icons.download_rounded, size: 17),
+            label: Text(l10n.tr('downloadGit')),
+          ),
         ),
-        FilledButton.icon(
-          onPressed: _checking ? null : _recheck,
-          icon: _checking
-              ? const SizedBox(
-                  width: 15,
-                  height: 15,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.refresh_rounded, size: 17),
-          label: Text(
-            _checking ? l10n.tr('checkingForGit') : l10n.tr('checkAgain'),
+        AccessibleIdentity(
+          identifier: AccessibleIdentities.dialogAction(
+            'git-runtime-recovery',
+            'check-again',
+          ),
+          child: FilledButton.icon(
+            onPressed: _checking ? null : _recheck,
+            icon: _checking
+                ? const SizedBox(
+                    width: 15,
+                    height: 15,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.refresh_rounded, size: 17),
+            label: Text(
+              _checking ? l10n.tr('checkingForGit') : l10n.tr('checkAgain'),
+            ),
           ),
         ),
       ],

@@ -6,6 +6,7 @@ import 'package:crypto/crypto.dart';
 import '../constants/app_info.dart';
 import '../localization/localized_message.dart';
 import '../localization/runtime_messages.dart';
+import '../utils/portable_path_guard.dart';
 import 'app_log_service.dart';
 import 'app_storage_service.dart';
 import 'git_runtime_installation_service.dart';
@@ -66,6 +67,10 @@ class UpdateInstallerService {
       'Git_Gui_Expand-v$version.zip',
     );
     try {
+      await PortablePathGuard.requireWithin(
+        path: archive.path,
+        root: updatesRoot.path,
+      );
       await updatesRoot.create(recursive: true);
       await _deleteFileIfExists(archive);
       onProgress(
@@ -126,6 +131,24 @@ class UpdateInstallerService {
       );
     }
     try {
+      await PortablePathGuard.requireWithin(
+        path: archive.path,
+        root: storage.softwareDirectory,
+      );
+    } catch (error) {
+      logService.warningEvent(
+        'update',
+        'update.preparedArchive.outsidePortableRoot',
+        details: {'path': archive.path, 'error': '$error'},
+      );
+      return UpdateInstallResult.failure(
+        RuntimeMessages.operationFailed(
+          error,
+          eventId: 'update.preparedArchive.outsidePortableRoot',
+        ),
+      );
+    }
+    try {
       return await _installPreparedArchive(
         release,
         archive,
@@ -181,6 +204,14 @@ class UpdateInstallerService {
     );
 
     try {
+      await PortablePathGuard.requireWithin(
+        path: staging.path,
+        root: updatesRoot.path,
+      );
+      await PortablePathGuard.requireWithin(
+        path: target.path,
+        root: versionsRoot.path,
+      );
       await versionsRoot.create(recursive: true);
       await _deleteDirectoryIfExists(staging);
 
@@ -192,6 +223,7 @@ class UpdateInstallerService {
       );
       final actualHash = await calculateSha256(archive.path);
       if (actualHash.toLowerCase() != release.sha256.toLowerCase()) {
+        await _requirePortableArchive(archive);
         await _deleteFileIfExists(archive);
         throw const FormatException('更新包 SHA-256 校验失败');
       }
@@ -261,6 +293,7 @@ class UpdateInstallerService {
           details: {'version': version, 'path': target.path},
         );
       }
+      await _requirePortableArchive(archive);
       await _deleteFileIfExists(archive);
       await _deleteDirectoryIfExists(staging);
       logService.detailEvent('update', 'update.package.cleanup.completed');
@@ -281,6 +314,10 @@ class UpdateInstallerService {
         final launcher = File(
           '${storage.softwareDirectory}${Platform.pathSeparator}'
           'GitGuiExpandLauncher.exe',
+        );
+        await PortablePathGuard.requireWithin(
+          path: launcher.path,
+          root: storage.softwareDirectory,
         );
         if (!await launcher.exists()) {
           throw FileSystemException(
@@ -451,7 +488,18 @@ class UpdateInstallerService {
   }
 
   Future<void> _writePendingVersion(String version) async {
+    await PortablePathGuard.requireWithin(
+      path: storage.pendingVersionFile.path,
+      root: storage.softwareDirectory,
+    );
     await storage.pendingVersionFile.writeAsString('$version\n', flush: true);
+  }
+
+  Future<void> _requirePortableArchive(File archive) {
+    return PortablePathGuard.requireWithin(
+      path: archive.path,
+      root: storage.softwareDirectory,
+    );
   }
 
   Future<void> _download(
