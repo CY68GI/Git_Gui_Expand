@@ -363,7 +363,7 @@ tool/                # 图标、发布说明等构建辅助脚本
 
 更多说明见 [架构文档](docs/ARCHITECTURE.md)、
 [交互说明](docs/UX.md)、[贡献与安全约束](docs/CONTRIBUTING.md) 和
-[平台路线](docs/PLATFORM_ROADMAP.md)。
+[平台路线](docs/platforms/README.md)。
 
 ## 已知边界
 

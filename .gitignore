@@ -33,6 +33,9 @@ migrate_working_dir/
 /build/
 /coverage/
 /dist/
+/release-archive/
+/RELEASE_NOTES.md
+/test/failures/
 
 # Symbolication related
 app.*.symbols

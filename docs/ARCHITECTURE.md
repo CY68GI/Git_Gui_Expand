@@ -292,3 +292,16 @@ git commit -m <message>
 Linux/macOS 需要替换 Windows PowerShell 文件夹选择器和外链启动逻辑，并补充
 对应平台的构建、文件权限、窗口最小尺寸与交互测试。现有 `GitService` 和业务状态
 层不依赖 Win32 API。
+
+未来平台专属系统集成统一放在以下 Dart 目录，避免继续向通用服务堆叠平台分支：
+
+```text
+lib/core/platform/
+  windows/
+  linux/
+  macos/
+```
+
+平台测试放在 `test/platform/<platform>/`。Flutter 原生平台目录仍保持根目录下的
+`windows/`、`linux/` 和 `macos/`，不移动到一个额外的平台父目录。当前工作区整理
+只记录这些边界，不创建平台实现文件；Linux 与 macOS 运行时支持属于后续独立变更。
