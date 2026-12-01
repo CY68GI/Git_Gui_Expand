@@ -10,11 +10,11 @@
 
 | 主页面 | 操作计划 |
 | --- | --- |
-| <img src="docs/images/start-page.png" width="480" alt="Git GUI Expand 主页面"> | <img src="docs/images/operation-plan.png" width="480" alt="操作计划"> |
+| <img src="../../../images/start-page.png" width="480" alt="Git GUI Expand 主页面"> | <img src="../../../images/operation-plan.png" width="480" alt="操作计划"> |
 
 | 远端管理 | 外观设置 |
 | --- | --- |
-| <img src="docs/images/remote-management.png" width="480" alt="远端管理"> | <img src="docs/images/appearance-settings.png" width="480" alt="外观设置"> |
+| <img src="../../../images/remote-management.png" width="480" alt="远端管理"> | <img src="../../../images/appearance-settings.png" width="480" alt="外观设置"> |
 
 ## 已完成的测试
 
@@ -34,10 +34,11 @@
 - 浅色、深色、系统外观、配色、语言、字体和单位设置
 - 普通日志、详细日志、桌面快捷方式和 Launcher 更新
 
-## 完整测试报告
+## 历史测试报告
 
-- [主要功能烟雾测试](docs/test-report.md)
-- [破坏性完整 Git 测试](docs/full-git-test-report.md)
+- [Git GUI Expand 0.9.7 测试报告](../TEST_REPORT_0.9.7.md)
+- [Git GUI Expand 0.9.8 测试报告](../TEST_REPORT_0.9.8.md)
+- [Git GUI Expand 0.9.9 测试报告](../TEST_REPORT_0.9.9.md)
 
 ## 说明
 
