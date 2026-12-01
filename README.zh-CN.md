@@ -159,6 +159,9 @@ git --version
    PortableGit，适合无法单独安装 Git 的电脑。
 3. `PortableGit-<版本>-64-bit-runtime.zip`：独立的 PortableGit 运行时更新包。
 
+GitHub 会发布以上三个包。为控制 Gitee 仓库的附件总配额，Gitee 只保留当前和
+上一版本的标准 Windows 包；PortableGit 包和运行时包请从 GitHub 下载。
+
 推荐标准包，因为系统 Git、SSH 和凭据管理器可以按照用户原有方式维护和更新。
 PortableGit 包可在“设置 → Git”中选择把稳定的
 `runtime/git/current/cmd` 加入当前用户或系统 `PATH`。每次修改前都会备份，

@@ -73,15 +73,15 @@ jobs:
             --notes-file RELEASE_NOTES.md `
             --verify-tag
 
-      - name: Upload package to Gitee Release
+      - name: Upload standard package to Gitee Release and prune old assets
         if: ${{ env.GITEE_TOKEN != '' }}
         shell: pwsh
         run: |
           ./tool/upload_gitee_release.ps1 `
             -Tag $env:GITHUB_REF_NAME `
             -AssetPath @(
-              "dist/Git_Gui_Expand-$env:GITHUB_REF_NAME-windows-x64.zip",
-              "dist/Git_Gui_Expand-$env:GITHUB_REF_NAME-windows-x64-PortableGit.zip",
-              "dist/PortableGit-2.56.1-64-bit-runtime.zip"
+              "dist/Git_Gui_Expand-$env:GITHUB_REF_NAME-windows-x64.zip"
             ) `
             -NotesPath RELEASE_NOTES.md
+          ./tool/prune_gitee_release_assets.ps1 `
+            -Tag $env:GITHUB_REF_NAME

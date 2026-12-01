@@ -133,6 +133,9 @@ Linux 與 macOS 目錄目前僅作預留，尚未建置或驗證。
    PortableGit，適合無法另外安裝 Git 的電腦。
 3. `PortableGit-<版本>-64-bit-runtime.zip`：獨立的 PortableGit 執行環境更新套件。
 
+GitHub 會發布以上三個套件。為控制 Gitee 儲存庫的附件總配額，Gitee 只保留目前與
+上一個版本的標準 Windows 套件；PortableGit 套件和執行環境套件請從 GitHub 下載。
+
 建議使用標準套件，讓系統 Git、SSH 與認證管理員依原本方式維護。
 PortableGit 套件可在「設定 → Git」中將穩定的
 `runtime/git/current/cmd` 加入目前使用者或系統 `PATH`。每次修改前都會備份，

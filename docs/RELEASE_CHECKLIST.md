@@ -45,6 +45,20 @@ consent.
 - [ ] Verify GitHub and Gitee source refs and Release assets independently.
 - [ ] Record any skipped step or failure; do not infer approval from silence.
 
+## 5. Gitee attachment retention
+
+- [ ] Publish the standard package, PortableGit package, and runtime package to
+  GitHub; GitHub is the complete binary archive.
+- [ ] Upload only the standard Windows package to Gitee.
+- [ ] Keep the standard packages for the current release and the immediately
+  previous semantic version; remove other Gitee Release attachments.
+- [ ] Never upload PortableGit or independent runtime packages to Gitee while
+  the repository-wide attachment quota is 1 GB.
+- [ ] Keep the Gitee standard package byte-identical to the GitHub asset with
+  the same tag and filename so updater SHA-256 verification succeeds.
+- [ ] Run `tool/prune_gitee_release_assets.ps1 -Tag <tag>` after every Gitee
+  upload and verify that only the two retained standard assets remain.
+
 There is no standing-approval path in this checklist. Every production remote
 push and every Release asset upload requires fresh consent for that specific
 operation.

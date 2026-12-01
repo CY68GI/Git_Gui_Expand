@@ -173,6 +173,10 @@ or [Gitee Releases](https://gitee.com/CY68EWZRY/Git_Gui_Expand/releases).
 3. `PortableGit-<version>-64-bit-runtime.zip` is the independent runtime update
    package.
 
+GitHub publishes all three packages. To stay within Gitee's repository-wide
+attachment quota, Gitee retains only the current and previous standard Windows
+package. Download PortableGit and runtime packages from GitHub.
+
 The standard package is recommended because it lets Windows and the user keep
 Git, SSH, and credential-manager updates under their normal maintenance.
 The PortableGit package can optionally add its stable
