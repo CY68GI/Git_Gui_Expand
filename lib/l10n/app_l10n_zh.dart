@@ -2734,6 +2734,54 @@ class AppL10nZh extends AppL10n {
   }
 
   @override
+  String get fontSettingsDescription => '选择软件内置字体，或在系统字体窗口中搜索已安装字体。保存后应用。';
+
+  @override
+  String get chooseFont => '选择字体';
+
+  @override
+  String get bundledFontsRemainAvailableAndSystemFontsUseASearchablePicker =>
+      '软件内置字体保留在此处；系统字体通过搜索窗口选择。';
+
+  @override
+  String get systemFontEntryDescription => '在可搜索窗口中选择已安装的系统字体。';
+
+  @override
+  String get noSystemFontSelected => '当前未选择系统字体';
+
+  @override
+  String get chooseSystemFont => '选择系统字体';
+
+  @override
+  String get systemFontPickerDescription => '搜索已安装的字体家族。点击字体可更新预览，保存后应用到整个软件。';
+
+  @override
+  String get searchInstalledSystemFonts => '搜索已安装的系统字体';
+
+  @override
+  String get loadingInstalledFonts => '正在加载已安装的系统字体...';
+
+  @override
+  String get unableToLoadSystemFonts => '无法加载已安装的系统字体。';
+
+  @override
+  String get youCanCloseAndReopenThisPickerToTryAgain => '请关闭并重新打开此选择窗口重试。';
+
+  @override
+  String currentSystemFont(String family) {
+    return '当前系统字体：$family';
+  }
+
+  @override
+  String get savedSystemFontUnavailable => '此字体当前未安装。';
+
+  @override
+  String get clearTheSearchToShowTheCurrentSystemFont => '清除或更改搜索可显示当前选择。';
+
+  @override
+  String get clearTheSearchToSeeEveryInstalledFont => '清除搜索以查看所有已安装字体。';
+
+  @override
   String get changelog0120Title => '可访问命令面板与只读诊断';
 
   @override
@@ -5496,6 +5544,54 @@ class AppL10nZhHans extends AppL10nZh {
   String diagnosticsCopyFailed(String error) {
     return '无法复制工作区诊断信息：$error';
   }
+
+  @override
+  String get fontSettingsDescription => '选择软件内置字体，或在系统字体窗口中搜索已安装字体。保存后应用。';
+
+  @override
+  String get chooseFont => '选择字体';
+
+  @override
+  String get bundledFontsRemainAvailableAndSystemFontsUseASearchablePicker =>
+      '软件内置字体保留在此处；系统字体通过搜索窗口选择。';
+
+  @override
+  String get systemFontEntryDescription => '在可搜索窗口中选择已安装的系统字体。';
+
+  @override
+  String get noSystemFontSelected => '当前未选择系统字体';
+
+  @override
+  String get chooseSystemFont => '选择系统字体';
+
+  @override
+  String get systemFontPickerDescription => '搜索已安装的字体家族。点击字体可更新预览，保存后应用到整个软件。';
+
+  @override
+  String get searchInstalledSystemFonts => '搜索已安装的系统字体';
+
+  @override
+  String get loadingInstalledFonts => '正在加载已安装的系统字体...';
+
+  @override
+  String get unableToLoadSystemFonts => '无法加载已安装的系统字体。';
+
+  @override
+  String get youCanCloseAndReopenThisPickerToTryAgain => '请关闭并重新打开此选择窗口重试。';
+
+  @override
+  String currentSystemFont(String family) {
+    return '当前系统字体：$family';
+  }
+
+  @override
+  String get savedSystemFontUnavailable => '此字体当前未安装。';
+
+  @override
+  String get clearTheSearchToShowTheCurrentSystemFont => '清除或更改搜索可显示当前选择。';
+
+  @override
+  String get clearTheSearchToSeeEveryInstalledFont => '清除搜索以查看所有已安装字体。';
 
   @override
   String get changelog0120Title => '可访问命令面板与只读诊断';
@@ -8261,6 +8357,54 @@ class AppL10nZhHant extends AppL10nZh {
   String diagnosticsCopyFailed(String error) {
     return '無法複製工作區診斷資訊：$error';
   }
+
+  @override
+  String get fontSettingsDescription => '選擇軟體內建字型，或在系統字型視窗中搜尋已安裝字型。儲存後套用。';
+
+  @override
+  String get chooseFont => '選擇字型';
+
+  @override
+  String get bundledFontsRemainAvailableAndSystemFontsUseASearchablePicker =>
+      '軟體內建字型保留於此；系統字型透過搜尋視窗選擇。';
+
+  @override
+  String get systemFontEntryDescription => '在可搜尋視窗中選擇已安裝的系統字型。';
+
+  @override
+  String get noSystemFontSelected => '目前未選擇系統字型';
+
+  @override
+  String get chooseSystemFont => '選擇系統字型';
+
+  @override
+  String get systemFontPickerDescription => '搜尋已安裝的字型家族。點擊字型可更新預覽，儲存後套用到整個軟體。';
+
+  @override
+  String get searchInstalledSystemFonts => '搜尋已安裝的系統字型';
+
+  @override
+  String get loadingInstalledFonts => '正在載入已安裝的系統字型...';
+
+  @override
+  String get unableToLoadSystemFonts => '無法載入已安裝的系統字型。';
+
+  @override
+  String get youCanCloseAndReopenThisPickerToTryAgain => '請關閉並重新開啟此選擇視窗後重試。';
+
+  @override
+  String currentSystemFont(String family) {
+    return '目前系統字型：$family';
+  }
+
+  @override
+  String get savedSystemFontUnavailable => '此字型目前未安裝。';
+
+  @override
+  String get clearTheSearchToShowTheCurrentSystemFont => '清除或變更搜尋可顯示目前選擇。';
+
+  @override
+  String get clearTheSearchToSeeEveryInstalledFont => '清除搜尋以查看所有已安裝字型。';
 
   @override
   String get changelog0120Title => '可存取命令面板與唯讀診斷';

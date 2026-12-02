@@ -219,9 +219,14 @@ technical error text are preserved as returned by Git.
 
 ### Font and appearance
 
-The default UI font is bundled `Noto Sans SC`. Search bundled or installed system
-fonts by name or purpose. The font page has a permanent scroll bar and a visible
-hint that font preview and size controls continue below.
+The default UI font is bundled `Noto Sans SC`. The font page keeps the three
+bundled choices visible and provides one **System fonts** entry. Opening that
+entry loads installed families only on first use and shows a search field pinned
+above the result list, the automatic system default, the current selection, and
+localized loading or no-match states. Choosing a family updates the draft and
+preview immediately; closing or cancelling the picker leaves the draft unchanged.
+**Save settings** applies the final choice. The page keeps a permanent scrollbar
+and shows its compact “more below” cue only when content actually overflows.
 
 Text size is limited to 90%, 100%, and 110%. Appearance settings can follow the
 operating system or use a fixed light or dark display mode. It also provides

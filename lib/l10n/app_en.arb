@@ -1717,6 +1717,26 @@
       "error": {"type": "String"}
     }
   },
+  "fontSettingsDescription": "Choose a bundled font or search installed system fonts. Save applies the selection.",
+  "chooseFont": "Choose font",
+  "bundledFontsRemainAvailableAndSystemFontsUseASearchablePicker": "Bundled fonts remain here; choose system fonts in a searchable window.",
+  "systemFontEntryDescription": "Choose an installed system font in a searchable window.",
+  "noSystemFontSelected": "No system font selected",
+  "chooseSystemFont": "Choose system font",
+  "systemFontPickerDescription": "Search installed font families. Selecting one updates the preview; Save applies it.",
+  "searchInstalledSystemFonts": "Search installed system fonts",
+  "loadingInstalledFonts": "Loading installed system fonts...",
+  "unableToLoadSystemFonts": "Unable to load installed system fonts.",
+  "youCanCloseAndReopenThisPickerToTryAgain": "Close and reopen this picker to try again.",
+  "currentSystemFont": "Current system font: {family}",
+  "@currentSystemFont": {
+    "placeholders": {
+      "family": {"type": "String"}
+    }
+  },
+  "savedSystemFontUnavailable": "This saved font is not currently installed.",
+  "clearTheSearchToShowTheCurrentSystemFont": "Clear or change the search to show this selection.",
+  "clearTheSearchToSeeEveryInstalledFont": "Clear the search to see every installed font.",
   "changelog0120Title": "Accessible command palette and read-only diagnostics",
   "changelog0120ItemSemantics": "Added stable semantic identities and keyboard operation for both explorers, dialogs, review controls, and operation-plan actions.",
   "changelog0120ItemPalette": "Added a searchable Ctrl+K command palette with keyboard navigation, shortcuts, availability, and localized disabled reasons.",

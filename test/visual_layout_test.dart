@@ -34,6 +34,11 @@ void main() {
     final plexLoader = FontLoader('IBM Plex Sans')
       ..addFont(rootBundle.load('assets/fonts/IBMPlexSans-Variable.ttf'));
     await plexLoader.load();
+    for (final family in const ['Segoe UI', 'Microsoft YaHei UI', 'SimSun']) {
+      final systemFamilyLoader = FontLoader(family)
+        ..addFont(rootBundle.load('assets/fonts/NotoSansSC-Variable.ttf'));
+      await systemFamilyLoader.load();
+    }
     final flutterRoot = Platform.environment['FLUTTER_ROOT'];
     if (flutterRoot != null) {
       final iconFont = File(
@@ -338,7 +343,7 @@ void main() {
     );
   });
 
-  testWidgets('font settings expose the scroll hint in dark 110 percent', (
+  testWidgets('font settings expose preview and size in dark 110 percent', (
     WidgetTester tester,
   ) async {
     await _setViewport(tester);
@@ -354,10 +359,145 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.text('系统自带'), findsOneWidget);
+    expect(find.text('字体预览'), findsOneWidget);
+    expect(find.text('字体大小'), findsOneWidget);
+    expect(find.text('90%'), findsOneWidget);
+    expect(find.text('110%'), findsOneWidget);
     expect(find.text('此页还有下方内容'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('settings.compact-overflow-cue')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/settings_font_dark_110.png'),
+    );
+  });
+
+  testWidgets('font overflow cue appears only on constrained layouts', (
+    WidgetTester tester,
+  ) async {
+    for (final textScale in const [0.9, 1.0, 1.1]) {
+      tester.view.physicalSize = const Size(1200, 620);
+      tester.view.devicePixelRatio = 1;
+      final controller = RepositoryController();
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        _visualApp(
+          SettingsDialog(
+            controller: controller,
+            fontCatalogService: _FakeFontCatalogService(),
+          ),
+          textScale: textScale,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('settings.compact-overflow-cue')),
+        findsOneWidget,
+      );
+      expect(find.byType(Scrollbar), findsWidgets);
+      expect(tester.takeException(), isNull);
+    }
+
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -1200),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('settings.compact-overflow-cue')),
+      findsNothing,
+    );
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+  });
+
+  testWidgets('font settings match light 90 percent golden', (
+    WidgetTester tester,
+  ) async {
+    await _setViewport(tester);
+    final controller = RepositoryController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      _visualApp(
+        SettingsDialog(
+          controller: controller,
+          fontCatalogService: _FakeFontCatalogService(),
+        ),
+        textScale: 0.9,
+        themeMode: ThemeMode.light,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('系统自带'), findsOneWidget);
+    expect(find.text('90%'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/settings_font_light_090.png'),
+    );
+  });
+
+  testWidgets('system font picker matches light 90 percent golden', (
+    WidgetTester tester,
+  ) async {
+    await _setViewport(tester);
+    final controller = RepositoryController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      _visualApp(
+        SettingsDialog(
+          controller: controller,
+          fontCatalogService: _FakeFontCatalogService(),
+        ),
+        textScale: 0.9,
+        themeMode: ThemeMode.light,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('系统自带'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('选择系统字体'), findsOneWidget);
+    expect(find.text('Segoe UI'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/system_font_picker_light_090.png'),
+    );
+  });
+
+  testWidgets('system font picker matches dark 110 percent golden', (
+    WidgetTester tester,
+  ) async {
+    await _setViewport(tester);
+    final controller = RepositoryController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      _visualApp(
+        SettingsDialog(
+          controller: controller,
+          fontCatalogService: _FakeFontCatalogService(),
+        ),
+        textScale: 1.1,
+        themeMode: ThemeMode.dark,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('系统自带'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('选择系统字体'), findsOneWidget);
+    expect(find.text('Segoe UI'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/system_font_picker_dark_110.png'),
     );
   });
 

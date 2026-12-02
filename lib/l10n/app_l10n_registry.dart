@@ -126,6 +126,8 @@ String localizeAppMessage(AppL10n l10n, String key, [Map<String, Object?> values
       return l10n.browseOneRepositoryInTwoPanesSelectCutPasteAndRenameEveryChangeRunsThroughGit;
     case 'bundledFontsComeFromGoogleFontsUnderTheSilOpenFontLicense':
       return l10n.bundledFontsComeFromGoogleFontsUnderTheSilOpenFontLicense;
+    case 'bundledFontsRemainAvailableAndSystemFontsUseASearchablePicker':
+      return l10n.bundledFontsRemainAvailableAndSystemFontsUseASearchablePicker;
     case 'bundledLabel':
       return l10n.bundledLabel;
     case 'bundledPortablegit':
@@ -234,6 +236,10 @@ String localizeAppMessage(AppL10n l10n, String key, [Map<String, Object?> values
       return l10n.chooseDisplayModeAndColorSchemeInterfaceIconsFollowTheSelectedColors;
     case 'chooseFolder':
       return l10n.chooseFolder;
+    case 'chooseFont':
+      return l10n.chooseFont;
+    case 'chooseSystemFont':
+      return l10n.chooseSystemFont;
     case 'chooseTheCurrentUserOrSystemEnvironmentOnlyTheManagedRuntimeGitCurrentCmdPathIsAddedAfterCreatingABackup':
       return l10n.chooseTheCurrentUserOrSystemEnvironmentOnlyTheManagedRuntimeGitCurrentCmdPathIsAddedAfterCreatingABackup;
     case 'chooseTheInterfaceLanguageByDefaultItFollowsTheOperatingSystem':
@@ -262,6 +268,10 @@ String localizeAppMessage(AppL10n l10n, String key, [Map<String, Object?> values
       return l10n.clearSearch;
     case 'clearSelection':
       return l10n.clearSelection;
+    case 'clearTheSearchToSeeEveryInstalledFont':
+      return l10n.clearTheSearchToSeeEveryInstalledFont;
+    case 'clearTheSearchToShowTheCurrentSystemFont':
+      return l10n.clearTheSearchToShowTheCurrentSystemFont;
     case 'clipboardCleared':
       return l10n.clipboardCleared;
     case 'clipboardEmpty':
@@ -346,6 +356,8 @@ String localizeAppMessage(AppL10n l10n, String key, [Map<String, Object?> values
       return l10n.currentReleaseHighlights;
     case 'currentSelection':
       return l10n.currentSelection(values['theme']?.toString() ?? '');
+    case 'currentSystemFont':
+      return l10n.currentSystemFont(values['family']?.toString() ?? '');
     case 'currentV':
       return l10n.currentV(values['version']?.toString() ?? '');
     case 'currentVersionOnlyOldVersionsInstallersAndLegacyFlatApplicationFilesAreRemovedUserdataIsRetained':
@@ -510,6 +522,8 @@ String localizeAppMessage(AppL10n l10n, String key, [Map<String, Object?> values
       return l10n.fontDescription;
     case 'fontPreview':
       return l10n.fontPreview;
+    case 'fontSettingsDescription':
+      return l10n.fontSettingsDescription;
     case 'fontSize':
       return l10n.fontSize;
     case 'forExampleFeatureLogin':
@@ -642,6 +656,8 @@ String localizeAppMessage(AppL10n l10n, String key, [Map<String, Object?> values
       return l10n.light;
     case 'loading':
       return l10n.loading;
+    case 'loadingInstalledFonts':
+      return l10n.loadingInstalledFonts;
     case 'localAndUpstreamHistoriesHaveDivergedTheAppWillNotMergeOrRebaseAutomaticallyResolveTheDivergenceInExternalGitFirst':
       return l10n.localAndUpstreamHistoriesHaveDivergedTheAppWillNotMergeOrRebaseAutomaticallyResolveTheDivergenceInExternalGitFirst;
     case 'localBranch':
@@ -732,6 +748,8 @@ String localizeAppMessage(AppL10n l10n, String key, [Map<String, Object?> values
       return l10n.noReviewChanges;
     case 'noSystemFontMatches':
       return l10n.noSystemFontMatches;
+    case 'noSystemFontSelected':
+      return l10n.noSystemFontSelected;
     case 'noTextualChanges':
       return l10n.noTextualChanges;
     case 'noUpstream':
@@ -1220,6 +1238,8 @@ String localizeAppMessage(AppL10n l10n, String key, [Map<String, Object?> values
       return l10n.saveSettings;
     case 'saveSettings2':
       return l10n.saveSettings2;
+    case 'savedSystemFontUnavailable':
+      return l10n.savedSystemFontUnavailable;
     case 'scanAgain':
       return l10n.scanAgain;
     case 'scanOldVersionsAndInstallers':
@@ -1230,6 +1250,8 @@ String localizeAppMessage(AppL10n l10n, String key, [Map<String, Object?> values
       return l10n.searchAvailableWorkspaceCommandsAndShortcuts;
     case 'searchFontNameOrPurposeEGInterOrNoto':
       return l10n.searchFontNameOrPurposeEGInterOrNoto;
+    case 'searchInstalledSystemFonts':
+      return l10n.searchInstalledSystemFonts;
     case 'searchWorkspaceCommands':
       return l10n.searchWorkspaceCommands;
     case 'selectAllItems':
@@ -1328,6 +1350,10 @@ String localizeAppMessage(AppL10n l10n, String key, [Map<String, Object?> values
       return l10n.syncStateUnavailable;
     case 'systemDefaultAutomatic':
       return l10n.systemDefaultAutomatic;
+    case 'systemFontEntryDescription':
+      return l10n.systemFontEntryDescription;
+    case 'systemFontPickerDescription':
+      return l10n.systemFontPickerDescription;
     case 'systemFonts':
       return l10n.systemFonts;
     case 'systemGit':
@@ -1394,6 +1420,8 @@ String localizeAppMessage(AppL10n l10n, String key, [Map<String, Object?> values
       return l10n.typeANameToFilter;
     case 'unableToInspectRepository':
       return l10n.unableToInspectRepository;
+    case 'unableToLoadSystemFonts':
+      return l10n.unableToLoadSystemFonts;
     case 'unableToOpenFile':
       return l10n.unableToOpenFile(values['error']?.toString() ?? '');
     case 'unableToOpenGuideLink':
@@ -1528,6 +1556,8 @@ String localizeAppMessage(AppL10n l10n, String key, [Map<String, Object?> values
       return l10n.worktree;
     case 'youAreUpToDate':
       return l10n.youAreUpToDate;
+    case 'youCanCloseAndReopenThisPickerToTryAgain':
+      return l10n.youCanCloseAndReopenThisPickerToTryAgain;
     default:
       throw ArgumentError.value(key, 'key', 'Unknown localization key');
   }
@@ -1558,6 +1588,7 @@ Set<String> appMessageParameters(String key) {
     case 'clipboardPendingCut': return const {'count'};
     case 'currentBranch2': return const {'branch'};
     case 'currentSelection': return const {'theme'};
+    case 'currentSystemFont': return const {'family'};
     case 'currentV': return const {'version'};
     case 'currentVersionOnlyOldVersionsInstallersAndLegacyFlatApplicationFilesAreRemovedUserdataIsRetained': return const {'version'};
     case 'desktopShortcutCreated': return const {'path'};

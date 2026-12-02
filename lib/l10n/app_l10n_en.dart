@@ -2836,6 +2836,62 @@ class AppL10nEn extends AppL10n {
   }
 
   @override
+  String get fontSettingsDescription =>
+      'Choose a bundled font or search installed system fonts. Save applies the selection.';
+
+  @override
+  String get chooseFont => 'Choose font';
+
+  @override
+  String get bundledFontsRemainAvailableAndSystemFontsUseASearchablePicker =>
+      'Bundled fonts remain here; choose system fonts in a searchable window.';
+
+  @override
+  String get systemFontEntryDescription =>
+      'Choose an installed system font in a searchable window.';
+
+  @override
+  String get noSystemFontSelected => 'No system font selected';
+
+  @override
+  String get chooseSystemFont => 'Choose system font';
+
+  @override
+  String get systemFontPickerDescription =>
+      'Search installed font families. Selecting one updates the preview; Save applies it.';
+
+  @override
+  String get searchInstalledSystemFonts => 'Search installed system fonts';
+
+  @override
+  String get loadingInstalledFonts => 'Loading installed system fonts...';
+
+  @override
+  String get unableToLoadSystemFonts =>
+      'Unable to load installed system fonts.';
+
+  @override
+  String get youCanCloseAndReopenThisPickerToTryAgain =>
+      'Close and reopen this picker to try again.';
+
+  @override
+  String currentSystemFont(String family) {
+    return 'Current system font: $family';
+  }
+
+  @override
+  String get savedSystemFontUnavailable =>
+      'This saved font is not currently installed.';
+
+  @override
+  String get clearTheSearchToShowTheCurrentSystemFont =>
+      'Clear or change the search to show this selection.';
+
+  @override
+  String get clearTheSearchToSeeEveryInstalledFont =>
+      'Clear the search to see every installed font.';
+
+  @override
   String get changelog0120Title =>
       'Accessible command palette and read-only diagnostics';
 

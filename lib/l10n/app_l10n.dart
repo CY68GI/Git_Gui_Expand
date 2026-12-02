@@ -4689,6 +4689,96 @@ abstract class AppL10n {
   /// **'Unable to copy workspace diagnostics: {error}'**
   String diagnosticsCopyFailed(String error);
 
+  /// No description provided for @fontSettingsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a bundled font or search installed system fonts. Save applies the selection.'**
+  String get fontSettingsDescription;
+
+  /// No description provided for @chooseFont.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose font'**
+  String get chooseFont;
+
+  /// No description provided for @bundledFontsRemainAvailableAndSystemFontsUseASearchablePicker.
+  ///
+  /// In en, this message translates to:
+  /// **'Bundled fonts remain here; choose system fonts in a searchable window.'**
+  String get bundledFontsRemainAvailableAndSystemFontsUseASearchablePicker;
+
+  /// No description provided for @systemFontEntryDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an installed system font in a searchable window.'**
+  String get systemFontEntryDescription;
+
+  /// No description provided for @noSystemFontSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'No system font selected'**
+  String get noSystemFontSelected;
+
+  /// No description provided for @chooseSystemFont.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose system font'**
+  String get chooseSystemFont;
+
+  /// No description provided for @systemFontPickerDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Search installed font families. Selecting one updates the preview; Save applies it.'**
+  String get systemFontPickerDescription;
+
+  /// No description provided for @searchInstalledSystemFonts.
+  ///
+  /// In en, this message translates to:
+  /// **'Search installed system fonts'**
+  String get searchInstalledSystemFonts;
+
+  /// No description provided for @loadingInstalledFonts.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading installed system fonts...'**
+  String get loadingInstalledFonts;
+
+  /// No description provided for @unableToLoadSystemFonts.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load installed system fonts.'**
+  String get unableToLoadSystemFonts;
+
+  /// No description provided for @youCanCloseAndReopenThisPickerToTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Close and reopen this picker to try again.'**
+  String get youCanCloseAndReopenThisPickerToTryAgain;
+
+  /// No description provided for @currentSystemFont.
+  ///
+  /// In en, this message translates to:
+  /// **'Current system font: {family}'**
+  String currentSystemFont(String family);
+
+  /// No description provided for @savedSystemFontUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This saved font is not currently installed.'**
+  String get savedSystemFontUnavailable;
+
+  /// No description provided for @clearTheSearchToShowTheCurrentSystemFont.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear or change the search to show this selection.'**
+  String get clearTheSearchToShowTheCurrentSystemFont;
+
+  /// No description provided for @clearTheSearchToSeeEveryInstalledFont.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the search to see every installed font.'**
+  String get clearTheSearchToSeeEveryInstalledFont;
+
   /// No description provided for @changelog0120Title.
   ///
   /// In en, this message translates to:

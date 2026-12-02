@@ -59,7 +59,8 @@ Current version: `0.12.0`
 - Switch between IEC/SI size units and byte/bit base units.
 - Use light, dark, or operating-system display mode with Emerald, Ocean,
   Violet, Amber, and Rose color schemes.
-- Search bundled and installed UI fonts, with a safe 90%–100%–110% text scale.
+- Keep the three bundled UI fonts visible and choose installed system fonts from
+  one searchable picker; use a safe 90%–100%–110% text scale.
 - Use English, Simplified Chinese, or Traditional Chinese, or follow the
   operating-system language.
 - Record normal and detailed logs in the selected interface language.
@@ -72,6 +73,13 @@ Current version: `0.12.0`
   directories, with startup health checks and rollback.
 - Keep only the current version after a successful update and remove downloaded
   update packages and staging files.
+
+The system-font entry opens a dedicated picker with search pinned above the
+installed-font list. Font enumeration starts only when the picker is first
+opened and is reused for later opens in the same Settings session. Choosing a
+font updates the draft and preview immediately; closing the picker leaves the
+draft unchanged, and **Save settings** applies the final choice. A compact
+overflow cue appears only when the font page itself requires scrolling.
 
 ## Git feature coverage
 

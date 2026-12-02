@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:git_gui_expand/app.dart';
 import 'package:git_gui_expand/core/accessibility/accessible_identities.dart';
@@ -195,13 +198,14 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     final controller = RepositoryController();
     addTearDown(controller.dispose);
+    final fontCatalog = _FakeFontCatalogService();
 
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: SettingsDialog(
             controller: controller,
-            fontCatalogService: _FakeFontCatalogService(),
+            fontCatalogService: fontCatalog,
             versionInfoService: _FakeExecutableVersionService(),
           ),
         ),
@@ -219,24 +223,47 @@ void main() {
     expect(find.bySemanticsIdentifier(saveIdentity), findsOneWidget);
 
     expect(find.text('字体'), findsWidgets);
-    expect(find.text('软件内置 UI 字体'), findsOneWidget);
+    expect(find.text('选择字体'), findsOneWidget);
     expect(find.text('系统自带'), findsOneWidget);
     expect(find.text('Inter UI'), findsOneWidget);
     expect(find.text('Noto Sans SC / 思源黑体'), findsOneWidget);
-    expect(find.text('字体大小'), findsOneWidget);
+    expect(find.text('字体预览'), findsOneWidget);
     expect(find.text('90%'), findsOneWidget);
     expect(find.text('110%'), findsOneWidget);
-    expect(find.text('此页还有下方内容'), findsOneWidget);
-    expect(find.text('向下滚动可查看字体预览和字体大小设置。'), findsOneWidget);
+    expect(find.text('Segoe UI'), findsNothing);
+    expect(find.byType(TextField), findsNothing);
+    expect(fontCatalog.loadCalls, 0);
     expect(find.byType(Scrollbar), findsWidgets);
+    expect(_maxSemanticsLabelOccurrences(tester, '系统自带'), 1);
     expect(find.text('外观设置'), findsOneWidget);
     expect(find.text('单位设置'), findsOneWidget);
     expect(find.text('Git'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextField), '思源');
+    await tester.tap(find.text('系统自带'));
+    await tester.pumpAndSettle();
+    expect(fontCatalog.loadCalls, 1);
+    expect(find.text('选择系统字体'), findsOneWidget);
+    expect(find.text('Segoe UI'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'missing');
     await tester.pump();
-    expect(find.text('Noto Sans SC / 思源黑体'), findsOneWidget);
-    expect(find.text('Inter UI'), findsNothing);
+    expect(find.text('没有匹配的系统字体'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'sego');
+    await tester.pump();
+    expect(find.text('Segoe UI'), findsOneWidget);
+
+    await tester.tap(
+      find.bySemanticsIdentifier('dialog:system-font-picker.close'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('系统自带'));
+    await tester.pumpAndSettle();
+    expect(fontCatalog.loadCalls, 1);
+    expect(find.text('Segoe UI'), findsOneWidget);
+    await tester.tap(
+      find.bySemanticsIdentifier('dialog:system-font-picker.cancel'),
+    );
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('外观设置'));
     await tester.pump();
@@ -281,6 +308,122 @@ void main() {
     expect(find.text('本项目使用 MIT License 开源许可证。'), findsOneWidget);
     expect(find.bySemanticsIdentifier(closeIdentity), findsOneWidget);
     expect(find.bySemanticsIdentifier(saveIdentity), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('system font picker updates the draft and distinguishes cancel', (
+    WidgetTester tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final controller = RepositoryController()
+      ..settings = const AppSettings(fontFamily: 'Missing Font');
+    addTearDown(controller.dispose);
+    final fontCatalog = _FakeFontCatalogService(
+      fonts: const ['Segoe UI', 'Microsoft YaHei UI'],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SettingsDialog(
+            controller: controller,
+            fontCatalogService: fontCatalog,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Missing Font'), findsOneWidget);
+    await tester.tap(
+      find.bySemanticsIdentifier('dialog:settings.open-system-fonts'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('当前系统字体：Missing Font'), findsOneWidget);
+    expect(find.textContaining('此字体当前未安装。'), findsOneWidget);
+
+    await tester.tap(find.text('Segoe UI'));
+    await tester.pumpAndSettle();
+    expect(find.text('Segoe UI'), findsOneWidget);
+    final namedPreview = tester.widget<Text>(
+      find.text('Git GUI Expand · 文件提交'),
+    );
+    expect(namedPreview.style?.fontFamily, 'Segoe UI');
+
+    await tester.tap(
+      find.bySemanticsIdentifier('dialog:settings.open-system-fonts'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('系统默认（自动适配）'));
+    await tester.pumpAndSettle();
+    expect(find.text('系统默认（自动适配）'), findsOneWidget);
+    final automaticPreview = tester.widget<Text>(
+      find.text('Git GUI Expand · 文件提交'),
+    );
+    expect(automaticPreview.style?.fontFamily, isNull);
+
+    await tester.tap(
+      find.bySemanticsIdentifier('dialog:settings.open-system-fonts'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.bySemanticsIdentifier('dialog:system-font-picker.cancel'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('系统默认（自动适配）'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    semantics.dispose();
+  });
+
+  testWidgets('font catalog failure can be retried after reopening picker', (
+    WidgetTester tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final controller = RepositoryController();
+    addTearDown(controller.dispose);
+    final fontCatalog = _RetryingFontCatalogService();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SettingsDialog(
+            controller: controller,
+            fontCatalogService: fontCatalog,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.bySemanticsIdentifier('dialog:settings.open-system-fonts'),
+    );
+    await tester.pump();
+    fontCatalog.failFirstLoad();
+    await tester.pumpAndSettle();
+    expect(find.text('无法加载已安装的系统字体。'), findsOneWidget);
+    expect(fontCatalog.loadCalls, 1);
+
+    await tester.tap(
+      find.bySemanticsIdentifier('dialog:system-font-picker.close'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.bySemanticsIdentifier('dialog:settings.open-system-fonts'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(fontCatalog.loadCalls, 2);
+    expect(find.text('Segoe UI'), findsOneWidget);
+    expect(tester.takeException(), isNull);
     semantics.dispose();
   });
 
@@ -720,9 +863,58 @@ class _FakeUpdateService extends UpdateService {
   }
 }
 
+int _maxSemanticsLabelOccurrences(WidgetTester tester, String fragment) {
+  // ignore: deprecated_member_use
+  final root = tester.binding.pipelineOwner.semanticsOwner?.rootSemanticsNode;
+  if (root == null) return 0;
+  final pattern = RegExp(RegExp.escape(fragment));
+  var maximum = 0;
+  void visit(SemanticsNode node) {
+    final occurrences = pattern
+        .allMatches(node.getSemanticsData().label)
+        .length;
+    if (occurrences > maximum) maximum = occurrences;
+    node.visitChildren((child) {
+      visit(child);
+      return true;
+    });
+  }
+
+  visit(root);
+  return maximum;
+}
+
 class _FakeFontCatalogService extends FontCatalogService {
+  _FakeFontCatalogService({this.fonts = const ['Segoe UI']});
+
+  final List<String> fonts;
+  int loadCalls = 0;
+
   @override
-  Future<List<String>> loadInstalledFonts() async => const ['Segoe UI'];
+  Future<List<String>> loadInstalledFonts() async {
+    loadCalls += 1;
+    return fonts;
+  }
+}
+
+class _RetryingFontCatalogService extends FontCatalogService {
+  int loadCalls = 0;
+  final Completer<List<String>> _firstLoad = Completer<List<String>>();
+
+  @override
+  Future<List<String>> loadInstalledFonts() {
+    loadCalls += 1;
+    if (loadCalls == 1) {
+      return _firstLoad.future;
+    }
+    return Future.value(const ['Segoe UI']);
+  }
+
+  void failFirstLoad() {
+    if (!_firstLoad.isCompleted) {
+      _firstLoad.completeError(StateError('temporary font catalog failure'));
+    }
+  }
 }
 
 class _FakeMaintenanceService extends InstallationMaintenanceService {
