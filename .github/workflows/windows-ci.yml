@@ -16,7 +16,7 @@ jobs:
     name: Validate Windows desktop build
     runs-on: windows-latest
     env:
-      PUB_CACHE: ${{ runner.temp }}/pub-cache
+      PUB_CACHE: ${{ github.workspace }}/.pub-cache
     steps:
       - name: Checkout
         uses: actions/checkout@v5
