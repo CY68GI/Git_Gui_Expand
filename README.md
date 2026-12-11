@@ -4,6 +4,8 @@
 
 English | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
 
+[![Linux CI](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/linux-ci.yml/badge.svg)](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/linux-ci.yml)
+[![Windows CI](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/windows-ci.yml/badge.svg)](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/windows-ci.yml)
 [![Windows Release](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/windows-release.yml/badge.svg)](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/windows-release.yml)
 ![platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4)
 ![license](https://img.shields.io/badge/license-MIT-blue)
@@ -18,12 +20,14 @@ English | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
 | --- | --- |
 | <img src="docs/images/remote-management.png" width="480" alt="Remote management"> | <img src="docs/images/appearance-settings.png" width="480" alt="Appearance settings"> |
 
-Git GUI Expand is a Windows-first Flutter desktop application for working with
-an existing Git repository through a dual-pane file workspace. File and history
-changes run through the local Git CLI; the application is a visual layer over
-Git rather than a replacement implementation.
+Git GUI Expand is a Flutter desktop application for working with an existing Git
+repository through a dual-pane file workspace. Windows 10/11 remain the shipped
+runtime target. Shared development and Linux build validation are
+Linux-primary, while Windows-native builds and interactive acceptance run on
+Windows. File and history changes run through the local Git CLI; the application
+is a visual layer over Git rather than a replacement implementation.
 
-Current version: `0.12.0`
+Current version: `0.13.0`
 
 - GitHub: <https://github.com/CY68GI/Git_Gui_Expand>
 - Gitee: <https://gitee.com/CY68EWZRY/Git_Gui_Expand>
@@ -138,20 +142,60 @@ branch management, and conflict workflows remain separate incremental changes.
 
 ## Requirements
 
-- Windows 10 or Windows 11
-- Git 2.40 or newer
-- Flutter 3.47.x and Dart 3.13.x for source builds
-- Visual Studio with the **Desktop development with C++** workload
+To run a published package:
 
-Linux and macOS directories are reserved for future work and are not currently
-built or verified.
+- Windows 10 or Windows 11 x64.
+- Git 2.40 or newer, unless using the PortableGit package.
+
+For source development:
+
+- Linux development uses Ubuntu 26.04 on an ext4 workspace with Flutter 3.47.9,
+  Dart 3.13.7, Linux Git, GTK3, and the pinned toolchain from
+  [Development Environments](docs/DEVELOPMENT_ENVIRONMENTS.md).
+- Windows development uses Flutter 3.47.9, Dart 3.13.7, Git 2.40 or newer, and
+  Visual Studio with the **Desktop development with C++** workload.
+- Linux and Windows checkouts keep separate generated directories and caches.
+
+Linux builds and tests are validated in CI, but Linux desktop distribution is
+not yet supported. macOS remains deferred.
 
 ## Build and test
 
+Each native target is built on its own host. Flutter cannot cross-compile the
+Windows runner from Linux.
+
+Linux-primary validation:
+
+```bash
+bash tool/bootstrap_linux_dev.sh
+source "$HOME/.config/git_gui_expand/linux_env.sh"
+bash tool/check_linux_dev_environment.sh
+flutter doctor -v
+flutter pub get
+flutter gen-l10n
+dart run tool/generate_l10n_registry.dart
+dart run tool/validate_localizations.dart --arb-dir lib/l10n --report build/l10n_untranslated.json
+dart run tool/validate_localization_scripts.dart lib/l10n
+dart run tool/validate_localization_source.dart
+flutter analyze
+bash tool/test_linux.sh
+flutter build linux --release
+```
+
+The Linux bundle is `build/linux/x64/release/bundle/`. It is a validation
+artifact, not a supported release.
+
+Native Windows validation:
+
 ```powershell
 flutter pub get
+flutter gen-l10n
+dart run tool/generate_l10n_registry.dart
+dart run tool/validate_localizations.dart --arb-dir lib/l10n --report build/l10n_untranslated.json
+dart run tool/validate_localization_scripts.dart lib/l10n
+dart run tool/validate_localization_source.dart
 flutter analyze
-flutter test
+pwsh -File tool/test_windows.ps1
 flutter build windows --release
 ```
 
@@ -164,8 +208,15 @@ build\windows\x64\runner\Release\
 Create the distributable ZIP with:
 
 ```powershell
-.\tool\package_windows_release.ps1 -Tag v0.12.0
+.\tool\package_windows_release.ps1 -Tag v0.13.0
 ```
+
+Ordinary pushes and pull requests run read-only Linux and Windows validation
+workflows. Both must pass before release evidence is complete. Windows CI or a
+Windows VM is the fallback for native Windows builds; a green Linux job never
+waives Windows validation or the interactive Windows acceptance checklist. Wine,
+Windows cross-compilation from Linux, and production release publication from
+WSL are unsupported.
 
 ## Downloads
 
@@ -199,7 +250,7 @@ Git GUI Expand/
   GitGuiExpandLauncher.exe
   current-version.txt
   versions/
-    0.12.0/
+    0.13.0/
       maintenance/
         GitGuiExpandLauncher.exe
       git_gui_expand.exe
@@ -280,6 +331,11 @@ provided in English, Simplified Chinese, and Traditional Chinese.
 - [User guide](docs/USER_GUIDE.md)
 - [简体中文使用指南](docs/USER_GUIDE.zh-CN.md)
 - [繁體中文使用指南](docs/USER_GUIDE.zh-TW.md)
+- [Development environments](docs/DEVELOPMENT_ENVIRONMENTS.md)
+- [Platform guides](docs/platforms/README.md)
+- [Windows acceptance checklist](docs/WINDOWS_ACCEPTANCE_CHECKLIST.md)
+- [Contributing and safety](docs/CONTRIBUTING.md)
+- [Release checklist](docs/RELEASE_CHECKLIST.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [PortableGit notices](docs/PORTABLEGIT.md)
 - [Interaction design](docs/UX.md)

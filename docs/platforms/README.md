@@ -4,20 +4,29 @@ Git GUI Expand keeps Flutter's standard root-level platform directories. Do not 
 
 | Platform | Status | Native directory | Primary guide |
 | --- | --- | --- | --- |
-| Windows | Active and released | `windows/` | [Windows](windows.md) |
-| Linux | Next development target; not yet implemented | `linux/` | [Linux](linux.md) |
+| Windows | Active shipped runtime and release target | `windows/` | [Windows](windows.md) |
+| Linux | Primary development host; build validation only, runtime support deferred | `linux/` | [Linux](linux.md) |
 | macOS | Retained but deferred | `macos/` | [macOS](macos.md) |
 
 ## Shared Requirements
 
-- Flutter 3.47.x and Dart 3.13.x for source builds.
+- Flutter 3.47.9 and Dart 3.13.7 for source builds.
 - Git 2.40 or newer for repository operations.
+- Each target is built and tested on its native host; Linux does not
+  cross-compile Windows.
+- Windows CI is required for Windows compilation and tests, and Windows
+  interaction still needs a VM or physical PC.
+- Linux and Windows checkouts keep separate `.dart_tool`, `build`, and package
+  caches.
 - Application settings, logs, update data, managed runtimes, and launcher state stay outside opened repositories.
 - Repository changes remain Git-command based and pass through the operation plan.
 
+See [Development Environments](../DEVELOPMENT_ENVIRONMENTS.md) for bootstrap,
+workspace, cache, validation, and test-boundary details.
+
 ## Future Platform Boundaries
 
-When Linux implementation begins, platform-specific OS integration should be grouped under a Dart-side adapter boundary:
+When further Linux implementation begins, platform-specific OS integration should be grouped under a Dart-side adapter boundary:
 
 ```text
 lib/core/platform/
@@ -26,6 +35,7 @@ lib/core/platform/
   macos/
 ```
 
-Platform tests can later be grouped under `test/platform/`. These directories are intentionally not created by the workspace-preparation change because it adds no runtime platform code.
+Linux smoke tests currently live under `test/platform/linux/`. The preparation
+change adds no Linux product runtime code.
 
 Existing business services should remain in `lib/core/services` and `lib/features`; only OS-specific behavior such as directory pickers, external application launching, shortcuts, executable naming, and update backends belongs in platform adapters.

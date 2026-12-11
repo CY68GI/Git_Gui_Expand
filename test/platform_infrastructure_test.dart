@@ -14,6 +14,8 @@ import 'package:git_gui_expand/core/services/installation_maintenance_service.da
 import 'package:git_gui_expand/core/services/settings_service.dart';
 import 'package:git_gui_expand/core/theme/app_theme.dart';
 
+import 'support/platform_test_case.dart';
+
 void main() {
   late Directory temporaryDirectory;
   late AppStorageService storage;
@@ -264,7 +266,7 @@ void main() {
     expect(normalLog, contains('資訊事件：settings.saved'));
   });
 
-  test(
+  windowsOnlyTest(
     'Windows picker uses the native Open dialog and can open project folder',
     () async {
       final source = await File(
@@ -293,42 +295,47 @@ void main() {
     },
   );
 
-  test('desktop shortcut targets the stable Launcher on Windows', () async {
-    final source = await File(
-      '${Directory.current.path}${Platform.pathSeparator}lib'
-      '${Platform.pathSeparator}core${Platform.pathSeparator}services'
-      '${Platform.pathSeparator}desktop_shortcut_service.dart',
-    ).readAsString();
+  windowsOnlyTest(
+    'desktop shortcut targets the stable Launcher on Windows',
+    () async {
+      final source = await File(
+        '${Directory.current.path}${Platform.pathSeparator}lib'
+        '${Platform.pathSeparator}core${Platform.pathSeparator}services'
+        '${Platform.pathSeparator}desktop_shortcut_service.dart',
+      ).readAsString();
 
-    expect(source, contains('storage.launcherFile'));
-    expect(source, contains('Git GUI Expand.lnk'));
-    expect(source, contains('WScript.Shell'));
-    expect(source, contains(r'$shortcut.TargetPath'));
-  });
+      expect(source, contains('storage.launcherFile'));
+      expect(source, contains('Git GUI Expand.lnk'));
+      expect(source, contains('WScript.Shell'));
+      expect(source, contains(r'$shortcut.TargetPath'));
+    },
+  );
 
-  test('desktop shortcut service creates a Windows shortcut', () async {
-    if (!Platform.isWindows) return;
-    final desktop = Directory(
-      '${temporaryDirectory.path}${Platform.pathSeparator}Desktop',
-    );
-    await desktop.create(recursive: true);
-    final result = await DesktopShortcutService(
-      storage: storage,
-      logService: logger,
-      desktopDirectoryOverride: desktop.path,
-    ).create();
+  windowsOnlyTest(
+    'desktop shortcut service creates a Windows shortcut',
+    () async {
+      final desktop = Directory(
+        '${temporaryDirectory.path}${Platform.pathSeparator}Desktop',
+      );
+      await desktop.create(recursive: true);
+      final result = await DesktopShortcutService(
+        storage: storage,
+        logService: logger,
+        desktopDirectoryOverride: desktop.path,
+      ).create();
 
-    expect(
-      result.isSuccess,
-      isTrue,
-      reason: result.message.resolve(
-        const AppLocalizations(AppLocalizations.english),
-      ),
-    );
-    expect(result.shortcutPath, isNotNull);
-    expect(await File(result.shortcutPath!).exists(), isTrue);
-    expect(result.shortcutPath, endsWith('Git GUI Expand.lnk'));
-  });
+      expect(
+        result.isSuccess,
+        isTrue,
+        reason: result.message.resolve(
+          const AppLocalizations(AppLocalizations.english),
+        ),
+      );
+      expect(result.shortcutPath, isNotNull);
+      expect(await File(result.shortcutPath!).exists(), isTrue);
+      expect(result.shortcutPath, endsWith('Git GUI Expand.lnk'));
+    },
+  );
 
   test('project uses MIT and READMEs expose project badges', () async {
     final license = await File(

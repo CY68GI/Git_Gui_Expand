@@ -2,63 +2,74 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/platform_test_case.dart';
+
 void main() {
-  test('PortableGit fetch script rejects a digest mismatch', () async {
-    final root = Directory.current;
-    final script = File(
-      '${root.path}${Platform.pathSeparator}tool'
-      '${Platform.pathSeparator}fetch_portablegit_runtime.ps1',
-    );
-    final temporary = await Directory.systemTemp.createTemp(
-      'portablegit_digest_',
-    );
-    addTearDown(() async {
-      if (await temporary.exists()) await temporary.delete(recursive: true);
-    });
-    final archive = File(
-      '${temporary.path}${Platform.pathSeparator}PortableGit-test.7z.exe',
-    );
-    await archive.writeAsString('not a real archive');
+  windowsOnlyTest(
+    'PortableGit fetch script rejects a digest mismatch',
+    () async {
+      final root = Directory.current;
+      final script = File(
+        '${root.path}${Platform.pathSeparator}tool'
+        '${Platform.pathSeparator}fetch_portablegit_runtime.ps1',
+      );
+      final temporary = await Directory.systemTemp.createTemp(
+        'portablegit_digest_',
+      );
+      addTearDown(() async {
+        if (await temporary.exists()) await temporary.delete(recursive: true);
+      });
+      final archive = File(
+        '${temporary.path}${Platform.pathSeparator}PortableGit-test.7z.exe',
+      );
+      await archive.writeAsString('not a real archive');
 
-    final result = await Process.run('powershell.exe', [
-      '-NoProfile',
-      '-NonInteractive',
-      '-ExecutionPolicy',
-      'Bypass',
-      '-File',
-      script.path,
-      '-ArchivePath',
-      archive.path,
-      '-ExpectedSha256',
-      List.filled(64, '0').join(),
-      '-OutputDirectory',
-      '${temporary.path}${Platform.pathSeparator}output',
-      '-CacheDirectory',
-      '${temporary.path}${Platform.pathSeparator}cache',
-    ], runInShell: false);
+      final result = await Process.run('powershell.exe', [
+        '-NoProfile',
+        '-NonInteractive',
+        '-ExecutionPolicy',
+        'Bypass',
+        '-File',
+        script.path,
+        '-ArchivePath',
+        archive.path,
+        '-ExpectedSha256',
+        List.filled(64, '0').join(),
+        '-OutputDirectory',
+        '${temporary.path}${Platform.pathSeparator}output',
+        '-CacheDirectory',
+        '${temporary.path}${Platform.pathSeparator}cache',
+      ], runInShell: false);
 
-    expect(result.exitCode, isNot(0));
-    expect('${result.stdout}\n${result.stderr}', contains('SHA-256 mismatch'));
-  });
+      expect(result.exitCode, isNot(0));
+      expect(
+        '${result.stdout}\n${result.stderr}',
+        contains('SHA-256 mismatch'),
+      );
+    },
+  );
 
-  test('PortableGit lock is pinned and names a PortableGit artifact', () async {
-    final lock = await File(
-      '${Directory.current.path}${Platform.pathSeparator}tool'
-      '${Platform.pathSeparator}portablegit-runtime.lock.json',
-    ).readAsString();
+  windowsOnlyTest(
+    'PortableGit lock is pinned and names a PortableGit artifact',
+    () async {
+      final lock = await File(
+        '${Directory.current.path}${Platform.pathSeparator}tool'
+        '${Platform.pathSeparator}portablegit-runtime.lock.json',
+      ).readAsString();
 
-    expect(lock, contains('"packageName": "PortableGit-'));
-    expect(lock, contains('"gitVersion": "2.56.1.windows.1"'));
-    expect(
-      lock,
-      contains(
-        '"sourceSha256": '
-        '"9dd04a608ceb5f6ab32a73709e0ecb159d211da71b697c45ff81f6dd0c6b49c7"',
-      ),
-    );
-  });
+      expect(lock, contains('"packageName": "PortableGit-'));
+      expect(lock, contains('"gitVersion": "2.56.1.windows.1"'));
+      expect(
+        lock,
+        contains(
+          '"sourceSha256": '
+          '"9dd04a608ceb5f6ab32a73709e0ecb159d211da71b697c45ff81f6dd0c6b49c7"',
+        ),
+      );
+    },
+  );
 
-  test('packaging emits standard and PortableGit application packages without checksum sidecars', () async {
+  windowsOnlyTest('packaging emits standard and PortableGit application packages without checksum sidecars', () async {
     final fixture = await _createPackagingFixture();
     addTearDown(() async {
       if (await fixture.root.exists()) {
@@ -132,61 +143,67 @@ void main() {
     );
   });
 
-  test('packaging fails when the PortableGit notice is missing', () async {
-    final fixture = await _createPackagingFixture();
-    addTearDown(() async {
-      if (await fixture.root.exists()) {
-        await fixture.root.delete(recursive: true);
-      }
-    });
-    await File(
-      '${fixture.runtime.path}${Platform.pathSeparator}licenses'
-      '${Platform.pathSeparator}PORTABLEGIT-NOTICE.txt',
-    ).delete();
-    final script = File(
-      '${Directory.current.path}${Platform.pathSeparator}tool'
-      '${Platform.pathSeparator}package_windows_release.ps1',
-    );
+  windowsOnlyTest(
+    'packaging fails when the PortableGit notice is missing',
+    () async {
+      final fixture = await _createPackagingFixture();
+      addTearDown(() async {
+        if (await fixture.root.exists()) {
+          await fixture.root.delete(recursive: true);
+        }
+      });
+      await File(
+        '${fixture.runtime.path}${Platform.pathSeparator}licenses'
+        '${Platform.pathSeparator}PORTABLEGIT-NOTICE.txt',
+      ).delete();
+      final script = File(
+        '${Directory.current.path}${Platform.pathSeparator}tool'
+        '${Platform.pathSeparator}package_windows_release.ps1',
+      );
 
-    final result = await Process.run(_systemPowerShell, [
-      '-NoProfile',
-      '-NonInteractive',
-      '-ExecutionPolicy',
-      'Bypass',
-      '-File',
-      script.path,
-      '-Tag',
-      'v1.2.3',
-      '-RepositoryRoot',
-      fixture.root.path,
-      '-PortableGitRuntimeDirectory',
-      fixture.runtime.path,
-    ], runInShell: false);
+      final result = await Process.run(_systemPowerShell, [
+        '-NoProfile',
+        '-NonInteractive',
+        '-ExecutionPolicy',
+        'Bypass',
+        '-File',
+        script.path,
+        '-Tag',
+        'v1.2.3',
+        '-RepositoryRoot',
+        fixture.root.path,
+        '-PortableGitRuntimeDirectory',
+        fixture.runtime.path,
+      ], runInShell: false);
 
-    expect(result.exitCode, isNot(0));
-    expect(
-      '${result.stdout}\n${result.stderr}',
-      contains('PORTABLEGIT-NOTICE'),
-    );
-  });
+      expect(result.exitCode, isNot(0));
+      expect(
+        '${result.stdout}\n${result.stderr}',
+        contains('PORTABLEGIT-NOTICE'),
+      );
+    },
+  );
 
-  test('release workflow publishes no checksum sidecar assets', () async {
-    final workflow = await File(
-      '${Directory.current.path}${Platform.pathSeparator}.github'
-      '${Platform.pathSeparator}workflows'
-      '${Platform.pathSeparator}windows-release.yml',
-    ).readAsString();
-    final packageScript = await File(
-      '${Directory.current.path}${Platform.pathSeparator}tool'
-      '${Platform.pathSeparator}package_windows_release.ps1',
-    ).readAsString();
+  windowsOnlyTest(
+    'release workflow publishes no checksum sidecar assets',
+    () async {
+      final workflow = await File(
+        '${Directory.current.path}${Platform.pathSeparator}.github'
+        '${Platform.pathSeparator}workflows'
+        '${Platform.pathSeparator}windows-release.yml',
+      ).readAsString();
+      final packageScript = await File(
+        '${Directory.current.path}${Platform.pathSeparator}tool'
+        '${Platform.pathSeparator}package_windows_release.ps1',
+      ).readAsString();
 
-    expect(workflow, isNot(contains('.zip.sha256')));
-    expect(workflow, contains('windows-x64-PortableGit.zip'));
-    expect(workflow, contains('PortableGit-2.56.1-64-bit-runtime.zip'));
-    expect(packageScript, isNot(contains(r'$checksumAsset')));
-    expect(packageScript, isNot(contains('Get-FileHash')));
-  });
+      expect(workflow, isNot(contains('.zip.sha256')));
+      expect(workflow, contains('windows-x64-PortableGit.zip'));
+      expect(workflow, contains('PortableGit-2.56.1-64-bit-runtime.zip'));
+      expect(packageScript, isNot(contains(r'$checksumAsset')));
+      expect(packageScript, isNot(contains('Get-FileHash')));
+    },
+  );
 }
 
 const _systemPowerShell =

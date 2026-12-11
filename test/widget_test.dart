@@ -176,7 +176,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('Accessible command palette and read-only diagnostics'),
+      find.text('Linux-primary development and dual-platform validation'),
       findsOneWidget,
     );
     expect(find.text('v0.9.6'), findsNothing);
@@ -303,8 +303,8 @@ void main() {
     );
     expect(find.text('一键发送到桌面'), findsOneWidget);
     expect(find.text('扫描旧版本与安装包'), findsOneWidget);
-    expect(find.text('0.12.0+25'), findsOneWidget);
-    expect(find.text('0.12.0.25'), findsOneWidget);
+    expect(find.text('0.13.0+26'), findsOneWidget);
+    expect(find.text('0.13.0.26'), findsOneWidget);
     expect(find.text('本项目使用 MIT License 开源许可证。'), findsOneWidget);
     expect(find.bySemanticsIdentifier(closeIdentity), findsOneWidget);
     expect(find.bySemanticsIdentifier(saveIdentity), findsOneWidget);
@@ -953,9 +953,9 @@ class _FakeExecutableVersionService extends ExecutableVersionService {
   @override
   Future<ExecutableVersionInfo> load() async {
     return const ExecutableVersionInfo(
-      applicationVersion: '0.12.0+25',
-      launcherVersion: '0.12.0.25',
-      applicationPath: 'C:\\Software\\versions\\0.12.0\\git_gui_expand.exe',
+      applicationVersion: '0.13.0+26',
+      launcherVersion: '0.13.0.26',
+      applicationPath: 'C:\\Software\\versions\\0.13.0\\git_gui_expand.exe',
       launcherPath: 'C:\\Software\\GitGuiExpandLauncher.exe',
     );
   }

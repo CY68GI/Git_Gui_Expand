@@ -71,6 +71,7 @@ Run:
 
 ```powershell
 flutter gen-l10n
+dart run tool/generate_l10n_registry.dart
 dart run tool/validate_localizations.dart --arb-dir lib/l10n --report build/l10n_untranslated.json
 flutter test test/localization_resources_test.dart
 dart run tool/validate_localization_scripts.dart lib/l10n

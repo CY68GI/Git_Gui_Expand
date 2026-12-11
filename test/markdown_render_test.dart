@@ -8,6 +8,8 @@ import 'package:git_gui_expand/core/markdown/guide_link.dart';
 import 'package:git_gui_expand/features/dialogs/widgets/markdown_guide_view.dart';
 import 'package:git_gui_expand/core/theme/app_theme.dart';
 
+import 'support/platform_test_case.dart';
+
 void main() {
   late GuideDocument document;
 
@@ -152,7 +154,9 @@ void main() {
     expect(code.style?.fontFamily, 'Consolas');
   });
 
-  testWidgets('light minimum font layout has no overflow', (tester) async {
+  windowsGoldenWidgetTest('light minimum font layout has no overflow', (
+    tester,
+  ) async {
     await _pumpGuideAtScale(
       tester,
       document: document,
@@ -162,11 +166,13 @@ void main() {
     expect(tester.takeException(), isNull);
     await expectLater(
       find.byType(MaterialApp),
-      matchesGoldenFile('goldens/markdown_guide_light_90.png'),
+      matchesGoldenFile('goldens/windows/markdown_guide_light_90.png'),
     );
   });
 
-  testWidgets('dark maximum font layout has no overflow', (tester) async {
+  windowsGoldenWidgetTest('dark maximum font layout has no overflow', (
+    tester,
+  ) async {
     await _pumpGuideAtScale(
       tester,
       document: document,
@@ -176,7 +182,7 @@ void main() {
     expect(tester.takeException(), isNull);
     await expectLater(
       find.byType(MaterialApp),
-      matchesGoldenFile('goldens/markdown_guide_dark_110.png'),
+      matchesGoldenFile('goldens/windows/markdown_guide_dark_110.png'),
     );
   });
 }

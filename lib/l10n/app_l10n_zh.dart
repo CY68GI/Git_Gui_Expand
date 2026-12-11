@@ -2782,6 +2782,21 @@ class AppL10nZh extends AppL10n {
   String get clearTheSearchToSeeEveryInstalledFont => '清除搜索以查看所有已安装字体。';
 
   @override
+  String get changelog0130Title => 'Linux 主导开发与双平台验证';
+
+  @override
+  String get changelog0130ItemToolchain =>
+      '新增固定版本的 Ubuntu/WSL Flutter、Dart、Node 和 OpenSpec 工具链、初始化脚本与环境检查。';
+
+  @override
+  String get changelog0130ItemCi =>
+      '拆分共享、Windows 专属、Linux 专属和平台 golden 测试，并新增只读的 Linux 与 Windows CI 验证。';
+
+  @override
+  String get changelog0130ItemDocumentation =>
+      '新增原生主机构建说明、Windows 交互验收清单和三语言文档；Windows Release 仍只由标签触发。';
+
+  @override
   String get changelog0120Title => '可访问命令面板与只读诊断';
 
   @override
@@ -5592,6 +5607,21 @@ class AppL10nZhHans extends AppL10nZh {
 
   @override
   String get clearTheSearchToSeeEveryInstalledFont => '清除搜索以查看所有已安装字体。';
+
+  @override
+  String get changelog0130Title => 'Linux 主导开发与双平台验证';
+
+  @override
+  String get changelog0130ItemToolchain =>
+      '新增固定版本的 Ubuntu/WSL Flutter、Dart、Node 和 OpenSpec 工具链、初始化脚本与环境检查。';
+
+  @override
+  String get changelog0130ItemCi =>
+      '拆分共享、Windows 专属、Linux 专属和平台 golden 测试，并新增只读的 Linux 与 Windows CI 验证。';
+
+  @override
+  String get changelog0130ItemDocumentation =>
+      '新增原生主机构建说明、Windows 交互验收清单和三语言文档；Windows Release 仍只由标签触发。';
 
   @override
   String get changelog0120Title => '可访问命令面板与只读诊断';
@@ -8405,6 +8435,21 @@ class AppL10nZhHant extends AppL10nZh {
 
   @override
   String get clearTheSearchToSeeEveryInstalledFont => '清除搜尋以查看所有已安裝字型。';
+
+  @override
+  String get changelog0130Title => 'Linux 主導開發與雙平台驗證';
+
+  @override
+  String get changelog0130ItemToolchain =>
+      '新增固定版本的 Ubuntu/WSL Flutter、Dart、Node 與 OpenSpec 工具鏈、初始化腳本與環境檢查。';
+
+  @override
+  String get changelog0130ItemCi =>
+      '拆分共用、Windows 專屬、Linux 專屬與平台 golden 測試，並新增唯讀的 Linux 與 Windows CI 驗證。';
+
+  @override
+  String get changelog0130ItemDocumentation =>
+      '新增原生主機建置說明、Windows 互動驗收清單與三語言文件；Windows Release 仍只由標籤觸發。';
 
   @override
   String get changelog0120Title => '可存取命令面板與唯讀診斷';

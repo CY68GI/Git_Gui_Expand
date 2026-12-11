@@ -4,6 +4,8 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md) | 繁體中文
 
+[![Linux CI](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/linux-ci.yml/badge.svg)](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/linux-ci.yml)
+[![Windows CI](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/windows-ci.yml/badge.svg)](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/windows-ci.yml)
 [![Windows Release](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/windows-release.yml/badge.svg)](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/windows-release.yml)
 ![platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4)
 ![license](https://img.shields.io/badge/license-MIT-blue)
@@ -18,17 +20,19 @@
 | --- | --- |
 | <img src="docs/images/remote-management.png" width="480" alt="遠端管理"> | <img src="docs/images/appearance-settings.png" width="480" alt="外觀設定"> |
 
-Git GUI Expand 是一套以 Windows 為優先的 Flutter 桌面應用程式，透過左右雙欄
-檔案工作區操作已初始化的 Git 儲存庫。檔案與版本控制變更都交由本機 Git CLI
-執行，軟體提供可視化操作，不會自行取代 Git。
+Git GUI Expand 是一套透過左右雙欄檔案工作區操作既有 Git 儲存庫的 Flutter
+桌面應用程式。Windows 10/11 仍是發行執行目標；共用程式開發與 Linux 建置驗證
+以 Linux 為主，Windows 原生建置與互動驗收則在 Windows 上執行。檔案與版本控制
+變更都交由本機 Git CLI 執行，軟體提供可視化操作，不會自行取代 Git。
 
-目前版本：`0.12.0`
+目前版本：`0.13.0`
 
 - GitHub：<https://github.com/CY68GI/Git_Gui_Expand>
 - Gitee：<https://gitee.com/CY68EWZRY/Git_Gui_Expand>
 
 ## 主要功能
 
+- Windows 10/11 為目前發行執行目標；Linux 為主要開發與 Linux 建置驗證環境。
 - 使用 Windows 標準「開啟」對話框開啟儲存庫。
 - 可開啟空白資料夾，並詢問是否立即執行 `git init`。
 - 可從 HTTPS、SSH 或本機 Git 網址複製儲存庫。
@@ -121,12 +125,28 @@ Git GUI Expand 是一套以 Windows 為優先的 Flutter 桌面應用程式，�
 
 ## 環境需求
 
-- Windows 10 或 Windows 11
-- Git 2.40 以上
-- 原始碼建置需要 Flutter 3.47.x、Dart 3.13.x
-- 需要 Visual Studio「使用 C++ 的桌面開發」工作負載
+執行已發行軟體：
 
-Linux 與 macOS 目錄目前僅作預留，尚未建置或驗證。
+- Windows 10 或 Windows 11 x64。
+- Git 2.40 以上；使用 PortableGit 套件時可不必另外安裝。
+
+進行原始碼開發：
+
+- Linux 開發使用 Ubuntu 26.04、ext4 工作區、Flutter 3.47.9、Dart 3.13.7、
+  Linux Git、GTK3 與[開發環境](docs/DEVELOPMENT_ENVIRONMENTS.md)中的固定工具鏈。
+- Windows 開發使用 Flutter 3.47.9、Dart 3.13.7、Git 2.40 以上與 Visual Studio
+  「使用 C++ 的桌面開發」工作負載。
+- Linux 與 Windows 工作區分別保存 `.dart_tool`、`build` 和套件快取。
+
+Linux 建置與測試已在 CI 驗證，但尚未支援 Linux 桌面發行；macOS 仍然暫緩。
+
+確認基本環境：
+
+```powershell
+flutter --version
+dart --version
+git --version
+```
 
 ## 下載選擇
 
@@ -149,10 +169,39 @@ PortableGit 套件可在「設定 → Git」中將穩定的
 
 ## 建置與測試
 
+每個原生目標都在自己的主機上建置；Flutter 無法從 Linux 交叉編譯 Windows。
+
+Linux 主要驗證流程：
+
+```bash
+bash tool/bootstrap_linux_dev.sh
+source "$HOME/.config/git_gui_expand/linux_env.sh"
+bash tool/check_linux_dev_environment.sh
+flutter doctor -v
+flutter pub get
+flutter gen-l10n
+dart run tool/generate_l10n_registry.dart
+dart run tool/validate_localizations.dart --arb-dir lib/l10n --report build/l10n_untranslated.json
+dart run tool/validate_localization_scripts.dart lib/l10n
+dart run tool/validate_localization_source.dart
+flutter analyze
+bash tool/test_linux.sh
+flutter build linux --release
+```
+
+Linux 產物位於 `build/linux/x64/release/bundle/`，僅供驗證，不是受支援的發行套件。
+
+Windows 原生驗證流程：
+
 ```powershell
 flutter pub get
+flutter gen-l10n
+dart run tool/generate_l10n_registry.dart
+dart run tool/validate_localizations.dart --arb-dir lib/l10n --report build/l10n_untranslated.json
+dart run tool/validate_localization_scripts.dart lib/l10n
+dart run tool/validate_localization_source.dart
 flutter analyze
-flutter test
+pwsh -File tool/test_windows.ps1
 flutter build windows --release
 ```
 
@@ -165,8 +214,13 @@ build\windows\x64\runner\Release\
 建立發布 ZIP：
 
 ```powershell
-.\tool\package_windows_release.ps1 -Tag v0.12.0
+.\tool\package_windows_release.ps1 -Tag v0.13.0
 ```
+
+一般推送與拉取請求會執行唯讀的 Linux、Windows 驗證工作流程，兩者都是完成發行
+證據前的必要檢查。Windows 原生建置可由 Windows CI 或 Windows 虛擬機/實體機
+完成；Linux 通過不能取代 Windows 驗證或互動驗收清單。不支援從 Linux 交叉編譯
+Windows、以 Wine 作為發行建置環境，也不支援從 WSL 發行正式版本。
 
 ## 發布目錄結構
 
@@ -175,7 +229,7 @@ Git GUI Expand/
   GitGuiExpandLauncher.exe
   current-version.txt
   versions/
-    0.12.0/
+    0.13.0/
       maintenance/
         GitGuiExpandLauncher.exe
       git_gui_expand.exe
@@ -235,6 +289,11 @@ PortableGit 會獨立保存在 `runtime/git/versions/PortableGit-<版本>-64-bit
 - [English User Guide](docs/USER_GUIDE.md)
 - [简体中文使用指南](docs/USER_GUIDE.zh-CN.md)
 - [繁體中文使用指南](docs/USER_GUIDE.zh-TW.md)
+- [開發環境](docs/DEVELOPMENT_ENVIRONMENTS.md)
+- [平台指南](docs/platforms/README.md)
+- [Windows 驗收清單](docs/WINDOWS_ACCEPTANCE_CHECKLIST.md)
+- [貢獻與安全限制](docs/CONTRIBUTING.md)
+- [發行清單](docs/RELEASE_CHECKLIST.md)
 - [架構說明](docs/ARCHITECTURE.md)
 - [互動說明](docs/UX.md)
 

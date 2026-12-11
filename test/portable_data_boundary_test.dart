@@ -6,6 +6,8 @@ import 'package:git_gui_expand/core/services/app_storage_service.dart';
 import 'package:git_gui_expand/core/services/installation_maintenance_service.dart';
 import 'package:git_gui_expand/core/utils/portable_path_guard.dart';
 
+import 'support/platform_test_case.dart';
+
 void main() {
   late Directory temporaryRoot;
 
@@ -228,50 +230,56 @@ void main() {
     },
   );
 
-  test('launcher maintenance refuses a redirected staging directory', () async {
-    final software = Directory(
-      '${temporaryRoot.path}${Platform.pathSeparator}software',
-    );
-    final outside = Directory(
-      '${temporaryRoot.path}${Platform.pathSeparator}outside-maintenance',
-    );
-    final dataDirectory = Directory(
-      '${software.path}${Platform.pathSeparator}userdata',
-    );
-    final maintenanceAlias = Directory(
-      '${dataDirectory.path}${Platform.pathSeparator}maintenance',
-    );
-    await dataDirectory.create(recursive: true);
-    await outside.create();
-    expect(await _createDirectoryAlias(maintenanceAlias, outside), isTrue);
-    addTearDown(() => _removeDirectoryAlias(maintenanceAlias));
+  windowsOnlyTest(
+    'launcher maintenance refuses a redirected staging directory',
+    () async {
+      final software = Directory(
+        '${temporaryRoot.path}${Platform.pathSeparator}software',
+      );
+      final outside = Directory(
+        '${temporaryRoot.path}${Platform.pathSeparator}outside-maintenance',
+      );
+      final dataDirectory = Directory(
+        '${software.path}${Platform.pathSeparator}userdata',
+      );
+      final maintenanceAlias = Directory(
+        '${dataDirectory.path}${Platform.pathSeparator}maintenance',
+      );
+      await dataDirectory.create(recursive: true);
+      await outside.create();
+      expect(await _createDirectoryAlias(maintenanceAlias, outside), isTrue);
+      addTearDown(() => _removeDirectoryAlias(maintenanceAlias));
 
-    final storage = AppStorageService(softwareDirectoryOverride: software.path);
-    await storage.currentVersionFile.writeAsString('1.0.0');
-    await storage.launcherFile.writeAsString('old launcher');
-    final source = File(
-      '${storage.versionsDirectory.path}${Platform.pathSeparator}1.0.0'
-      '${Platform.pathSeparator}maintenance'
-      '${Platform.pathSeparator}GitGuiExpandLauncher.exe',
-    );
-    await source.parent.create(recursive: true);
-    await source.writeAsString('new launcher');
+      final storage = AppStorageService(
+        softwareDirectoryOverride: software.path,
+      );
+      await storage.currentVersionFile.writeAsString('1.0.0');
+      await storage.launcherFile.writeAsString('old launcher');
+      final source = File(
+        '${storage.versionsDirectory.path}${Platform.pathSeparator}1.0.0'
+        '${Platform.pathSeparator}maintenance'
+        '${Platform.pathSeparator}GitGuiExpandLauncher.exe',
+      );
+      await source.parent.create(recursive: true);
+      await source.writeAsString('new launcher');
 
-    final service = InstallationMaintenanceService(
-      storage: storage,
-      logService: AppLogService(storage: storage),
-    );
+      final service = InstallationMaintenanceService(
+        storage: storage,
+        logService: AppLogService(storage: storage),
+      );
 
-    await expectLater(
-      service.scheduleLauncherSelfUpdate(),
-      throwsA(isA<PortablePathGuardException>()),
-    );
-    expect(
-      await File('${outside.path}${Platform.pathSeparator}update-launcher.ps1')
-          .exists(),
-      isFalse,
-    );
-  });
+      await expectLater(
+        service.scheduleLauncherSelfUpdate(),
+        throwsA(isA<PortablePathGuardException>()),
+      );
+      expect(
+        await File(
+          '${outside.path}${Platform.pathSeparator}update-launcher.ps1',
+        ).exists(),
+        isFalse,
+      );
+    },
+  );
 
   test('storage inspection reports writable and failure states', () async {
     final software = Directory(

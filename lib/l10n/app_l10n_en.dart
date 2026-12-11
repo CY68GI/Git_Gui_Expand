@@ -2892,6 +2892,22 @@ class AppL10nEn extends AppL10n {
       'Clear the search to see every installed font.';
 
   @override
+  String get changelog0130Title =>
+      'Linux-primary development and dual-platform validation';
+
+  @override
+  String get changelog0130ItemToolchain =>
+      'Added a pinned Ubuntu/WSL Flutter, Dart, Node, and OpenSpec toolchain with repeatable bootstrap and environment verification.';
+
+  @override
+  String get changelog0130ItemCi =>
+      'Split shared, Windows-only, Linux-only, and platform-golden tests and added read-only Linux and Windows CI validation.';
+
+  @override
+  String get changelog0130ItemDocumentation =>
+      'Added native-host build guidance, a Windows interactive acceptance checklist, and three-language documentation; Windows Releases remain tag-only.';
+
+  @override
   String get changelog0120Title =>
       'Accessible command palette and read-only diagnostics';
 

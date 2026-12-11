@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.13.0 - 2026-12-11
+
+### English
+
+- Adopted Linux-primary development with a pinned Ubuntu/WSL Flutter, Dart, Node,
+  and OpenSpec toolchain, repeatable bootstrap, and environment verification.
+- Split shared, Windows-only, Linux-only, and platform-golden tests; added
+  read-only Linux and Windows validation workflows while keeping Releases tag-only.
+- Added native-host build guidance, a Windows interactive acceptance checklist,
+  and updated English, Simplified Chinese, and Traditional Chinese documentation.
+- Archived the Linux-primary OpenSpec change after Linux and Windows validation.
+
+### 简体中文
+
+- 采用 Linux 主导开发，固定 Ubuntu/WSL 的 Flutter、Dart、Node 和 OpenSpec
+  工具链，并提供可重复执行的初始化和环境检查。
+- 拆分共享、Windows 专属、Linux 专属和平台 golden 测试；新增只读的 Linux、
+  Windows 验证工作流，同时保持 Release 仅由标签触发。
+- 新增原生主机构建说明、Windows 交互验收清单，并更新英文、简体中文和繁体中文文档。
+- Linux 与 Windows 验证完成后，归档了本次 Linux 主导开发 OpenSpec 变更。
+
+### 繁體中文
+
+- 採用 Linux 主導開發，固定 Ubuntu/WSL 的 Flutter、Dart、Node 與 OpenSpec
+  工具鏈，並提供可重複執行的初始化與環境檢查。
+- 拆分共用、Windows 專屬、Linux 專屬與平台 golden 測試；新增唯讀的 Linux、
+  Windows 驗證工作流程，同時保持 Release 僅由標籤觸發。
+- 新增原生主機建置說明、Windows 互動驗收清單，並更新英文、簡體中文與繁體中文文件。
+- Linux 與 Windows 驗證完成後，封存了本次 Linux 主導開發 OpenSpec 變更。
+
 ## 0.12.0 - 2026-12-01
 
 ### English

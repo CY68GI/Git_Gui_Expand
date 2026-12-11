@@ -1,0 +1,74 @@
+name: Linux CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-linux:
+    name: Validate Linux desktop build
+    runs-on: ubuntu-latest
+    env:
+      PUB_CACHE: ${{ runner.temp }}/pub-cache
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Cache pub packages
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.PUB_CACHE }}
+          key: ${{ runner.os }}-flutter-3.47.9-pub-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-flutter-3.47.9-pub-
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.9"
+          channel: stable
+          cache: true
+
+      - name: Install Linux desktop build packages
+        shell: bash
+        run: |
+          mapfile -t packages < <(
+            python3 -c "import json; print(*json.load(open('tool/linux_development_manifest.json', encoding='utf-8'))['aptPackages'], sep='\n')"
+          )
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends "${packages[@]}"
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Generate and validate localization catalogs
+        run: |
+          flutter gen-l10n
+          dart run tool/generate_l10n_registry.dart
+          dart run tool/validate_localizations.dart --arb-dir lib/l10n --report build/l10n_untranslated.json
+          dart run tool/validate_localization_scripts.dart lib/l10n
+          dart run tool/validate_localization_source.dart
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test shared and Linux suites
+        run: flutter test --exclude-tags "windows-only,golden-windows"
+
+      - name: Build Linux release
+        run: flutter build linux --release
+
+      - name: Upload Linux build
+        uses: actions/upload-artifact@v4
+        with:
+          name: git-gui-expand-linux-x64
+          path: build/linux/x64/release/bundle/
+          if-no-files-found: error
+          retention-days: 7

@@ -31,6 +31,7 @@ jobs:
       - name: Generate and validate localization catalogs
         run: |
           flutter gen-l10n
+          dart run tool/generate_l10n_registry.dart
           dart run tool/validate_localizations.dart --arb-dir lib/l10n --report build/l10n_untranslated.json
           dart run tool/validate_localization_scripts.dart lib/l10n
           dart run tool/validate_localization_source.dart
@@ -39,7 +40,7 @@ jobs:
         run: flutter analyze
 
       - name: Test
-        run: flutter test
+        run: flutter test --exclude-tags "linux-only,golden-linux"
 
       - name: Build Windows release
         run: flutter build windows --release

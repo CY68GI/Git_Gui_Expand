@@ -28,72 +28,82 @@ void main() {
     },
   );
 
-  test('test repository identity accepts only the canonical pair', () {
-    expect(
-      testRepositoryPathsMatch(
-        approvedTestRepositoryPath,
-        approvedTestRepositoryPath.toUpperCase(),
-      ),
-      isTrue,
-    );
-    expect(
-      testRepositoryPathsMatch(
-        approvedTestRepositoryPath,
-        '${approvedTestRepositoryPath}_copy',
-      ),
-      isFalse,
-    );
-    expect(
-      testRepositoryRemotesMatch(canonicalTestRemote, canonicalTestRemote),
-      isTrue,
-    );
-    expect(
-      testRepositoryRemotesMatch(
-        canonicalTestRemote,
-        'git@github.com:CY68GI/Git_Gui_Expand_Test_Repository.git',
-      ),
-      isFalse,
-    );
-  });
+  test(
+    'test repository identity accepts only the canonical pair',
+    () {
+      expect(
+        testRepositoryPathsMatch(
+          approvedTestRepositoryPath,
+          approvedTestRepositoryPath.toUpperCase(),
+        ),
+        isTrue,
+      );
+      expect(
+        testRepositoryPathsMatch(
+          approvedTestRepositoryPath,
+          '${approvedTestRepositoryPath}_copy',
+        ),
+        isFalse,
+      );
+      expect(
+        testRepositoryRemotesMatch(canonicalTestRemote, canonicalTestRemote),
+        isTrue,
+      );
+      expect(
+        testRepositoryRemotesMatch(
+          canonicalTestRemote,
+          'git@github.com:CY68GI/Git_Gui_Expand_Test_Repository.git',
+        ),
+        isFalse,
+      );
+    },
+    tags: const ['windows-only'],
+    skip: Platform.isWindows ? false : 'Requires Windows path semantics.',
+  );
 
-  test('only the exact Codex test pair inherits remote-write exemption', () {
-    expect(
-      codexRemoteWriteNeedsFreshConsent(
-        repositoryPath: approvedTestRepositoryPath,
-        remoteUrl: canonicalTestRemote,
-      ),
-      isFalse,
-    );
-    expect(
-      codexRemoteWriteNeedsFreshConsent(
-        repositoryPath: '${approvedTestRepositoryPath}_copy',
-        remoteUrl: canonicalTestRemote,
-      ),
-      isTrue,
-    );
-    expect(
-      codexRemoteWriteNeedsFreshConsent(
-        repositoryPath: approvedTestRepositoryPath,
-        remoteUrl: 'git@github.com:CY68GI/Git_Gui_Expand_Test_Repository.git',
-      ),
-      isTrue,
-    );
-    expect(
-      codexRemoteWriteNeedsFreshConsent(
-        repositoryPath: Directory.current.path,
-        remoteUrl: productionGitHubRemote,
-      ),
-      isTrue,
-    );
-    expect(
-      codexRemoteWriteNeedsFreshConsent(
-        repositoryPath: approvedTestRepositoryPath,
-        remoteUrl: canonicalTestRemote,
-        releaseAssetUpload: true,
-      ),
-      isTrue,
-    );
-  });
+  test(
+    'only the exact Codex test pair inherits remote-write exemption',
+    () {
+      expect(
+        codexRemoteWriteNeedsFreshConsent(
+          repositoryPath: approvedTestRepositoryPath,
+          remoteUrl: canonicalTestRemote,
+        ),
+        isFalse,
+      );
+      expect(
+        codexRemoteWriteNeedsFreshConsent(
+          repositoryPath: '${approvedTestRepositoryPath}_copy',
+          remoteUrl: canonicalTestRemote,
+        ),
+        isTrue,
+      );
+      expect(
+        codexRemoteWriteNeedsFreshConsent(
+          repositoryPath: approvedTestRepositoryPath,
+          remoteUrl: 'git@github.com:CY68GI/Git_Gui_Expand_Test_Repository.git',
+        ),
+        isTrue,
+      );
+      expect(
+        codexRemoteWriteNeedsFreshConsent(
+          repositoryPath: Directory.current.path,
+          remoteUrl: productionGitHubRemote,
+        ),
+        isTrue,
+      );
+      expect(
+        codexRemoteWriteNeedsFreshConsent(
+          repositoryPath: approvedTestRepositoryPath,
+          remoteUrl: canonicalTestRemote,
+          releaseAssetUpload: true,
+        ),
+        isTrue,
+      );
+    },
+    tags: const ['windows-only'],
+    skip: Platform.isWindows ? false : 'Requires Windows test boundary.',
+  );
 
   test('test repository guard rejects redirected paths', () async {
     final temporaryRoot = await Directory.systemTemp.createTemp(
@@ -149,6 +159,7 @@ void main() {
     skip: localTestRepositoryAvailable
         ? false
         : 'Requires the locally approved test repository.',
+    tags: const ['windows-only'],
   );
 
   test('every supported Git capability has a complete visual contract', () {

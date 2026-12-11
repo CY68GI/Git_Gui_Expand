@@ -18,6 +18,32 @@ GitService ───────── SettingsService
 `Process.run('git', args)`，仓库相对路径统一保存为 POSIX `/` 分隔格式，
 在访问磁盘时转换为当前平台绝对路径。
 
+## 开发与构建主机
+
+当前采用 Linux 主导开发、原生主机分别构建的平台边界：
+
+- 共享 Dart/Flutter 代码和 Linux 构建在 ext4 工作区开发、测试；
+- Linux 产物只能在 Linux 主机构建和验证；
+- Windows Runner、Launcher、PortableGit、快捷方式和更新流程只在 Windows
+  主机构建和验证；
+- Flutter 不支持从 Linux 交叉编译 Windows 桌面 Runner，Wine 也不是发布构建
+  或交互验收的替代方案；
+- Windows 开发机不可用时，由 Windows CI 和 Windows 虚拟机/实体机承担编译、
+  测试和交互验收。
+
+Linux 与 Windows 工作区必须各自维护 `.dart_tool`、`build` 和包缓存，不能共享、
+软链接或复制。`flutter pub get` 会写入当前主机的绝对包路径，混用会让 Linux
+工作区引用 Windows 路径或相反。
+
+普通推送和拉取请求运行 `.github/workflows/linux-ci.yml` 与
+`.github/workflows/windows-ci.yml`。两者只读仓库内容，分别执行本地化校验、
+静态分析、对应平台的共享/专属测试和原生构建，不发布 Release。只有带 `v*`
+标签的 `.github/workflows/windows-release.yml` 负责 Windows 打包、PortableGit、
+GitHub/Gitee 发布和保留策略；该工作流及 CI 成功都不等于生产远端写入授权。
+
+详细的 ext4 工作区、bootstrap、Pub 缓存所有权、Windows/WSL 测试仓库映射和
+不受支持流程见 [Development Environments](DEVELOPMENT_ENVIRONMENTS.md)。
+
 ## 主要模块
 
 | 模块 | 职责 |
@@ -293,6 +319,7 @@ git commit -m <message>
 
 ## 平台扩展
 
+Linux 已成为主要开发和 Linux 构建验证环境，但 Linux 运行时支持仍未完成。
 Linux/macOS 需要替换 Windows PowerShell 文件夹选择器和外链启动逻辑，并补充
 对应平台的构建、文件权限、窗口最小尺寸与交互测试。现有 `GitService` 和业务状态
 层不依赖 Win32 API。
@@ -306,6 +333,8 @@ lib/core/platform/
   macos/
 ```
 
-平台测试放在 `test/platform/<platform>/`。Flutter 原生平台目录仍保持根目录下的
-`windows/`、`linux/` 和 `macos/`，不移动到一个额外的平台父目录。当前工作区整理
-只记录这些边界，不创建平台实现文件；Linux 与 macOS 运行时支持属于后续独立变更。
+平台测试放在 `test/platform/<platform>/`；Linux 冒烟测试位于
+`test/platform/linux/`。Flutter 原生平台目录仍保持根目录下的 `windows/`、
+`linux/` 和 `macos/`，不移动到一个额外的平台父目录。当前工作区整理只增加构建、
+测试和文档边界，不新增 Linux 产品运行时实现；Linux 与 macOS 运行时支持属于后续
+独立变更。

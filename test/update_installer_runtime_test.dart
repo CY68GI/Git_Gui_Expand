@@ -7,6 +7,9 @@ import 'package:git_gui_expand/core/services/app_storage_service.dart';
 import 'package:git_gui_expand/core/services/git_runtime_installation_service.dart';
 import 'package:git_gui_expand/core/services/git_runtime_service.dart';
 import 'package:git_gui_expand/core/services/update_installer_service.dart';
+
+import 'support/platform_test_case.dart';
+
 import 'package:git_gui_expand/core/services/update_service.dart';
 
 import 'support/localized_message_fixture.dart';
@@ -52,97 +55,108 @@ void main() {
     if (await root.exists()) await root.delete(recursive: true);
   });
 
-  test('standard package update preserves the installed runtime', () async {
-    final existingRuntime = await _createRuntime(
-      storage,
-      'PortableGit-2.56.1-64-bit',
-      '2.56.1.windows.1',
-    );
-    final pointerStore = GitRuntimePointerStore(storage: storage);
-    await pointerStore.write(
-      GitRuntimePointer(
-        activeVersion: 'PortableGit-2.56.1-64-bit',
-        activePath: 'versions/PortableGit-2.56.1-64-bit',
-        previousVersion: '',
-        previousPath: '',
-        activatedAt: DateTime.utc(2026, 11, 23),
-      ),
-    );
-    final archive = await _createApplicationArchive(
-      root,
-      version: '1.2.3',
-      includeRuntime: false,
-    );
-    final release = await _releaseForArchive(archive, '1.2.3');
+  windowsOnlyTest(
+    'standard package update preserves the installed runtime',
+    () async {
+      final existingRuntime = await _createRuntime(
+        storage,
+        'PortableGit-2.56.1-64-bit',
+        '2.56.1.windows.1',
+      );
+      final pointerStore = GitRuntimePointerStore(storage: storage);
+      await pointerStore.write(
+        GitRuntimePointer(
+          activeVersion: 'PortableGit-2.56.1-64-bit',
+          activePath: 'versions/PortableGit-2.56.1-64-bit',
+          previousVersion: '',
+          previousPath: '',
+          activatedAt: DateTime.utc(2026, 11, 23),
+        ),
+      );
+      final archive = await _createApplicationArchive(
+        root,
+        version: '1.2.3',
+        includeRuntime: false,
+      );
+      final release = await _releaseForArchive(archive, '1.2.3');
 
-    final result = await installer.installPreparedArchive(
-      release,
-      archive,
-      onProgress: (_) {},
-    );
+      final result = await installer.installPreparedArchive(
+        release,
+        archive,
+        onProgress: (_) {},
+      );
 
-    expect(result.success, isTrue, reason: fixtureText(result.message));
-    expect(
-      await storage.versionsDirectory.list().any(
-        (entry) => entry.path.endsWith('${Platform.pathSeparator}1.2.3'),
-      ),
-      isTrue,
-    );
-    expect(await existingRuntime.exists(), isTrue);
-    final pointer = await pointerStore.read();
-    expect(pointer.activeVersion, 'PortableGit-2.56.1-64-bit');
-  });
+      expect(result.success, isTrue, reason: fixtureText(result.message));
+      expect(
+        await storage.versionsDirectory.list().any(
+          (entry) => entry.path.endsWith('${Platform.pathSeparator}1.2.3'),
+        ),
+        isTrue,
+      );
+      expect(await existingRuntime.exists(), isTrue);
+      final pointer = await pointerStore.read();
+      expect(pointer.activeVersion, 'PortableGit-2.56.1-64-bit');
+    },
+  );
 
-  test('PortableGit package activates the packaged runtime', () async {
-    final archive = await _createApplicationArchive(
-      root,
-      version: '1.2.3',
-      includeRuntime: true,
-    );
-    final release = await _releaseForArchive(archive, '1.2.3');
+  windowsOnlyTest(
+    'PortableGit package activates the packaged runtime',
+    () async {
+      final archive = await _createApplicationArchive(
+        root,
+        version: '1.2.3',
+        includeRuntime: true,
+      );
+      final release = await _releaseForArchive(archive, '1.2.3');
 
-    final result = await installer.installPreparedArchive(
-      release,
-      archive,
-      onProgress: (_) {},
-    );
+      final result = await installer.installPreparedArchive(
+        release,
+        archive,
+        onProgress: (_) {},
+      );
 
-    expect(result.success, isTrue, reason: fixtureText(result.message));
-    final pointer = await GitRuntimePointerStore(storage: storage).read();
-    expect(pointer.activeVersion, 'PortableGit-2.56.1-64-bit');
-    expect(
-      await storage.gitRuntimeVersionDirectory(pointer.activeVersion).exists(),
-      isTrue,
-    );
-  });
+      expect(result.success, isTrue, reason: fixtureText(result.message));
+      final pointer = await GitRuntimePointerStore(storage: storage).read();
+      expect(pointer.activeVersion, 'PortableGit-2.56.1-64-bit');
+      expect(
+        await storage
+            .gitRuntimeVersionDirectory(pointer.activeVersion)
+            .exists(),
+        isTrue,
+      );
+    },
+  );
 
-  test('invalid packaged runtime prevents application activation', () async {
-    final archive = await _createApplicationArchive(
-      root,
-      version: '1.2.3',
-      includeRuntime: true,
-      corruptRuntime: true,
-    );
-    final release = await _releaseForArchive(archive, '1.2.3');
+  windowsOnlyTest(
+    'invalid packaged runtime prevents application activation',
+    () async {
+      final archive = await _createApplicationArchive(
+        root,
+        version: '1.2.3',
+        includeRuntime: true,
+        corruptRuntime: true,
+      );
+      final release = await _releaseForArchive(archive, '1.2.3');
 
-    final result = await installer.installPreparedArchive(
-      release,
-      archive,
-      onProgress: (_) {},
-    );
+      final result = await installer.installPreparedArchive(
+        release,
+        archive,
+        onProgress: (_) {},
+      );
 
-    expect(result.success, isFalse);
-    expect(fixtureText(result.message), contains('PortableGit'));
-    expect(
-      await Directory(
-        '${storage.versionsDirectory.path}${Platform.pathSeparator}1.2.3',
-      ).exists(),
-      isFalse,
-    );
-    expect(await storage.pendingVersionFile.exists(), isFalse);
-  });
+      expect(result.success, isFalse);
+      expect(fixtureText(result.message), contains('PortableGit'));
+      expect(
+        await Directory(
+          '${storage.versionsDirectory.path}${Platform.pathSeparator}1.2.3',
+        ).exists(),
+        isFalse,
+      );
+      expect(await storage.pendingVersionFile.exists(), isFalse);
+    },
+  );
 
-  test(
+  windowsOnlyTest(
     'prepared update archives outside the portable root are preserved',
     () async {
       final outsideRoot = await Directory.systemTemp.createTemp(
@@ -172,34 +186,37 @@ void main() {
     },
   );
 
-  test('mirror bytes with a mismatched digest are rejected', () async {
-    final archive = await _createApplicationArchive(
-      root,
-      version: '1.2.3',
-      includeRuntime: false,
-    );
-    final valid = await _releaseForArchive(archive, '1.2.3');
-    final release = UpdateCheckResult(
-      status: valid.status,
-      message: valid.message,
-      latestVersion: valid.latestVersion,
-      assetName: valid.assetName,
-      downloadUrl: valid.downloadUrl,
-      sha256: List.filled(64, '0').join(),
-      assetSize: valid.assetSize,
-      source: UpdateSource.gitee,
-    );
+  windowsOnlyTest(
+    'mirror bytes with a mismatched digest are rejected',
+    () async {
+      final archive = await _createApplicationArchive(
+        root,
+        version: '1.2.3',
+        includeRuntime: false,
+      );
+      final valid = await _releaseForArchive(archive, '1.2.3');
+      final release = UpdateCheckResult(
+        status: valid.status,
+        message: valid.message,
+        latestVersion: valid.latestVersion,
+        assetName: valid.assetName,
+        downloadUrl: valid.downloadUrl,
+        sha256: List.filled(64, '0').join(),
+        assetSize: valid.assetSize,
+        source: UpdateSource.gitee,
+      );
 
-    final result = await installer.installPreparedArchive(
-      release,
-      archive,
-      onProgress: (_) {},
-    );
+      final result = await installer.installPreparedArchive(
+        release,
+        archive,
+        onProgress: (_) {},
+      );
 
-    expect(result.success, isFalse);
-    expect(fixtureText(result.message), contains('SHA-256'));
-    expect(await archive.exists(), isFalse);
-  });
+      expect(result.success, isFalse);
+      expect(fixtureText(result.message), contains('SHA-256'));
+      expect(await archive.exists(), isFalse);
+    },
+  );
 }
 
 Future<UpdateCheckResult> _releaseForArchive(

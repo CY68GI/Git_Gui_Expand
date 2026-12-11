@@ -1,0 +1,57 @@
+name: Windows CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-windows:
+    name: Validate Windows desktop build
+    runs-on: windows-latest
+    env:
+      PUB_CACHE: ${{ runner.temp }}/pub-cache
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Cache pub packages
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.PUB_CACHE }}
+          key: ${{ runner.os }}-flutter-3.47.9-pub-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-flutter-3.47.9-pub-
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.9"
+          channel: stable
+          cache: true
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Generate and validate localization catalogs
+        run: |
+          flutter gen-l10n
+          dart run tool/generate_l10n_registry.dart
+          dart run tool/validate_localizations.dart --arb-dir lib/l10n --report build/l10n_untranslated.json
+          dart run tool/validate_localization_scripts.dart lib/l10n
+          dart run tool/validate_localization_source.dart
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test shared and Windows suites
+        run: flutter test --exclude-tags "linux-only,golden-linux"
+
+      - name: Build Windows release
+        run: flutter build windows --release

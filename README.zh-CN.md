@@ -4,6 +4,8 @@
 
 [English](README.md) | 简体中文 | [繁體中文](README.zh-TW.md)
 
+[![Linux CI](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/linux-ci.yml/badge.svg)](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/linux-ci.yml)
+[![Windows CI](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/windows-ci.yml/badge.svg)](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/windows-ci.yml)
 [![Windows Release](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/windows-release.yml/badge.svg)](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/windows-release.yml)
 ![platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4)
 ![license](https://img.shields.io/badge/license-MIT-blue)
@@ -18,18 +20,19 @@
 | --- | --- |
 | <img src="docs/images/remote-management.png" width="480" alt="远端管理"> | <img src="docs/images/appearance-settings.png" width="480" alt="外观设置"> |
 
-Git GUI Expand 是一个以 Windows 为首要目标的 Flutter 桌面应用。它把 Git
-仓库中的文件浏览、批量移动、复制、重命名、暂存与提交集中到左右双栏界面中，
-所有文件和提交变更都通过本机 Git CLI 执行。
+Git GUI Expand 是一个通过左右双栏界面操作已有 Git 仓库的 Flutter 桌面应用。
+Windows 10/11 仍是发布运行目标；共享代码开发和 Linux 构建验证以 Linux 为主，
+Windows 原生构建和交互验收则在 Windows 上执行。所有文件和提交变更都通过
+本机 Git CLI 执行。
 
-当前版本：`0.12.0`
+当前版本：`0.13.0`
 
 远程仓库：<https://github.com/CY68GI/Git_Gui_Expand>
 Gitee 镜像：<https://gitee.com/CY68EWZRY/Git_Gui_Expand>
 
 ## 当前支持
 
-- Windows 10/11 为当前开发和验证平台。
+- Windows 10/11 为当前发布运行目标；Linux 为主要开发和 Linux 构建验证环境。
 - 选择并打开已经初始化的 Git 仓库根目录。
 - 可打开空白文件夹，并询问是否立即执行 `git init`。
 - 可从 HTTPS、SSH 或本地 Git 地址克隆仓库。
@@ -80,7 +83,7 @@ Gitee 镜像：<https://gitee.com/CY68EWZRY/Git_Gui_Expand>
 - 使用稳定 Launcher 与独立版本目录完成热更新和启动失败自动回滚。
 - 新版本通过启动检查后只保留当前版本，自动清理其他版本、更新 ZIP 和临时解压目录。
 - 项目使用 Git 标签版本控制，推送 `v*` 标签会触发 Windows Release 构建与上传。
-- Linux 和 macOS 目录已由 Flutter 保留，但当前版本未开发、未构建验证。
+- Linux 是当前主要开发和 Linux 构建验证环境，但尚未作为受支持的 Linux 发行版；macOS 暂缓开发。
 
 ## Git 功能覆盖
 
@@ -136,12 +139,22 @@ Gitee 镜像：<https://gitee.com/CY68EWZRY/Git_Gui_Expand>
 
 ## 环境要求
 
-- Flutter `3.47.x` 或兼容版本
-- Dart `3.13.x`
-- Git `2.40+`
-- Windows 构建需要 Visual Studio 的“使用 C++ 的桌面开发”工作负载
+运行已发布软件：
 
-确认环境：
+- Windows 10 或 Windows 11 x64。
+- Git `2.40+`；使用 PortableGit 包时可不另外安装。
+
+进行源码开发：
+
+- Linux 开发使用 Ubuntu 26.04、ext4 工作区、Flutter 3.47.9、Dart 3.13.7、
+  Linux Git、GTK3 和[开发环境](docs/DEVELOPMENT_ENVIRONMENTS.md)中的固定工具链。
+- Windows 开发使用 Flutter 3.47.9、Dart 3.13.7、Git `2.40+` 和 Visual Studio
+  的“使用 C++ 的桌面开发”工作负载。
+- Linux 与 Windows 检出目录分别保存 `.dart_tool`、`build` 和包缓存。
+
+Linux 构建和测试已在 CI 中验证，但尚未支持 Linux 桌面发行；macOS 仍暂缓。
+
+确认基础环境：
 
 ```powershell
 flutter --version
@@ -170,11 +183,39 @@ PortableGit 包可在“设置 → Git”中选择把稳定的
 
 ## 运行与构建
 
+每个原生目标都在自己的主机上构建，Flutter 无法从 Linux 交叉编译 Windows。
+
+Linux 主导验证流程：
+
+```bash
+bash tool/bootstrap_linux_dev.sh
+source "$HOME/.config/git_gui_expand/linux_env.sh"
+bash tool/check_linux_dev_environment.sh
+flutter doctor -v
+flutter pub get
+flutter gen-l10n
+dart run tool/generate_l10n_registry.dart
+dart run tool/validate_localizations.dart --arb-dir lib/l10n --report build/l10n_untranslated.json
+dart run tool/validate_localization_scripts.dart lib/l10n
+dart run tool/validate_localization_source.dart
+flutter analyze
+bash tool/test_linux.sh
+flutter build linux --release
+```
+
+Linux 产物位于 `build/linux/x64/release/bundle/`，仅作为验证产物，不是受支持的发行包。
+
+Windows 原生验证流程：
+
 ```powershell
 flutter pub get
-flutter run -d windows
-flutter test
+flutter gen-l10n
+dart run tool/generate_l10n_registry.dart
+dart run tool/validate_localizations.dart --arb-dir lib/l10n --report build/l10n_untranslated.json
+dart run tool/validate_localization_scripts.dart lib/l10n
+dart run tool/validate_localization_source.dart
 flutter analyze
+pwsh -File tool/test_windows.ps1
 flutter build windows --release
 ```
 
@@ -183,6 +224,11 @@ Release 输出目录：
 ```text
 build\windows\x64\runner\Release\
 ```
+
+普通推送和拉取请求会运行只读的 Linux 与 Windows 验证工作流，两者都是完成
+发布证据前的必需检查。Windows 原生构建可由 Windows CI 或 Windows 虚拟机/实体机
+完成；Linux 通过不能替代 Windows 验证或交互验收清单。不支持从 Linux 交叉编译
+Windows、使用 Wine 作为发布构建环境，也不支持从 WSL 发布生产版本。
 
 软件运行目标仓库必须已执行过 `git init`，并且选择的是仓库根目录，不是其子目录。
 
@@ -272,7 +318,7 @@ License，许可证位于 `assets/fonts`。字体大小限制为 90%–110%，�
   current-version.txt
   pending-version.txt          # 仅更新准备完成后出现
   versions/
-    0.12.0/                   # 当前唯一保留的版本
+    0.13.0/                   # 当前唯一保留的版本
       maintenance/
         GitGuiExpandLauncher.exe
       git_gui_expand.exe
@@ -354,22 +400,26 @@ lib/
     repository/      # 状态控制器
     start/           # 仓库打开页
 windows/             # Windows Runner 与原生多版本 Launcher
-linux/               # 预留，未开发验证
+linux/               # Linux 主导开发与构建验证 Runner
 macos/               # 预留，未开发验证
 docs/                # 架构、交互与平台路线
 test/                # Git、远端、历史、字体、设置与启动页测试
 assets/icons/        # 圆角矩形应用图标
 assets/fonts/        # 软件内置 UI 字体与 OFL 许可证
 tool/                # 图标、发布说明等构建辅助脚本
-.github/workflows/   # 标签触发的 Windows Release 构建
+.github/workflows/   # Linux/Windows 只读验证与标签触发的 Windows Release
 ```
 
-更多说明见 [架构文档](docs/ARCHITECTURE.md)、
-[交互说明](docs/UX.md)、[贡献与安全约束](docs/CONTRIBUTING.md) 和
-[平台路线](docs/platforms/README.md)。
+更多说明见 [开发环境](docs/DEVELOPMENT_ENVIRONMENTS.md)、
+[架构文档](docs/ARCHITECTURE.md)、[交互说明](docs/UX.md)、
+[贡献与安全约束](docs/CONTRIBUTING.md)、[平台指南](docs/platforms/README.md)、
+[Windows 验收清单](docs/WINDOWS_ACCEPTANCE_CHECKLIST.md) 和
+[发布清单](docs/RELEASE_CHECKLIST.md)。
 
 ## 已知边界
 
+- Linux 已用于主导开发和构建验证，但 Linux 桌面发行与系统集成尚未支持。
+- 不支持从 Linux 交叉编译 Windows、使用 Wine 构建发布包或从 WSL 发布生产版本。
 - Windows 文件名规则会主动拒绝尾随点/空格及 `<>:"|?*` 等非法字符。
 - 空目录不会被 Git 跟踪，因此资源面板只显示包含 Git 文件的项目。
 - 复制目录会复制其中 tracked/untracked 且未被 `.gitignore` 排除的文件。

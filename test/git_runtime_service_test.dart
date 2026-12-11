@@ -1,3 +1,6 @@
+@Tags(['windows-only'])
+library;
+
 import 'dart:io';
 import 'dart:async';
 
@@ -7,141 +10,108 @@ import 'package:git_gui_expand/core/services/git_runtime_installation_service.da
 import 'package:git_gui_expand/core/services/git_runtime_service.dart';
 
 void main() {
-  late Directory temporaryDirectory;
-  late AppStorageService storage;
+  group('Windows Git runtime discovery', () {
+    late Directory temporaryDirectory;
+    late AppStorageService storage;
 
-  setUp(() async {
-    temporaryDirectory = await Directory.systemTemp.createTemp(
-      'git_gui_runtime_',
-    );
-    storage = AppStorageService(
-      softwareDirectoryOverride: temporaryDirectory.path,
-    );
-  });
+    setUp(() async {
+      temporaryDirectory = await Directory.systemTemp.createTemp(
+        'git_gui_runtime_',
+      );
+      storage = AppStorageService(
+        softwareDirectoryOverride: temporaryDirectory.path,
+      );
+    });
 
-  tearDown(() async {
-    if (await temporaryDirectory.exists()) {
-      await temporaryDirectory.delete(recursive: true);
-    }
-  });
+    tearDown(() async {
+      if (await temporaryDirectory.exists()) {
+        await temporaryDirectory.delete(recursive: true);
+      }
+    });
 
-  test('reports unavailable when no system or bundled Git validates', () async {
-    final discovery = GitRuntimeDiscovery(
-      storage: storage,
-      candidateProvider: () async => const [],
-      versionProbe: (_) async => null,
-    );
+    test(
+      'reports unavailable when no system or bundled Git validates',
+      () async {
+        final discovery = GitRuntimeDiscovery(
+          storage: storage,
+          candidateProvider: () async => const [],
+          versionProbe: (_) async => null,
+        );
 
-    final status = await discovery.discover();
+        final status = await discovery.discover();
 
-    expect(status.isAvailable, isFalse);
-    expect(status.source, isNull);
-    expect(status.checkedAt, isNotNull);
-    expect(status.error, contains('No Git executable'));
-  });
-
-  test('uses a valid system Git when no bundled runtime exists', () async {
-    const systemPath = r'C:\Program Files\Git\cmd\git.exe';
-    final discovery = GitRuntimeDiscovery(
-      storage: storage,
-      candidateProvider: () async => const [systemPath],
-      versionProbe: (path) async =>
-          path == systemPath ? '2.56.1.windows.1' : null,
+        expect(status.isAvailable, isFalse);
+        expect(status.source, isNull);
+        expect(status.checkedAt, isNotNull);
+        expect(status.error, contains('No Git executable'));
+      },
     );
 
-    final status = await discovery.discover();
+    test('uses a valid system Git when no bundled runtime exists', () async {
+      const systemPath = r'C:\Program Files\Git\cmd\git.exe';
+      final discovery = GitRuntimeDiscovery(
+        storage: storage,
+        candidateProvider: () async => const [systemPath],
+        versionProbe: (path) async =>
+            path == systemPath ? '2.56.1.windows.1' : null,
+      );
 
-    expect(status.isAvailable, isTrue);
-    expect(status.source, GitRuntimeSource.system);
-    expect(status.executablePath, systemPath);
-    expect(status.version, '2.56.1.windows.1');
-  });
+      final status = await discovery.discover();
 
-  test('uses bundled Git when no external system Git validates', () async {
-    final bundled = storage.gitRuntimeExecutableFile.path;
-    final discovery = GitRuntimeDiscovery(
-      storage: storage,
-      candidateProvider: () async => const [],
-      versionProbe: (path) async => path == bundled ? '2.50.0' : null,
-    );
+      expect(status.isAvailable, isTrue);
+      expect(status.source, GitRuntimeSource.system);
+      expect(status.executablePath, systemPath);
+      expect(status.version, '2.56.1.windows.1');
+    });
 
-    final status = await discovery.discover();
-
-    expect(status.isAvailable, isTrue);
-    expect(status.source, GitRuntimeSource.bundled);
-    expect(status.executablePath, bundled);
-    expect(status.version, '2.50.0');
-  });
-
-  test('system Git wins when both sources are available', () async {
-    const systemPath = r'C:\Program Files\Git\cmd\git.exe';
-    final bundled = storage.gitRuntimeExecutableFile.path;
-    final discovery = GitRuntimeDiscovery(
-      storage: storage,
-      candidateProvider: () async => const [systemPath],
-      versionProbe: (path) async =>
-          path == systemPath || path == bundled ? '2.56.1' : null,
-    );
-
-    final status = await discovery.discover();
-
-    expect(status.source, GitRuntimeSource.system);
-    expect(status.executablePath, systemPath);
-  });
-
-  test('a bundled path in PATH remains classified as bundled', () async {
-    final bundled = storage.gitRuntimeExecutableFile.path;
-    final discovery = GitRuntimeDiscovery(
-      storage: storage,
-      candidateProvider: () async => [bundled],
-      versionProbe: (path) async => path == bundled ? '2.50.0' : null,
-    );
-
-    final status = await discovery.discover();
-
-    expect(status.isAvailable, isTrue);
-    expect(status.source, GitRuntimeSource.bundled);
-    expect(status.executablePath, bundled);
-  });
-
-  test('runtime activation waits for active Git commands', () async {
-    final manager = GitRuntimeManager(
-      discovery: GitRuntimeDiscovery(
+    test('uses bundled Git when no external system Git validates', () async {
+      final bundled = storage.gitRuntimeExecutableFile.path;
+      final discovery = GitRuntimeDiscovery(
         storage: storage,
         candidateProvider: () async => const [],
-        versionProbe: (_) async => null,
-      ),
-    );
-    final installation = _RecordingInstallationService(storage: storage);
-    final gate = Completer<void>();
-    unawaited(
-      manager.runWithCommandTracking(() async {
-        await gate.future;
-      }),
-    );
-    final runtime = _fakeValidatedRuntime(storage);
-    var completed = false;
+        versionProbe: (path) async => path == bundled ? '2.50.0' : null,
+      );
 
-    final activation = manager
-        .activateRuntime(
-          installationService: installation,
-          runtime: runtime,
-          idleTimeout: const Duration(seconds: 1),
-        )
-        .then((_) => completed = true);
-    await Future<void>.delayed(const Duration(milliseconds: 120));
-    expect(installation.activateCalls, 0);
-    expect(completed, isFalse);
+      final status = await discovery.discover();
 
-    gate.complete();
-    await activation;
-    expect(installation.activateCalls, 1);
-    expect(completed, isTrue);
-  });
+      expect(status.isAvailable, isTrue);
+      expect(status.source, GitRuntimeSource.bundled);
+      expect(status.executablePath, bundled);
+      expect(status.version, '2.50.0');
+    });
 
-  test(
-    'runtime activation refuses to replace a busy runtime on timeout',
-    () async {
+    test('system Git wins when both sources are available', () async {
+      const systemPath = r'C:\Program Files\Git\cmd\git.exe';
+      final bundled = storage.gitRuntimeExecutableFile.path;
+      final discovery = GitRuntimeDiscovery(
+        storage: storage,
+        candidateProvider: () async => const [systemPath],
+        versionProbe: (path) async =>
+            path == systemPath || path == bundled ? '2.56.1' : null,
+      );
+
+      final status = await discovery.discover();
+
+      expect(status.source, GitRuntimeSource.system);
+      expect(status.executablePath, systemPath);
+    });
+
+    test('a bundled path in PATH remains classified as bundled', () async {
+      final bundled = storage.gitRuntimeExecutableFile.path;
+      final discovery = GitRuntimeDiscovery(
+        storage: storage,
+        candidateProvider: () async => [bundled],
+        versionProbe: (path) async => path == bundled ? '2.50.0' : null,
+      );
+
+      final status = await discovery.discover();
+
+      expect(status.isAvailable, isTrue);
+      expect(status.source, GitRuntimeSource.bundled);
+      expect(status.executablePath, bundled);
+    });
+
+    test('runtime activation waits for active Git commands', () async {
       final manager = GitRuntimeManager(
         discovery: GitRuntimeDiscovery(
           storage: storage,
@@ -156,19 +126,57 @@ void main() {
           await gate.future;
         }),
       );
+      final runtime = _fakeValidatedRuntime(storage);
+      var completed = false;
 
-      await expectLater(
-        manager.activateRuntime(
-          installationService: installation,
-          runtime: _fakeValidatedRuntime(storage),
-          idleTimeout: const Duration(milliseconds: 50),
-        ),
-        throwsA(isA<TimeoutException>()),
-      );
+      final activation = manager
+          .activateRuntime(
+            installationService: installation,
+            runtime: runtime,
+            idleTimeout: const Duration(seconds: 1),
+          )
+          .then((_) => completed = true);
+      await Future<void>.delayed(const Duration(milliseconds: 120));
       expect(installation.activateCalls, 0);
+      expect(completed, isFalse);
+
       gate.complete();
-    },
-  );
+      await activation;
+      expect(installation.activateCalls, 1);
+      expect(completed, isTrue);
+    });
+
+    test(
+      'runtime activation refuses to replace a busy runtime on timeout',
+      () async {
+        final manager = GitRuntimeManager(
+          discovery: GitRuntimeDiscovery(
+            storage: storage,
+            candidateProvider: () async => const [],
+            versionProbe: (_) async => null,
+          ),
+        );
+        final installation = _RecordingInstallationService(storage: storage);
+        final gate = Completer<void>();
+        unawaited(
+          manager.runWithCommandTracking(() async {
+            await gate.future;
+          }),
+        );
+
+        await expectLater(
+          manager.activateRuntime(
+            installationService: installation,
+            runtime: _fakeValidatedRuntime(storage),
+            idleTimeout: const Duration(milliseconds: 50),
+          ),
+          throwsA(isA<TimeoutException>()),
+        );
+        expect(installation.activateCalls, 0);
+        gate.complete();
+      },
+    );
+  }, skip: !Platform.isWindows);
 }
 
 ValidatedGitRuntime _fakeValidatedRuntime(AppStorageService storage) {

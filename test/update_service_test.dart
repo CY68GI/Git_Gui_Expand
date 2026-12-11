@@ -8,6 +8,7 @@ import 'package:git_gui_expand/core/localization/runtime_messages.dart';
 import 'package:git_gui_expand/core/services/update_service.dart';
 
 import 'support/localized_message_fixture.dart';
+import 'support/platform_test_case.dart';
 
 void main() {
   late Directory temporaryDirectory;
@@ -29,7 +30,7 @@ void main() {
     }
   });
 
-  test('selects a verified Windows x64 release asset', () {
+  windowsOnlyTest('selects a verified Windows x64 release asset', () {
     final asset = service.selectWindowsAsset([
       {
         'name': 'Git_Gui_Expand-v0.5.0-linux-x64.zip',
@@ -51,77 +52,86 @@ void main() {
     expect(asset.size, 123);
   });
 
-  test('prefers the standard package when both package types exist', () {
-    final assets = [
-      {
-        'name': 'Git_Gui_Expand-v0.10.0-windows-x64-PortableGit.zip',
-        'browser_download_url': 'https://github.com/CY68GI/Git_Gui_Expand/releases/download/v0.10.0/portable.zip',
-        'digest': 'sha256:${_repeat('a')}',
-        'size': 200,
-      },
-      {
-        'name': 'Git_Gui_Expand-v0.10.0-windows-x64.zip',
-        'browser_download_url': 'https://github.com/CY68GI/Git_Gui_Expand/releases/download/v0.10.0/standard.zip',
-        'digest': 'sha256:${_repeat('b')}',
-        'size': 100,
-      },
-    ];
+  windowsOnlyTest(
+    'prefers the standard package when both package types exist',
+    () {
+      final assets = [
+        {
+          'name': 'Git_Gui_Expand-v0.10.0-windows-x64-PortableGit.zip',
+          'browser_download_url': 'https://github.com/CY68GI/Git_Gui_Expand/releases/download/v0.10.0/portable.zip',
+          'digest': 'sha256:${_repeat('a')}',
+          'size': 200,
+        },
+        {
+          'name': 'Git_Gui_Expand-v0.10.0-windows-x64.zip',
+          'browser_download_url': 'https://github.com/CY68GI/Git_Gui_Expand/releases/download/v0.10.0/standard.zip',
+          'digest': 'sha256:${_repeat('b')}',
+          'size': 100,
+        },
+      ];
 
-    final selected = service.selectWindowsAsset(assets);
-    final standardDigest = service.extractSha256ForAsset(
-      assets,
-      'Git_Gui_Expand-v0.10.0-windows-x64.zip',
-    );
-    final portableDigest = service.extractSha256ForAsset(
-      assets,
-      'Git_Gui_Expand-v0.10.0-windows-x64-PortableGit.zip',
-    );
+      final selected = service.selectWindowsAsset(assets);
+      final standardDigest = service.extractSha256ForAsset(
+        assets,
+        'Git_Gui_Expand-v0.10.0-windows-x64.zip',
+      );
+      final portableDigest = service.extractSha256ForAsset(
+        assets,
+        'Git_Gui_Expand-v0.10.0-windows-x64-PortableGit.zip',
+      );
 
-    expect(selected?.name, 'Git_Gui_Expand-v0.10.0-windows-x64.zip');
-    expect(standardDigest, _repeat('b'));
-    expect(portableDigest, _repeat('a'));
-  });
+      expect(selected?.name, 'Git_Gui_Expand-v0.10.0-windows-x64.zip');
+      expect(standardDigest, _repeat('b'));
+      expect(portableDigest, _repeat('a'));
+    },
+  );
 
-  test('selects a Gitee Windows release asset and checksum text', () {
-    final hash = _repeat('e');
-    final asset = service.selectWindowsAsset([
-      {
-        'name': 'Git_Gui_Expand-v0.9.6-windows-x64.zip',
-        'browser_download_url': 'https://gitee.com/CY68EWZRY/Git_Gui_Expand/releases/download/v0.9.6/Git_Gui_Expand-v0.9.6-windows-x64.zip',
-      },
-    ], source: UpdateSource.gitee);
+  windowsOnlyTest(
+    'selects a Gitee Windows release asset and checksum text',
+    () {
+      final hash = _repeat('e');
+      final asset = service.selectWindowsAsset([
+        {
+          'name': 'Git_Gui_Expand-v0.9.6-windows-x64.zip',
+          'browser_download_url': 'https://gitee.com/CY68EWZRY/Git_Gui_Expand/releases/download/v0.9.6/Git_Gui_Expand-v0.9.6-windows-x64.zip',
+        },
+      ], source: UpdateSource.gitee);
 
-    expect(asset, isNotNull);
-    expect(asset!.name, contains('windows-x64.zip'));
-    expect(
-      service.extractSha256FromChecksumText(
-        '$hash  Git_Gui_Expand-v0.9.6-windows-x64.zip',
-      ),
-      hash,
-    );
-  });
+      expect(asset, isNotNull);
+      expect(asset!.name, contains('windows-x64.zip'));
+      expect(
+        service.extractSha256FromChecksumText(
+          '$hash  Git_Gui_Expand-v0.9.6-windows-x64.zip',
+        ),
+        hash,
+      );
+    },
+  );
 
-  test('rejects release assets without GitHub HTTPS URL or SHA-256', () {
-    expect(
-      service.selectWindowsAsset([
+  windowsOnlyTest(
+    'rejects release assets without GitHub HTTPS URL or SHA-256',
+    () {
+      expect(
+        service.selectWindowsAsset([
+          {
+            'name': 'Git_Gui_Expand-v0.5.0-windows-x64.zip',
+            'browser_download_url': 'http://example.com/update.zip',
+            'digest': 'sha256:${_repeat('c')}',
+          },
+        ]),
+        isNull,
+      );
+      final asset = service.selectWindowsAsset([
         {
           'name': 'Git_Gui_Expand-v0.5.0-windows-x64.zip',
-          'browser_download_url': 'http://example.com/update.zip',
-          'digest': 'sha256:${_repeat('c')}',
+          'browser_download_url': 'https://github.com/CY68GI/Git_Gui_Expand/releases/download/v0.5.0/windows.zip',
         },
-      ]),
-      isNull,
-    );
-    final asset = service.selectWindowsAsset([
-      {
-        'name': 'Git_Gui_Expand-v0.5.0-windows-x64.zip',
-        'browser_download_url': 'https://github.com/CY68GI/Git_Gui_Expand/releases/download/v0.5.0/windows.zip',
-      },
-    ]);
-    expect(asset?.sha256, isEmpty);
-  });
+      ]);
+      expect(asset?.sha256, isEmpty);
+    },
+  );
 
-  test(
+  windowsOnlyTest(
     'refuses automatic installation when no trusted digest exists',
     () async {
       final installer = UpdateInstallerService(
@@ -144,28 +154,31 @@ void main() {
     },
   );
 
-  test('extracts SHA-256 from release asset HTML as API fallback', () {
-    final hash = _repeat('d');
-    final html =
-        '<div>Git_Gui_Expand-v0.5.1-windows-x64.zip</div>'
-        '<span>sha256:$hash</span>';
+  windowsOnlyTest(
+    'extracts SHA-256 from release asset HTML as API fallback',
+    () {
+      final hash = _repeat('d');
+      final html =
+          '<div>Git_Gui_Expand-v0.5.1-windows-x64.zip</div>'
+          '<span>sha256:$hash</span>';
 
-    expect(
-      service.extractSha256FromReleasePage(
-        html,
-        assetName: 'Git_Gui_Expand-v0.5.1-windows-x64.zip',
-      ),
-      hash,
-    );
-  });
+      expect(
+        service.extractSha256FromReleasePage(
+          html,
+          assetName: 'Git_Gui_Expand-v0.5.1-windows-x64.zip',
+        ),
+        hash,
+      );
+    },
+  );
 
-  test('compares release versions numerically', () {
+  windowsOnlyTest('compares release versions numerically', () {
     expect(service.compareVersions('0.10.0', '0.9.9'), greaterThan(0));
     expect(service.compareVersions('v0.5.0', '0.5'), 0);
     expect(service.compareVersions('0.4.9', '0.5.0'), lessThan(0));
   });
 
-  test(
+  windowsOnlyTest(
     'calculates update SHA-256 without depending on shell text encoding',
     () async {
       final file = File(
@@ -186,7 +199,7 @@ void main() {
     },
   );
 
-  test('launcher configuration and version markers are present', () async {
+  windowsOnlyTest('launcher configuration and version markers are present', () async {
     final launcherSource = await File(
       '${Directory.current.path}${Platform.pathSeparator}windows'
       '${Platform.pathSeparator}launcher${Platform.pathSeparator}main.cpp',
@@ -221,10 +234,9 @@ void main() {
     expect(cmake, contains('GitGuiExpandLauncher'));
   });
 
-  test(
+  windowsOnlyTest(
     'release packaging script parses and writes marker without BOM',
     () async {
-      if (!Platform.isWindows) return;
       final script = File(
         '${Directory.current.path}${Platform.pathSeparator}tool'
         '${Platform.pathSeparator}package_windows_release.ps1',
@@ -251,49 +263,50 @@ void main() {
     },
   );
 
-  test('release notes include only the previous-tag commit range', () async {
-    if (!Platform.isWindows) return;
-    final output = File(
-      '${temporaryDirectory.path}${Platform.pathSeparator}release-notes.md',
-    );
-    final result = await Process.run(
-      'pwsh',
-      [
-        '-NoProfile',
-        '-NonInteractive',
-        '-ExecutionPolicy',
-        'Bypass',
-        '-File',
-        'tool\\generate_release_notes.ps1',
-        '-Tag',
-        'v0.5.0',
-        '-OutputPath',
-        output.path,
-      ],
-      workingDirectory: Directory.current.path,
-      runInShell: false,
-    );
+  windowsOnlyTest(
+    'release notes include only the previous-tag commit range',
+    () async {
+      final output = File(
+        '${temporaryDirectory.path}${Platform.pathSeparator}release-notes.md',
+      );
+      final result = await Process.run(
+        'pwsh',
+        [
+          '-NoProfile',
+          '-NonInteractive',
+          '-ExecutionPolicy',
+          'Bypass',
+          '-File',
+          'tool\\generate_release_notes.ps1',
+          '-Tag',
+          'v0.5.0',
+          '-OutputPath',
+          output.path,
+        ],
+        workingDirectory: Directory.current.path,
+        runInShell: false,
+      );
 
-    expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');
-    final notes = await output.readAsString();
-    expect(notes, contains('v0.4.0 到 v0.5.0 之间的更新'));
-    expect(notes, contains('changes from v0.4.0 to v0.5.0'));
-    expect(notes, contains('v0.4.0 到 v0.5.0 之間的更新'));
-    expect(notes, contains('- feat: add verified automatic updates'));
-    expect(notes, isNot(contains('## 0.2.1')));
-    expect(
-      notes.indexOf('Git_Gui_Expand-v0.5.0-windows-x64.zip'),
-      lessThan(
-        notes.indexOf('Git_Gui_Expand-v0.5.0-windows-x64-PortableGit.zip'),
-      ),
-    );
-    expect(notes, contains('PortableGit-2.56.1-64-bit-runtime.zip'));
-    expect(notes, contains('No separate'));
-    expect(notes, isNot(contains('.zip.sha256')));
-  });
+      expect(result.exitCode, 0, reason: '${result.stdout}\n${result.stderr}');
+      final notes = await output.readAsString();
+      expect(notes, contains('v0.4.0 到 v0.5.0 之间的更新'));
+      expect(notes, contains('changes from v0.4.0 to v0.5.0'));
+      expect(notes, contains('v0.4.0 到 v0.5.0 之間的更新'));
+      expect(notes, contains('- feat: add verified automatic updates'));
+      expect(notes, isNot(contains('## 0.2.1')));
+      expect(
+        notes.indexOf('Git_Gui_Expand-v0.5.0-windows-x64.zip'),
+        lessThan(
+          notes.indexOf('Git_Gui_Expand-v0.5.0-windows-x64-PortableGit.zip'),
+        ),
+      );
+      expect(notes, contains('PortableGit-2.56.1-64-bit-runtime.zip'));
+      expect(notes, contains('No separate'));
+      expect(notes, isNot(contains('.zip.sha256')));
+    },
+  );
 
-  test('Gitee upload script parses successfully', () async {
-    if (!Platform.isWindows) return;
+  windowsOnlyTest('Gitee upload script parses successfully', () async {
     final script = File(
       '${Directory.current.path}${Platform.pathSeparator}tool'
       '${Platform.pathSeparator}upload_gitee_release.ps1',

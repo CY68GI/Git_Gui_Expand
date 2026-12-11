@@ -198,6 +198,14 @@ String localizeAppMessage(AppL10n l10n, String key, [Map<String, Object?> values
       return l10n.changelog0120ItemSemantics;
     case 'changelog0120Title':
       return l10n.changelog0120Title;
+    case 'changelog0130ItemCi':
+      return l10n.changelog0130ItemCi;
+    case 'changelog0130ItemDocumentation':
+      return l10n.changelog0130ItemDocumentation;
+    case 'changelog0130ItemToolchain':
+      return l10n.changelog0130ItemToolchain;
+    case 'changelog0130Title':
+      return l10n.changelog0130Title;
     case 'changelog099ItemFastForwardPull':
       return l10n.changelog099ItemFastForwardPull;
     case 'changelog099ItemFetchPlan':

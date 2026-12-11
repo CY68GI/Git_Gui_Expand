@@ -8,12 +8,37 @@ consent.
 ## 1. Verify the worktree
 
 - [ ] Review the exact staged and unstaged changes; do not mix unrelated plans.
-- [ ] Run analyzer, the complete test suite, localization checks, policy tests,
-  and OpenSpec strict validation.
+- [ ] Confirm the validation and build use native hosts:
+  [Development Environments](DEVELOPMENT_ENVIRONMENTS.md). Do not use Windows
+  cross-compilation from Linux, Wine as a release builder, or a production
+  release flow from WSL.
+- [ ] Confirm the Linux and Windows checkouts use separate `.dart_tool`,
+  `build`, and package caches.
+- [ ] Run analyzer, the complete native test suite, localization checks, policy
+  tests, workflow contract tests, and OpenSpec strict validation on each
+  affected host.
+- [ ] Confirm the Linux CI job passes localization validation, analyzer,
+  shared/Linux tagged tests, and `flutter build linux --release`.
+- [ ] Confirm the Windows CI job passes localization validation, analyzer,
+  shared/Windows tagged tests, and `flutter build windows --release`.
+- [ ] Confirm ordinary validation workflows have read-only repository
+  permissions and do not publish a Release. Do not require a tag, PortableGit
+  publication, or Gitee secrets for pull-request validation.
 - [ ] Confirm the build output and release notes belong to the version being
   released.
 
-## 2. Verify test-target isolation
+## 2. Complete Windows acceptance
+
+- [ ] Complete sections 1 through 7 of the
+  [Windows acceptance checklist](WINDOWS_ACCEPTANCE_CHECKLIST.md) on Windows 10
+  or Windows 11 against the exact candidate artifacts.
+- [ ] Record the tester, operating-system build, candidate tag and commit,
+  package SHA-256 values, every failure, every accepted risk, and any deferred
+  candidate-on-public-release check.
+- [ ] Do not create the release tag or upload assets while required
+  pre-publication acceptance remains incomplete.
+
+## 3. Verify test-target isolation
 
 - [ ] Before any destructive or integration test, resolve the repository path and
   read `origin`.
@@ -24,7 +49,7 @@ consent.
 - [ ] Stop if either identity differs. A copied checkout, alternate remote,
   symlink, redirected URL, or lookalike path does not inherit test permission.
 
-## 3. Gate each production remote write
+## 4. Gate each production remote write
 
 - [ ] Immediately before a source push, obtain a current explicit user approval
   naming the production repository, branch/ref, remote(s), and force behavior.
@@ -37,15 +62,17 @@ consent.
   asset upload, or later repository change.
 - [ ] Stop if the target repository, tag, asset, or hosting destination changes.
 
-## 4. Publish and verify
+## 5. Publish and verify
 
 - [ ] Push source only after its gate is approved.
 - [ ] Create the release tag only after its gate is approved.
 - [ ] Upload assets only after the asset-upload gate is approved.
+- [ ] Complete section 8 of the Windows acceptance checklist against the
+  published candidate before announcing or declaring the release complete.
 - [ ] Verify GitHub and Gitee source refs and Release assets independently.
 - [ ] Record any skipped step or failure; do not infer approval from silence.
 
-## 5. Gitee attachment retention
+## 6. Gitee attachment retention
 
 - [ ] Publish the standard package, PortableGit package, and runtime package to
   GitHub; GitHub is the complete binary archive.

@@ -18,6 +18,22 @@ class ChangelogEntry {
 
 const List<ChangelogEntry> builtInChangelog = [
   ChangelogEntry(
+    version: '0.13.0',
+    date: '2026-12-11',
+    title: 'Linux 主导开发与双平台验证',
+    titleKey: 'changelog0130Title',
+    items: [
+      '新增固定版本的 Ubuntu/WSL Flutter、Dart、Node 和 OpenSpec 工具链、初始化脚本与环境检查。',
+      '拆分共享、Windows 专属、Linux 专属和平台 golden 测试，并新增只读的 Linux 与 Windows CI 验证。',
+      '新增原生主机构建说明、Windows 交互验收清单和三语言文档；Windows Release 仍只由标签触发。',
+    ],
+    itemKeys: [
+      'changelog0130ItemToolchain',
+      'changelog0130ItemCi',
+      'changelog0130ItemDocumentation',
+    ],
+  ),
+  ChangelogEntry(
     version: '0.12.0',
     date: '2026-12-01',
     title: '可访问命令面板与只读诊断',

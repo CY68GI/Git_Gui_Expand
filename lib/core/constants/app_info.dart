@@ -2,7 +2,7 @@ class AppInfo {
   const AppInfo._();
 
   static const String englishName = 'Git GUI Expand';
-  static const String version = '0.12.0';
+  static const String version = '0.13.0';
   static const String owner = 'CY68GI';
   static const String repository = 'Git_Gui_Expand';
   static const String repositoryUrl =

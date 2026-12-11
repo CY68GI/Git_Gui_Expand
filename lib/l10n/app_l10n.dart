@@ -4779,6 +4779,30 @@ abstract class AppL10n {
   /// **'Clear the search to see every installed font.'**
   String get clearTheSearchToSeeEveryInstalledFont;
 
+  /// No description provided for @changelog0130Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Linux-primary development and dual-platform validation'**
+  String get changelog0130Title;
+
+  /// No description provided for @changelog0130ItemToolchain.
+  ///
+  /// In en, this message translates to:
+  /// **'Added a pinned Ubuntu/WSL Flutter, Dart, Node, and OpenSpec toolchain with repeatable bootstrap and environment verification.'**
+  String get changelog0130ItemToolchain;
+
+  /// No description provided for @changelog0130ItemCi.
+  ///
+  /// In en, this message translates to:
+  /// **'Split shared, Windows-only, Linux-only, and platform-golden tests and added read-only Linux and Windows CI validation.'**
+  String get changelog0130ItemCi;
+
+  /// No description provided for @changelog0130ItemDocumentation.
+  ///
+  /// In en, this message translates to:
+  /// **'Added native-host build guidance, a Windows interactive acceptance checklist, and three-language documentation; Windows Releases remain tag-only.'**
+  String get changelog0130ItemDocumentation;
+
   /// No description provided for @changelog0120Title.
   ///
   /// In en, this message translates to:
