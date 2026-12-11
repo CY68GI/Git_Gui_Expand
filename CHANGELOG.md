@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.13.1 - 2026-12-11
+
+### English
+
+- Added an AMD64 Debian package with the Flutter Linux bundle, application
+  launcher, desktop entry, and application icon.
+- Installed Linux builds now keep settings, logs, and writable runtime data in
+  the user's XDG data directory.
+- Added Linux folder selection through the system file picker and continued
+  file-manager/default-application integration through `xdg-open`.
+- GitHub and Gitee Releases now provide Linux DEB assets and retain the current
+  and previous DEB versions.
+
+### 简体中文
+
+- 新增 AMD64 Debian 安装包，包含 Flutter Linux 程序、应用启动器、桌面入口和图标。
+- 安装版 Linux 将设置、日志和可写运行时数据保存在用户的 XDG 数据目录。
+- 新增基于系统文件选择器的 Linux 文件夹选择，并继续通过 `xdg-open`
+  打开目录和使用默认应用打开文件。
+- GitHub 与 Gitee Release 新提供 Linux DEB，并保留当前和上一版本。
+
+### 繁體中文
+
+- 新增 AMD64 Debian 安裝套件，包含 Flutter Linux 程式、應用程式啟動器、
+  桌面入口與圖示。
+- 安裝版 Linux 將設定、日誌與可寫執行環境資料保存在使用者的 XDG 資料目錄。
+- 新增基於系統檔案選擇器的 Linux 資料夾選擇，並繼續透過 `xdg-open`
+  開啟目錄與使用預設應用程式開啟檔案。
+- GitHub 與 Gitee Release 新增 Linux DEB，並保留目前與上一版本。
+
 ## 0.13.0 - 2026-12-11
 
 ### English

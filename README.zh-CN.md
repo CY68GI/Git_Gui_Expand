@@ -5,9 +5,10 @@
 [English](README.md) | 简体中文 | [繁體中文](README.zh-TW.md)
 
 [![Linux CI](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/linux-ci.yml/badge.svg)](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/linux-ci.yml)
+[![Linux Release](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/linux-release.yml/badge.svg)](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/linux-release.yml)
 [![Windows CI](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/windows-ci.yml/badge.svg)](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/windows-ci.yml)
 [![Windows Release](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/windows-release.yml/badge.svg)](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/windows-release.yml)
-![platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4)
+![platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20%7C%20Linux%20amd64-0078D4)
 ![license](https://img.shields.io/badge/license-MIT-blue)
 
 ## 软件截图
@@ -21,24 +22,24 @@
 | <img src="docs/images/remote-management.png" width="480" alt="远端管理"> | <img src="docs/images/appearance-settings.png" width="480" alt="外观设置"> |
 
 Git GUI Expand 是一个通过左右双栏界面操作已有 Git 仓库的 Flutter 桌面应用。
-Windows 10/11 仍是发布运行目标；共享代码开发和 Linux 构建验证以 Linux 为主，
-Windows 原生构建和交互验收则在 Windows 上执行。所有文件和提交变更都通过
-本机 Git CLI 执行。
+Windows 10/11 和 Debian/Ubuntu AMD64 是发布运行目标；共享代码开发以 Linux
+为主，各平台安装包均在原生主机构建和验收。所有文件和提交变更都通过本机
+Git CLI 执行。
 
-当前版本：`0.13.0`
+当前版本：`0.13.1`
 
 远程仓库：<https://github.com/CY68GI/Git_Gui_Expand>
 Gitee 镜像：<https://gitee.com/CY68EWZRY/Git_Gui_Expand>
 
 ## 当前支持
 
-- Windows 10/11 为当前发布运行目标；Linux 为主要开发和 Linux 构建验证环境。
+- Windows 10/11 和 Linux AMD64 DEB 为当前发布运行目标。
 - 选择并打开已经初始化的 Git 仓库根目录。
 - 可打开空白文件夹，并询问是否立即执行 `git init`。
 - 可从 HTTPS、SSH 或本地 Git 地址克隆仓库。
 - 对没有配置任何远端的仓库，可清除 `.git` 元数据；工作文件保留，
   软件会明确说明历史、分支和索引将永久丢失。
-- Windows 使用标准“打开”对话框选择仓库根目录，而不是“浏览文件夹”对话框。
+- Windows 使用标准“打开”对话框，Linux 使用系统文件夹选择器。
 - 启动页显示最近打开的 Git 仓库，可快速重新打开或移除记录。
 - 打开项目后可从顶部“项目目录”直接在 Windows 资源管理器中打开当前仓库。
 - 左右两个资源面板独立浏览同一仓库，可分别进入不同目录。
@@ -82,7 +83,7 @@ Gitee 镜像：<https://gitee.com/CY68EWZRY/Git_Gui_Expand>
 - 通过 GitHub Releases API 检查并自动安装更新，完成后自动重启。
 - 使用稳定 Launcher 与独立版本目录完成热更新和启动失败自动回滚。
 - 新版本通过启动检查后只保留当前版本，自动清理其他版本、更新 ZIP 和临时解压目录。
-- 项目使用 Git 标签版本控制，推送 `v*` 标签会触发 Windows Release 构建与上传。
+- 项目使用 Git 标签版本控制，推送 `v*` 标签会触发 Windows 与 Linux Release 构建与上传。
 - Linux 是当前主要开发和 Linux 构建验证环境，但尚未作为受支持的 Linux 发行版；macOS 暂缓开发。
 
 ## Git 功能覆盖
@@ -141,8 +142,8 @@ Gitee 镜像：<https://gitee.com/CY68EWZRY/Git_Gui_Expand>
 
 运行已发布软件：
 
-- Windows 10 或 Windows 11 x64。
-- Git `2.40+`；使用 PortableGit 包时可不另外安装。
+- Windows 10/11 x64，或 Debian/Ubuntu AMD64 系统。
+- Git `2.40+`；Linux DEB 会把 Git 声明为依赖，Windows PortableGit 包可内置 Git。
 
 进行源码开发：
 
@@ -152,7 +153,7 @@ Gitee 镜像：<https://gitee.com/CY68EWZRY/Git_Gui_Expand>
   的“使用 C++ 的桌面开发”工作负载。
 - Linux 与 Windows 检出目录分别保存 `.dart_tool`、`build` 和包缓存。
 
-Linux 构建和测试已在 CI 中验证，但尚未支持 Linux 桌面发行；macOS 仍暂缓。
+Linux 通过 AMD64 Debian 安装包发布；macOS 仍暂缓。
 
 确认基础环境：
 
@@ -172,9 +173,11 @@ git --version
 2. `Git_Gui_Expand-<tag>-windows-x64-PortableGit.zip`：包含固定版本
    PortableGit，适合无法单独安装 Git 的电脑。
 3. `PortableGit-<版本>-64-bit-runtime.zip`：独立的 PortableGit 运行时更新包。
+4. `git-gui-expand_<版本>-1_amd64.deb`：Debian/Ubuntu AMD64 安装包。
 
-GitHub 会发布以上三个包。为控制 Gitee 仓库的附件总配额，Gitee 只保留当前和
-上一版本的标准 Windows 包；PortableGit 包和运行时包请从 GitHub 下载。
+GitHub 会发布 Windows 包和 Linux DEB。为控制 Gitee 仓库的附件总配额，Gitee
+只保留当前和上一版本的标准 Windows 包与 Linux DEB；PortableGit 包和运行时包
+请从 GitHub 下载。
 
 推荐标准包，因为系统 Git、SSH 和凭据管理器可以按照用户原有方式维护和更新。
 PortableGit 包可在“设置 → Git”中选择把稳定的
@@ -201,9 +204,11 @@ dart run tool/validate_localization_source.dart
 flutter analyze
 bash tool/test_linux.sh
 flutter build linux --release
+bash tool/package_linux_deb.sh --tag v0.13.1
 ```
 
-Linux 产物位于 `build/linux/x64/release/bundle/`，仅作为验证产物，不是受支持的发行包。
+Linux DEB 输出到 `dist/git-gui-expand_0.13.1-1_amd64.deb`，可通过
+`sudo apt install ./git-gui-expand_0.13.1-1_amd64.deb` 安装。
 
 Windows 原生验证流程：
 
@@ -310,7 +315,7 @@ License，许可证位于 `assets/fonts`。字体大小限制为 90%–110%，�
 整个软件。语言页面使用 `English`、`简体中文` 和 `繁體中文` 自身文字显示选项，
 默认跟随操作系统语言。关于页包含版本、项目仓库入口和人工智能协作致谢。
 
-所有软件运行数据都位于可执行文件旁的目录：
+Windows 便携包的运行数据位于可执行文件旁的目录：
 
 ```text
 <软件目录>/
@@ -318,7 +323,7 @@ License，许可证位于 `assets/fonts`。字体大小限制为 90%–110%，�
   current-version.txt
   pending-version.txt          # 仅更新准备完成后出现
   versions/
-    0.13.0/                   # 当前唯一保留的版本
+    0.13.1/                   # 当前唯一保留的版本
       maintenance/
         GitGuiExpandLauncher.exe
       git_gui_expand.exe
@@ -334,8 +339,10 @@ License，许可证位于 `assets/fonts`。字体大小限制为 90%–110%，�
       detailed-YYYY-MM-DD.log
 ```
 
-因此软件目录必须可写。若安装到 `Program Files` 等受保护目录，Windows 会阻止
-设置和日志写入；可将完整 Release 目录解压到用户可写的位置。
+因此 Windows 便携包目录必须可写。若安装到 `Program Files` 等受保护目录，
+Windows 会阻止设置和日志写入；可将完整 Release 目录解压到用户可写的位置。
+Linux DEB 安装版使用
+`${XDG_DATA_HOME:-$HOME/.local/share}/git_gui_expand/userdata`。
 
 请始终通过 `GitGuiExpandLauncher.exe` 启动软件。Launcher 会读取
 `current-version.txt`，从 `versions/<版本>` 启动对应应用，并把共享数据目录设置为
@@ -407,13 +414,14 @@ test/                # Git、远端、历史、字体、设置与启动页测试
 assets/icons/        # 圆角矩形应用图标
 assets/fonts/        # 软件内置 UI 字体与 OFL 许可证
 tool/                # 图标、发布说明等构建辅助脚本
-.github/workflows/   # Linux/Windows 只读验证与标签触发的 Windows Release
+.github/workflows/   # Linux/Windows 只读验证与标签触发的 Linux/Windows Release
 ```
 
 更多说明见 [开发环境](docs/DEVELOPMENT_ENVIRONMENTS.md)、
 [架构文档](docs/ARCHITECTURE.md)、[交互说明](docs/UX.md)、
 [贡献与安全约束](docs/CONTRIBUTING.md)、[平台指南](docs/platforms/README.md)、
-[Windows 验收清单](docs/WINDOWS_ACCEPTANCE_CHECKLIST.md) 和
+[Windows 验收清单](docs/WINDOWS_ACCEPTANCE_CHECKLIST.md)、
+[Linux DEB 验收清单](docs/LINUX_DEB_ACCEPTANCE_CHECKLIST.md) 和
 [发布清单](docs/RELEASE_CHECKLIST.md)。
 
 ## 已知边界

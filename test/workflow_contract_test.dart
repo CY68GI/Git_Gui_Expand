@@ -6,13 +6,19 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   late String linuxWorkflow;
   late String windowsWorkflow;
-  late String releaseWorkflow;
+  late String windowsReleaseWorkflow;
+  late String linuxReleaseWorkflow;
   late String flutterVersion;
 
   setUpAll(() {
     linuxWorkflow = _readProjectFile('.github/workflows/linux-ci.yml');
     windowsWorkflow = _readProjectFile('.github/workflows/windows-ci.yml');
-    releaseWorkflow = _readProjectFile('.github/workflows/windows-release.yml');
+    windowsReleaseWorkflow = _readProjectFile(
+      '.github/workflows/windows-release.yml',
+    );
+    linuxReleaseWorkflow = _readProjectFile(
+      '.github/workflows/linux-release.yml',
+    );
     final manifest = jsonDecode(
       _readProjectFile('tool/linux_development_manifest.json'),
     );
@@ -27,14 +33,21 @@ void main() {
     validateWindowsWorkflow(windowsWorkflow, flutterVersion: flutterVersion);
   });
 
-  test('Windows Release remains tag-only and retains publication behavior', () {
-    validateWindowsReleaseWorkflow(
-      releaseWorkflow,
-      flutterVersion: flutterVersion,
-    );
-    validateLinuxWorkflow(linuxWorkflow, flutterVersion: flutterVersion);
-    validateWindowsWorkflow(windowsWorkflow, flutterVersion: flutterVersion);
-  });
+  test(
+    'Release workflows publish only on tags and retain native packaging',
+    () {
+      validateWindowsReleaseWorkflow(
+        windowsReleaseWorkflow,
+        flutterVersion: flutterVersion,
+      );
+      validateLinuxReleaseWorkflow(
+        linuxReleaseWorkflow,
+        flutterVersion: flutterVersion,
+      );
+      validateLinuxWorkflow(linuxWorkflow, flutterVersion: flutterVersion);
+      validateWindowsWorkflow(windowsWorkflow, flutterVersion: flutterVersion);
+    },
+  );
 
   test('Linux contract rejects a Windows build', () {
     final invalid = linuxWorkflow.replaceFirst(
@@ -87,6 +100,18 @@ void main() {
 
     expect(
       () => validateLinuxWorkflow(invalid, flutterVersion: flutterVersion),
+      throwsA(isA<FormatException>()),
+    );
+  });
+
+  test('Linux release contract rejects branch-triggered publication', () {
+    final invalid = linuxReleaseWorkflow.replaceFirst(
+      'on:\n  push:\n    tags:\n      - "v*"\n',
+      'on:\n  push:\n    branches:\n      - main\n',
+    );
+    expect(
+      () =>
+          validateLinuxReleaseWorkflow(invalid, flutterVersion: flutterVersion),
       throwsA(isA<FormatException>()),
     );
   });
@@ -201,6 +226,40 @@ void validateWindowsReleaseWorkflow(
   _expect(text, 'upload_gitee_release.ps1', 'Gitee release publication');
   _expect(text, 'prune_gitee_release_assets.ps1', 'Gitee release retention');
   _reject(text, 'flutter build linux', 'release Linux build');
+}
+
+void validateLinuxReleaseWorkflow(
+  String workflow, {
+  required String flutterVersion,
+}) {
+  final text = _normalize(workflow);
+  _expect(
+    text,
+    'on:\n  push:\n    tags:\n      - "v*"\n',
+    'Linux DEB tag-only release trigger',
+  );
+  _reject(text, 'pull_request:', 'Linux DEB pull-request trigger');
+  _reject(text, '  branches:', 'Linux DEB branch trigger');
+  _expect(
+    text,
+    'permissions:\n  contents: write',
+    'Linux DEB release write permission',
+  );
+  _expect(text, 'runs-on: ubuntu-latest', 'Linux DEB runner');
+  _expect(text, 'flutter-version: "$flutterVersion"', 'Linux DEB Flutter pin');
+  _expect(
+    text,
+    'flutter test --exclude-tags "windows-only,golden-windows"',
+    'Linux DEB test partition',
+  );
+  _expect(text, 'flutter build linux --release', 'Linux DEB bundle');
+  _expect(text, 'package_linux_deb.sh', 'Linux DEB packaging');
+  _expect(text, 'dpkg-deb --info', 'Linux DEB verification');
+  _expect(text, 'gh release upload', 'Linux DEB GitHub publication');
+  _expect(text, 'upload_gitee_release.ps1', 'Linux DEB Gitee publication');
+  _expect(text, 'prune_gitee_release_assets.ps1', 'Linux DEB Gitee retention');
+  _expectCacheContract(text, flutterVersion);
+  _reject(text, 'flutter build windows', 'Linux release Windows build');
 }
 
 void _validateValidationMetadata(String workflow, String label) {

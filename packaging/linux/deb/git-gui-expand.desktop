@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Git GUI Expand
+GenericName=Git Repository GUI
+Comment=Visual dual-pane workspace for Git repositories
+Exec=/usr/bin/git-gui-expand %F
+TryExec=/usr/bin/git-gui-expand
+Icon=git_gui_expand
+Terminal=false
+Categories=Development;RevisionControl;
+Keywords=git;repository;version;control;
+StartupNotify=true
+StartupWMClass=com.cy68gi.git_gui_expand

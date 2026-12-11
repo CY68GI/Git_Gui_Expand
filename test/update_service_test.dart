@@ -301,6 +301,8 @@ void main() {
         ),
       );
       expect(notes, contains('PortableGit-2.56.1-64-bit-runtime.zip'));
+      expect(notes, contains('git-gui-expand_0.5.0-1_amd64.deb'));
+      expect(notes, contains('sudo apt install'));
       expect(notes, contains('No separate'));
       expect(notes, isNot(contains('.zip.sha256')));
     },

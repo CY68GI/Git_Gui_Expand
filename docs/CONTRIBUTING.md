@@ -4,8 +4,8 @@ The root [`AGENTS.md`](../AGENTS.md) contains the binding project invariants. Th
 
 ## Development environments
 
-Development is Linux-primary while Windows remains the shipped runtime and
-release target. Use a Linux ext4 checkout for shared development and Linux build
+Development is Linux-primary. Windows and Debian/Ubuntu AMD64 are released
+runtime targets. Use a Linux ext4 checkout for shared development and Linux/DEB
 validation, and a separate native Windows checkout for Windows builds and
 interactive acceptance.
 
@@ -39,6 +39,8 @@ dart run tool/validate_localization_source.dart
 flutter analyze
 bash tool/test_linux.sh
 flutter build linux --release
+bash tool/package_linux_deb.sh --tag vX.Y.Z
+desktop-file-validate packaging/linux/deb/git-gui-expand.desktop
 ```
 
 ```powershell

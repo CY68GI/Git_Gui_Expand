@@ -38,12 +38,12 @@ rebuild plan**.
 
 ## 2. Opening a repository
 
-Click **Open Git repository**. The Windows standard **Open** dialog is shown.
+Click **Open Git repository**. The native system folder chooser is shown.
 Choose the root of a folder that already contains `.git`.
 
-After opening, **Project folder** opens the current repository root in File
-Explorer. Verified repositories are saved to the recent list; the list stores
-only existing Git roots and keeps at most ten entries.
+After opening, **Project folder** opens the current repository root in the
+native file manager. Verified repositories are saved to the recent list; the
+list stores only existing Git roots and keeps at most ten entries.
 
 Use **Open empty folder** to select a directory without `.git`. The application
 opens a one-step initialization plan with the target path. Cancel creates no
@@ -61,11 +61,15 @@ stashes, refs, remote configuration, and repository Git settings, while preservi
 working files. This action first enters the operation plan as an exclusive step;
 type `CLEAR GIT` and confirm the plan to execute it.
 
-Start distributed releases with `GitGuiExpandLauncher.exe`. If
+Start distributed Windows releases with `GitGuiExpandLauncher.exe`. If
 `current-version.txt` is missing from a freshly extracted package, the Launcher
 automatically discovers a single valid `versions/<version>` directory and
 repairs the marker. A flat development directory containing
 `git_gui_expand.exe`, `flutter_windows.dll`, and `data` can also be launched.
+
+The Debian/Ubuntu AMD64 release starts through `git-gui-expand` or the desktop
+application menu. Settings and logs are stored under
+`${XDG_DATA_HOME:-$HOME/.local/share}/git_gui_expand/userdata`.
 
 ## 3. Dual-pane file operations
 
@@ -84,8 +88,8 @@ Move, copy, rename, and delete operations are added to the plan first.
 
 Right-click a file row to:
 
-- reveal and select it in File Explorer;
-- open it with the Windows default application.
+- reveal it in the native file manager;
+- open it with the operating system default application.
 
 ### Rename
 

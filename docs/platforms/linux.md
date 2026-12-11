@@ -2,12 +2,10 @@
 
 ## Status
 
-Linux is the primary development and Linux build-validation host. The Flutter
-Linux runner is retained and the Linux release bundle is built in CI, but Linux
-desktop distribution and native shell integration are not yet supported.
-Windows remains the shipped runtime target.
-
-This workspace-preparation work does not add Linux product runtime behavior.
+Linux is the primary development host and is distributed as an AMD64 Debian
+package for Debian/Ubuntu systems. The package contains the Flutter Linux
+bundle, desktop entry, application icon, and a launcher that keeps writable user
+data outside the root-owned installation directory.
 
 ## Host Setup
 
@@ -53,6 +51,7 @@ dart run tool/validate_localization_source.dart
 flutter analyze
 bash tool/test_linux.sh
 flutter build linux --release
+bash tool/package_linux_deb.sh --tag vX.Y.Z
 ```
 
 `tool/test_linux.sh` runs the shared suite and Linux-tagged smoke tests while
@@ -65,10 +64,44 @@ The build output is:
 build/linux/x64/release/bundle/
 ```
 
-Linux CI uploads that bundle as a short-lived validation artifact. It does not
-create a Release or publish assets. WSLg can be used for an exploratory launch,
-but it does not validate Windows shell integration or replace Windows
-acceptance.
+Linux CI uploads the bundle as a short-lived validation artifact. On `v*` tags,
+Linux Release builds and verifies a DEB, uploads it to the GitHub Release, and
+uploads the same asset to Gitee when the Gitee token is configured. WSLg can be
+used for a development launch, but it does not validate Windows shell
+integration.
+
+## Installation
+
+The release asset is named:
+
+```text
+git-gui-expand_<version>-1_amd64.deb
+```
+
+Install or remove it with:
+
+```bash
+sudo apt install ./git-gui-expand_<version>-1_amd64.deb
+sudo apt remove git-gui-expand
+```
+
+The package installs:
+
+```text
+/usr/bin/git-gui-expand
+/usr/lib/git-gui-expand/
+/usr/share/applications/git-gui-expand.desktop
+/usr/share/icons/hicolor/256x256/apps/git_gui_expand.png
+```
+
+Installed user data is stored under:
+
+```text
+${XDG_DATA_HOME:-$HOME/.local/share}/git_gui_expand/userdata
+```
+
+The launcher wrapper sets `GIT_GUI_EXPAND_DATA_ROOT` before starting the
+Flutter application. An advanced user may override that environment variable.
 
 ## Preparation Already In Place
 
@@ -79,16 +112,18 @@ acceptance.
 - Git command layer using process arguments and POSIX repository-relative
   paths.
 - Linux smoke tests under `test/platform/linux/`.
+- Linux folder selection through `zenity` and file opening through `xdg-open`.
+- AMD64 DEB packaging with GTK/GLU/XZ dependency declarations.
 
 ## Known Gaps
 
-- Folder selection and file-manager integration are not implemented for Linux.
-- Desktop shortcuts, PortableGit, the native Launcher, and automatic update
-  activation are Windows-specific.
-- The Linux artifact has not been packaged as a supported distribution or
-  tested as a supported end-user runtime.
-- Linux release packaging, `.desktop` integration, and minimum-window behavior
-  remain future work.
+- PortableGit, the native Windows Launcher, desktop-shortcut creation, and
+  automatic update activation remain Windows-specific.
+- Linux update installation currently directs users to the Release page rather
+  than replacing a DEB through the Windows update helper.
+- ARM64, RPM, AppImage, Flatpak, and distro repositories are not packaged.
+- Minimum-window behavior and every Linux desktop environment remain less
+  broadly tested than Windows.
 - The approved functional/destructive test boundary is still Windows-only.
 
 ## Test Repository Boundary
@@ -119,6 +154,6 @@ Linux OS integration should live under `lib/core/platform/linux/`, with related
 tests under `test/platform/linux/`. The standard Flutter `linux/` runner remains
 at the repository root.
 
-For eventual Linux distribution, prefer a portable, writable-directory TAR.GZ
-before AppImage or sandboxed package formats because application-owned data must
-remain in the software installation root.
+Future Linux formats may add a portable TAR.GZ, ARM64 DEB, AppImage, or a
+distribution repository, but they must preserve the XDG user-data boundary used
+by the current DEB.

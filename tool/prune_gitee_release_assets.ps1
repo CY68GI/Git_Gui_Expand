@@ -53,7 +53,8 @@ $rankedTags = @(
 )
 $keepTags = @($Tag) + @($rankedTags) | Select-Object -Unique
 $deleted = 0
-$retained = 0
+$retainedWindows = 0
+$retainedLinux = 0
 
 foreach ($release in $releases) {
   $releaseTag = [string]$release.tag_name
@@ -69,10 +70,14 @@ foreach ($release in $releases) {
     }
   }
   $standardName = "Git_Gui_Expand-$releaseTag-windows-x64.zip"
+  $linuxVersion = $releaseTag.TrimStart("v")
+  $linuxDebName = "git-gui-expand_${linuxVersion}-1_amd64.deb"
   foreach ($asset in $assets) {
-    $shouldRetain = ($keepTags -contains $releaseTag) -and ($asset.name -eq $standardName)
-    if ($shouldRetain) {
-      $retained += 1
+    $keepWindows = ($asset.name -eq $standardName)
+    $keepLinux = ($asset.name -eq $linuxDebName)
+    if (($keepTags -contains $releaseTag) -and ($keepWindows -or $keepLinux)) {
+      if ($keepWindows) { $retainedWindows += 1 }
+      if ($keepLinux) { $retainedLinux += 1 }
       continue
     }
     if ($DryRun) {
@@ -87,5 +92,5 @@ foreach ($release in $releases) {
   }
 }
 
-Write-Output "Gitee retention kept $retained standard assets and removed $deleted other assets."
+Write-Output "Gitee retention kept $retainedWindows Windows assets and $retainedLinux Linux DEBs; removed $deleted other assets."
 Write-Output "Retained release tags: $($keepTags -join ', ')"

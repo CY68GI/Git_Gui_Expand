@@ -18,6 +18,24 @@ class ChangelogEntry {
 
 const List<ChangelogEntry> builtInChangelog = [
   ChangelogEntry(
+    version: '0.13.1',
+    date: '2026-12-11',
+    title: 'Linux DEB 安装包与桌面集成',
+    titleKey: 'changelog0131Title',
+    items: [
+      '新增 AMD64 Debian 安装包，包含 Linux Flutter 程序、桌面入口和应用图标。',
+      '安装版 Linux 将设置、日志和运行时数据保存在用户可写的 XDG 数据目录。',
+      'Linux 文件夹选择使用系统文件选择器，并通过 xdg-open 打开目录和文件。',
+      'GitHub 与 Gitee Release 同时提供 Linux DEB，并保留当前和上一版本。',
+    ],
+    itemKeys: [
+      'changelog0131ItemDeb',
+      'changelog0131ItemData',
+      'changelog0131ItemDesktop',
+      'changelog0131ItemRelease',
+    ],
+  ),
+  ChangelogEntry(
     version: '0.13.0',
     date: '2026-12-11',
     title: 'Linux 主导开发与双平台验证',

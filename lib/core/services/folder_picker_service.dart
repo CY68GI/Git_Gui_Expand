@@ -7,10 +7,12 @@ class FolderPickerService {
   const FolderPickerService({
     this.logService,
     this.storage = const AppStorageService(),
+    this.zenityRunner,
   });
 
   final AppLogService? logService;
   final AppStorageService storage;
+  final Future<ProcessResult> Function(List<String> arguments)? zenityRunner;
 
   AppLogService get _log => logService ?? AppLogService.instance;
 
@@ -22,6 +24,61 @@ class FolderPickerService {
     String? initialDirectory,
     String title = '选择文件夹',
   }) async {
+    if (Platform.isLinux) {
+      _log.detailEvent(
+        'dialog',
+        'dialog.folderPicker.opened',
+        details: {'initialDirectory': initialDirectory ?? ''},
+      );
+      final arguments = <String>[
+        '--file-selection',
+        '--directory',
+        '--title=$title',
+      ];
+      if (initialDirectory != null && initialDirectory.trim().isNotEmpty) {
+        final directory = Directory(initialDirectory).absolute;
+        if (await directory.exists()) {
+          final directoryPath = directory.path.endsWith(Platform.pathSeparator)
+              ? directory.path
+              : '${directory.path}${Platform.pathSeparator}';
+          arguments.add('--filename=$directoryPath');
+        }
+      }
+      try {
+        final result =
+            await (zenityRunner ??
+                (arguments) => Process.run(
+                  'zenity',
+                  arguments,
+                  runInShell: false,
+                ))(arguments);
+        if (result.exitCode == 1) {
+          _log.detailEvent('dialog', 'dialog.folderPicker.cancelled');
+          return null;
+        }
+        if (result.exitCode != 0) {
+          final message = (result.stderr as String).trim();
+          throw Exception(message.isEmpty ? '无法打开 Linux 文件夹选择器。' : message);
+        }
+        final selectedPath = _removeTrailingLineBreak(result.stdout as String);
+        if (selectedPath.isEmpty) {
+          _log.detailEvent('dialog', 'dialog.folderPicker.cancelled');
+          return null;
+        }
+        final directory = Directory(selectedPath).absolute;
+        if (!await directory.exists()) {
+          throw FileSystemException('所选路径不是可用文件夹', directory.path);
+        }
+        _log.detailEvent(
+          'dialog',
+          'dialog.folderPicker.completed',
+          details: {'path': directory.path},
+        );
+        return directory.path;
+      } on ProcessException catch (error) {
+        throw Exception('无法启动 zenity 文件夹选择器：${error.message}');
+      }
+    }
     if (!Platform.isWindows) {
       throw UnsupportedError('当前版本仅支持 Windows 文件夹选择。');
     }
@@ -92,6 +149,16 @@ if (\$dialog.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
         await resultFile.delete();
       }
     }
+  }
+
+  String _removeTrailingLineBreak(String value) {
+    if (value.endsWith('\r\n')) {
+      return value.substring(0, value.length - 2);
+    }
+    if (value.endsWith('\n') || value.endsWith('\r')) {
+      return value.substring(0, value.length - 1);
+    }
+    return value;
   }
 
   Future<void> openDirectory(String path) async {

@@ -2782,6 +2782,25 @@ class AppL10nZh extends AppL10n {
   String get clearTheSearchToSeeEveryInstalledFont => '清除搜索以查看所有已安装字体。';
 
   @override
+  String get changelog0131Title => 'Linux DEB 安装包与桌面集成';
+
+  @override
+  String get changelog0131ItemDeb =>
+      '新增 AMD64 Debian 安装包，包含 Linux Flutter 程序、启动器、桌面入口和图标。';
+
+  @override
+  String get changelog0131ItemData =>
+      '安装版 Linux 将设置、日志和可写运行时数据保存在用户的 XDG 数据目录。';
+
+  @override
+  String get changelog0131ItemDesktop =>
+      '新增基于系统文件选择器的 Linux 文件夹选择，并继续通过 xdg-open 打开目录和文件。';
+
+  @override
+  String get changelog0131ItemRelease =>
+      'GitHub 与 Gitee Release 新提供 Linux DEB，并保留当前和上一版本。';
+
+  @override
   String get changelog0130Title => 'Linux 主导开发与双平台验证';
 
   @override
@@ -5607,6 +5626,25 @@ class AppL10nZhHans extends AppL10nZh {
 
   @override
   String get clearTheSearchToSeeEveryInstalledFont => '清除搜索以查看所有已安装字体。';
+
+  @override
+  String get changelog0131Title => 'Linux DEB 安装包与桌面集成';
+
+  @override
+  String get changelog0131ItemDeb =>
+      '新增 AMD64 Debian 安装包，包含 Linux Flutter 程序、启动器、桌面入口和图标。';
+
+  @override
+  String get changelog0131ItemData =>
+      '安装版 Linux 将设置、日志和可写运行时数据保存在用户的 XDG 数据目录。';
+
+  @override
+  String get changelog0131ItemDesktop =>
+      '新增基于系统文件选择器的 Linux 文件夹选择，并继续通过 xdg-open 打开目录和文件。';
+
+  @override
+  String get changelog0131ItemRelease =>
+      'GitHub 与 Gitee Release 新提供 Linux DEB，并保留当前和上一版本。';
 
   @override
   String get changelog0130Title => 'Linux 主导开发与双平台验证';
@@ -8435,6 +8473,25 @@ class AppL10nZhHant extends AppL10nZh {
 
   @override
   String get clearTheSearchToSeeEveryInstalledFont => '清除搜尋以查看所有已安裝字型。';
+
+  @override
+  String get changelog0131Title => 'Linux DEB 安裝套件與桌面整合';
+
+  @override
+  String get changelog0131ItemDeb =>
+      '新增 AMD64 Debian 安裝套件，包含 Linux Flutter 程式、啟動器、桌面入口與圖示。';
+
+  @override
+  String get changelog0131ItemData =>
+      '安裝版 Linux 將設定、日誌與可寫執行環境資料保存在使用者的 XDG 資料目錄。';
+
+  @override
+  String get changelog0131ItemDesktop =>
+      '新增基於系統檔案選擇器的 Linux 資料夾選擇，並繼續透過 xdg-open 開啟目錄與檔案。';
+
+  @override
+  String get changelog0131ItemRelease =>
+      'GitHub 與 Gitee Release 新增 Linux DEB，並保留目前與上一版本。';
 
   @override
   String get changelog0130Title => 'Linux 主導開發與雙平台驗證';

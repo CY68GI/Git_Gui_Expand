@@ -1,0 +1,129 @@
+name: Linux Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: linux-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-linux-deb:
+    name: Build Linux DEB
+    runs-on: ubuntu-latest
+    env:
+      GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+      PUB_CACHE: ${{ github.workspace }}/.pub-cache
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Cache pub packages
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.PUB_CACHE }}
+          key: ${{ runner.os }}-flutter-3.47.9-pub-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-flutter-3.47.9-pub-
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.9"
+          channel: stable
+          cache: true
+
+      - name: Install Linux desktop build and DEB packages
+        shell: bash
+        run: |
+          mapfile -t packages < <(
+            python3 -c "import json; print(*json.load(open('tool/linux_development_manifest.json', encoding='utf-8'))['aptPackages'], sep='\n')"
+          )
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends "${packages[@]}" xvfb
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Generate and validate localization catalogs
+        run: |
+          flutter gen-l10n
+          dart run tool/generate_l10n_registry.dart
+          dart run tool/validate_localizations.dart --arb-dir lib/l10n --report build/l10n_untranslated.json
+          dart run tool/validate_localization_scripts.dart lib/l10n
+          dart run tool/validate_localization_source.dart
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test shared and Linux suites
+        run: flutter test --exclude-tags "windows-only,golden-windows"
+
+      - name: Build Linux release
+        run: flutter build linux --release
+
+      - name: Package Linux DEB
+        run: bash tool/package_linux_deb.sh --tag "$GITHUB_REF_NAME"
+
+      - name: Verify Linux DEB
+        shell: bash
+        run: |
+          desktop-file-validate packaging/linux/deb/git-gui-expand.desktop
+          deb=$(find dist -maxdepth 1 -name 'git-gui-expand_*_amd64.deb' -print -quit)
+          test -n "$deb"
+          dpkg-deb --info "$deb"
+          dpkg-deb --contents "$deb"
+          smoke_root=$(mktemp -d)
+          dpkg-deb --extract "$deb" "$smoke_root"
+          data_root=$(mktemp -d)
+          timeout 10s xvfb-run -a env GIT_GUI_EXPAND_DATA_ROOT="$data_root" \
+            "$smoke_root/usr/lib/git-gui-expand/git_gui_expand" || test $? -eq 124
+
+      - name: Upload Linux DEB workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: git-gui-expand-linux-deb-${{ github.ref_name }}
+          path: dist/git-gui-expand_*_amd64.deb
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Generate release notes
+        shell: pwsh
+        run: |
+          ./tool/generate_release_notes.ps1 -Tag $env:GITHUB_REF_NAME
+
+      - name: Wait for GitHub Release and upload DEB
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 90); do
+            if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+              break
+            fi
+            sleep 10
+          done
+          gh release view "$GITHUB_REF_NAME" >/dev/null
+          deb=$(find dist -maxdepth 1 -name 'git-gui-expand_*_amd64.deb' -print -quit)
+          gh release upload "$GITHUB_REF_NAME" "$deb" --clobber
+
+      - name: Upload DEB to Gitee and prune old assets
+        if: ${{ env.GITEE_TOKEN != '' }}
+        shell: pwsh
+        run: |
+          $deb = Get-ChildItem dist -Filter "git-gui-expand_*_amd64.deb" |
+            Select-Object -First 1
+          if ($null -eq $deb) { throw "Linux DEB not found" }
+          ./tool/upload_gitee_release.ps1 `
+            -Tag $env:GITHUB_REF_NAME `
+            -AssetPath @($deb.FullName) `
+            -NotesPath RELEASE_NOTES.md
+          ./tool/prune_gitee_release_assets.ps1 `
+            -Tag $env:GITHUB_REF_NAME

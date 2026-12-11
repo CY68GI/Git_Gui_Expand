@@ -18,7 +18,8 @@ consent.
   tests, workflow contract tests, and OpenSpec strict validation on each
   affected host.
 - [ ] Confirm the Linux CI job passes localization validation, analyzer,
-  shared/Linux tagged tests, and `flutter build linux --release`.
+  shared/Linux tagged tests, `flutter build linux --release`, and DEB creation
+  when validating a release candidate.
 - [ ] Confirm the Windows CI job passes localization validation, analyzer,
   shared/Windows tagged tests, and `flutter build windows --release`.
 - [ ] Confirm ordinary validation workflows have read-only repository
@@ -27,7 +28,7 @@ consent.
 - [ ] Confirm the build output and release notes belong to the version being
   released.
 
-## 2. Complete Windows acceptance
+## 2. Complete native-platform acceptance
 
 - [ ] Complete sections 1 through 7 of the
   [Windows acceptance checklist](WINDOWS_ACCEPTANCE_CHECKLIST.md) on Windows 10
@@ -37,6 +38,10 @@ consent.
   candidate-on-public-release check.
 - [ ] Do not create the release tag or upload assets while required
   pre-publication acceptance remains incomplete.
+
+Complete the [Linux DEB acceptance checklist](LINUX_DEB_ACCEPTANCE_CHECKLIST.md)
+for the candidate DEB. Verify installation, desktop launch, XDG data storage,
+system folder selection, `xdg-open`, upgrade, and removal.
 
 ## 3. Verify test-target isolation
 
@@ -74,17 +79,18 @@ consent.
 
 ## 6. Gitee attachment retention
 
-- [ ] Publish the standard package, PortableGit package, and runtime package to
-  GitHub; GitHub is the complete binary archive.
-- [ ] Upload only the standard Windows package to Gitee.
-- [ ] Keep the standard packages for the current release and the immediately
-  previous semantic version; remove other Gitee Release attachments.
+- [ ] Publish the standard Windows package, PortableGit package, runtime package,
+  and AMD64 Linux DEB to GitHub; GitHub is the complete binary archive.
+- [ ] Upload the standard Windows package and Linux DEB to Gitee.
+- [ ] Keep the Windows standard package and Linux DEB for the current release and
+  the immediately previous semantic version; remove other Gitee Release
+  attachments.
 - [ ] Never upload PortableGit or independent runtime packages to Gitee while
   the repository-wide attachment quota is 1 GB.
-- [ ] Keep the Gitee standard package byte-identical to the GitHub asset with
-  the same tag and filename so updater SHA-256 verification succeeds.
+- [ ] Keep the Gitee Windows standard package byte-identical to the GitHub asset
+  with the same tag and filename so updater SHA-256 verification succeeds.
 - [ ] Run `tool/prune_gitee_release_assets.ps1 -Tag <tag>` after every Gitee
-  upload and verify that only the two retained standard assets remain.
+  upload and verify that only the retained Windows and Linux assets remain.
 
 There is no standing-approval path in this checklist. Every production remote
 push and every Release asset upload requires fresh consent for that specific

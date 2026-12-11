@@ -189,6 +189,15 @@ fi
 if check_command_path "Git" git; then
   pass "Git version: $(git --version)"
 fi
+if check_command_path "dpkg-deb" dpkg-deb; then
+  pass "dpkg-deb version: $(dpkg-deb --version | head -n 1)"
+fi
+if check_command_path "Zenity" zenity; then
+  pass "Zenity version: $(zenity --version 2>/dev/null || true)"
+fi
+if check_command_path "desktop-file-validate" desktop-file-validate; then
+  pass "Desktop file validator: available"
+fi
 
 section "Node and OpenSpec"
 if check_command_path "Node" node; then

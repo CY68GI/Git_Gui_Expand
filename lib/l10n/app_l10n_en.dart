@@ -2892,6 +2892,25 @@ class AppL10nEn extends AppL10n {
       'Clear the search to see every installed font.';
 
   @override
+  String get changelog0131Title => 'Linux DEB package and desktop integration';
+
+  @override
+  String get changelog0131ItemDeb =>
+      'Added an AMD64 Debian package with the Linux Flutter bundle, launcher, desktop entry, and application icon.';
+
+  @override
+  String get changelog0131ItemData =>
+      'Installed Linux builds store settings, logs, and writable runtime data in the user\'s XDG data directory.';
+
+  @override
+  String get changelog0131ItemDesktop =>
+      'Added system file-picker support for Linux folders and retained xdg-open integration for directories and default applications.';
+
+  @override
+  String get changelog0131ItemRelease =>
+      'GitHub and Gitee Releases now provide Linux DEB assets and retain the current and previous versions.';
+
+  @override
   String get changelog0130Title =>
       'Linux-primary development and dual-platform validation';
 

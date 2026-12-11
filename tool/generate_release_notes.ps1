@@ -72,6 +72,9 @@ $notes = @(
   "   Includes the pinned PortableGit runtime / 包含固定 PortableGit / 包含固定 PortableGit。"
   "3. ``PortableGit-2.56.1-64-bit-runtime.zip``"
   "   Independent runtime update package / 独立运行时更新包 / 獨立執行環境更新套件。"
+  "4. ``git-gui-expand_$version-1_amd64.deb``"
+  "   Debian/Ubuntu AMD64 installer / Debian/Ubuntu AMD64 安装包 / Debian/Ubuntu AMD64 安裝套件。"
+  "   Install with: ``sudo apt install ./git-gui-expand_$version-1_amd64.deb``"
   ""
   "> SHA-256 is read from the GitHub release asset metadata. No separate" +
     " `.sha256` assets are published. Gitee downloads are matched to the same" +
@@ -80,6 +83,12 @@ $notes = @(
     "Gitee 下载会按相同标签和资产名匹配。"
   "> SHA-256 從 GitHub Release 資產中繼資料讀取，不再發布個別 `.sha256` 附件。" +
     "Gitee 下載會按相同標籤和資產名稱比對。"
+  "> GitHub provides all Windows and Linux assets. Gitee retains the current" +
+    " and previous Windows standard package and Linux DEB."
+  "> GitHub 提供全部 Windows 与 Linux 资产；Gitee 保留当前和上一版本的" +
+    " Windows 标准包与 Linux DEB。"
+  "> GitHub 提供全部 Windows 與 Linux 資產；Gitee 保留目前和上一版本的" +
+    " Windows 標準包與 Linux DEB。"
   ""
   ($versionChanges -join "`n")
   ""

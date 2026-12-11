@@ -5,9 +5,10 @@
 English | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
 
 [![Linux CI](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/linux-ci.yml/badge.svg)](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/linux-ci.yml)
+[![Linux Release](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/linux-release.yml/badge.svg)](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/linux-release.yml)
 [![Windows CI](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/windows-ci.yml/badge.svg)](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/windows-ci.yml)
 [![Windows Release](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/windows-release.yml/badge.svg)](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/windows-release.yml)
-![platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4)
+![platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20%7C%20Linux%20amd64-0078D4)
 ![license](https://img.shields.io/badge/license-MIT-blue)
 
 ## Screenshots
@@ -21,20 +22,20 @@ English | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
 | <img src="docs/images/remote-management.png" width="480" alt="Remote management"> | <img src="docs/images/appearance-settings.png" width="480" alt="Appearance settings"> |
 
 Git GUI Expand is a Flutter desktop application for working with an existing Git
-repository through a dual-pane file workspace. Windows 10/11 remain the shipped
-runtime target. Shared development and Linux build validation are
-Linux-primary, while Windows-native builds and interactive acceptance run on
-Windows. File and history changes run through the local Git CLI; the application
-is a visual layer over Git rather than a replacement implementation.
+repository through a dual-pane file workspace. Windows 10/11 and Debian/Ubuntu
+AMD64 are released runtime targets. Shared development is Linux-primary, while
+each native package is built and accepted on its own host. File and history
+changes run through the local Git CLI; the application is a visual layer over
+Git rather than a replacement implementation.
 
-Current version: `0.13.0`
+Current version: `0.13.1`
 
 - GitHub: <https://github.com/CY68GI/Git_Gui_Expand>
 - Gitee: <https://gitee.com/CY68EWZRY/Git_Gui_Expand>
 
 ## Features
 
-- Open a repository with the native Windows **Open** dialog.
+- Open a repository with the native system directory chooser on Windows or Linux.
 - Open an empty folder and optionally run `git init` immediately.
 - Clone a repository from HTTPS, SSH, or a local Git URL.
 - Clear `.git` metadata only for repositories without any configured remote;
@@ -144,8 +145,9 @@ branch management, and conflict workflows remain separate incremental changes.
 
 To run a published package:
 
-- Windows 10 or Windows 11 x64.
-- Git 2.40 or newer, unless using the PortableGit package.
+- Windows 10 or Windows 11 x64, or a Debian/Ubuntu AMD64 system.
+- Git 2.40 or newer. Linux DEB installation declares Git as a dependency;
+  the Windows PortableGit package can provide it automatically.
 
 For source development:
 
@@ -156,8 +158,7 @@ For source development:
   Visual Studio with the **Desktop development with C++** workload.
 - Linux and Windows checkouts keep separate generated directories and caches.
 
-Linux builds and tests are validated in CI, but Linux desktop distribution is
-not yet supported. macOS remains deferred.
+Linux is distributed as an AMD64 Debian package. macOS remains deferred.
 
 ## Build and test
 
@@ -180,10 +181,11 @@ dart run tool/validate_localization_source.dart
 flutter analyze
 bash tool/test_linux.sh
 flutter build linux --release
+bash tool/package_linux_deb.sh --tag v0.13.1
 ```
 
-The Linux bundle is `build/linux/x64/release/bundle/`. It is a validation
-artifact, not a supported release.
+The Linux DEB is written to `dist/git-gui-expand_0.13.1-1_amd64.deb` and can be
+installed with `sudo apt install ./git-gui-expand_0.13.1-1_amd64.deb`.
 
 Native Windows validation:
 
@@ -208,7 +210,7 @@ build\windows\x64\runner\Release\
 Create the distributable ZIP with:
 
 ```powershell
-.\tool\package_windows_release.ps1 -Tag v0.13.0
+.\tool\package_windows_release.ps1 -Tag v0.13.1
 ```
 
 Ordinary pushes and pull requests run read-only Linux and Windows validation
@@ -231,10 +233,12 @@ or [Gitee Releases](https://gitee.com/CY68EWZRY/Git_Gui_Expand/releases).
    installed separately.
 3. `PortableGit-<version>-64-bit-runtime.zip` is the independent runtime update
    package.
+4. `git-gui-expand_<version>-1_amd64.deb` is the Debian/Ubuntu AMD64 installer.
 
-GitHub publishes all three packages. To stay within Gitee's repository-wide
-attachment quota, Gitee retains only the current and previous standard Windows
-package. Download PortableGit and runtime packages from GitHub.
+GitHub publishes the Windows packages and Linux DEB. To stay within Gitee's
+repository-wide attachment quota, Gitee retains the current and previous
+standard Windows package and Linux DEB. Download PortableGit and runtime
+packages from GitHub.
 
 The standard package is recommended because it lets Windows and the user keep
 Git, SSH, and credential-manager updates under their normal maintenance.
@@ -250,7 +254,7 @@ Git GUI Expand/
   GitGuiExpandLauncher.exe
   current-version.txt
   versions/
-    0.13.0/
+    0.13.1/
       maintenance/
         GitGuiExpandLauncher.exe
       git_gui_expand.exe
@@ -272,7 +276,9 @@ The Launcher validates the version marker and payload, repairs a missing current
 version from a valid `versions/<version>` directory, and also supports a flat
 development/release directory containing `git_gui_expand.exe` beside `data`.
 
-All application data remains under the software directory in `userdata`.
+Windows portable packages keep application data under the software directory in
+`userdata`. The installed Linux DEB stores settings and logs under
+`${XDG_DATA_HOME:-$HOME/.local/share}/git_gui_expand/userdata`.
 The software directory must be writable; extracting under `Program Files` may
 require additional permissions.
 
@@ -334,6 +340,7 @@ provided in English, Simplified Chinese, and Traditional Chinese.
 - [Development environments](docs/DEVELOPMENT_ENVIRONMENTS.md)
 - [Platform guides](docs/platforms/README.md)
 - [Windows acceptance checklist](docs/WINDOWS_ACCEPTANCE_CHECKLIST.md)
+- [Linux DEB acceptance checklist](docs/LINUX_DEB_ACCEPTANCE_CHECKLIST.md)
 - [Contributing and safety](docs/CONTRIBUTING.md)
 - [Release checklist](docs/RELEASE_CHECKLIST.md)
 - [Architecture](docs/ARCHITECTURE.md)

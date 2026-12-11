@@ -38,8 +38,10 @@ Linux 与 Windows 工作区必须各自维护 `.dart_tool`、`build` 和包缓�
 普通推送和拉取请求运行 `.github/workflows/linux-ci.yml` 与
 `.github/workflows/windows-ci.yml`。两者只读仓库内容，分别执行本地化校验、
 静态分析、对应平台的共享/专属测试和原生构建，不发布 Release。只有带 `v*`
-标签的 `.github/workflows/windows-release.yml` 负责 Windows 打包、PortableGit、
-GitHub/Gitee 发布和保留策略；该工作流及 CI 成功都不等于生产远端写入授权。
+标签的 `.github/workflows/windows-release.yml` 与
+`.github/workflows/linux-release.yml` 分别负责 Windows/PortableGit 和 Linux
+DEB 的打包、GitHub/Gitee 发布及保留策略；这些工作流及 CI 成功都不等于生产
+远端写入授权。
 
 详细的 ext4 工作区、bootstrap、Pub 缓存所有权、Windows/WSL 测试仓库映射和
 不受支持流程见 [Development Environments](DEVELOPMENT_ENVIRONMENTS.md)。
@@ -87,6 +89,11 @@ GitHub/Gitee 发布和保留策略；该工作流及 CI 成功都不等于生产
 `picker-*` 只在文件夹选择期间存在，读取后立即删除。设置和日志不使用用户
 `APPDATA`、`XDG_CONFIG_HOME` 或 macOS Application Support。旧版设置只读复制到
 新位置，旧文件不会被改写。
+
+Windows 便携包和普通源码构建默认把数据放在软件目录的 `userdata`。DEB 启动器会
+设置 `GIT_GUI_EXPAND_DATA_ROOT=${XDG_DATA_HOME:-$HOME/.local/share}/git_gui_expand`，
+使 `/usr/lib/git-gui-expand` 保持只读，并将 `userdata/` 与 `runtime/` 放入用户
+可写目录。该覆盖不改变可执行文件、版本标记或 Windows Launcher 路径。
 
 最近仓库记录仅包含经过 Git 根目录验证、且当前仍存在 `.git` 文件或目录的路径。
 记录按最后打开时间倒序，Windows 下路径比较不区分大小写，最多保存 10 条。

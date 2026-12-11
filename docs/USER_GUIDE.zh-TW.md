@@ -50,10 +50,13 @@ Git GUI Expand 不會在點擊移動、重新命名、刪除、提交、推送�
 開啟後可使用「專案目錄」在檔案總管中開啟目前專案。最近開啟記錄只保存通過
 驗證且仍然存在的 Git 根目錄，最多保留十筆。
 
-發布版本請使用 `GitGuiExpandLauncher.exe` 啟動。若全新解壓縮目錄缺少
+Windows 發布版本請使用 `GitGuiExpandLauncher.exe` 啟動。若全新解壓縮目錄缺少
 `current-version.txt`，Launcher 會從唯一有效的 `versions/<版本>` 自動恢復；
 根目錄直接包含 `git_gui_expand.exe`、`flutter_windows.dll` 與 `data` 的目錄
 也支援直接啟動。
+
+Debian/Ubuntu AMD64 版本透過 `git-gui-expand` 或桌面應用程式選單啟動；設定與日誌
+保存在 `${XDG_DATA_HOME:-$HOME/.local/share}/git_gui_expand/userdata`。
 
 ## 3. 左右雙欄檔案操作
 

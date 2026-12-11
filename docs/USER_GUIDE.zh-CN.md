@@ -43,10 +43,10 @@
 
 ## 2. 打开仓库和项目目录
 
-点击“打开 Git 仓库”后，Windows 会显示标准“打开”对话框。进入已经执行过
-`git init` 的仓库根目录，然后点击系统“打开”按钮。
+点击“打开 Git 仓库”后，软件会显示系统文件夹选择器。进入已经执行过
+`git init` 的仓库根目录，然后确认选择。
 
-成功打开项目后，顶部会增加“项目目录”按钮。点击它会在 Windows 资源管理器中
+成功打开项目后，顶部会增加“项目目录”按钮。点击它会在系统文件管理器中
 打开当前仓库根目录；它不会移动、删除或提交任何文件。
 
 点击“打开空白文件夹”可选择尚未包含 `.git` 的目录。软件会显示包含目标路径的
@@ -66,6 +66,9 @@
 `current-version.txt` 时，Launcher 会从唯一有效的 `versions/<版本>` 自动恢复。
 根目录直接包含 `git_gui_expand.exe`、`flutter_windows.dll` 和 `data` 的开发目录
 也支持直接启动。
+
+Debian/Ubuntu AMD64 版本通过 `git-gui-expand` 或桌面应用菜单启动；设置和日志保存在
+`${XDG_DATA_HOME:-$HOME/.local/share}/git_gui_expand/userdata`。
 
 ## 3. 查看和确认计划
 

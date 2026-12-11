@@ -46,7 +46,7 @@ build\windows\x64\runner\Release\
 Create a distributable package only after validation:
 
 ```powershell
-.\tool\package_windows_release.ps1 -Tag v0.13.0
+.\tool\package_windows_release.ps1 -Tag v0.13.1
 ```
 
 ## CI And VM Fallback
@@ -81,11 +81,14 @@ rollback, PortableGit PATH integration, updater, and package inspection.
 ## Release Policy
 
 Only `.github/workflows/windows-release.yml`, triggered by a `v*` tag, packages
-and publishes Windows releases. It builds the standard package, PortableGit
-package, and independent runtime package.
+and publishes Windows releases. The matching
+`.github/workflows/linux-release.yml` publishes the Linux DEB. The Windows
+workflow builds the standard package, PortableGit package, and independent
+runtime package.
 
 - GitHub contains all binary variants.
-- Gitee retains only the current and previous standard Windows packages.
+- Gitee retains the current and previous standard Windows packages and Linux
+  DEBs.
 - PortableGit and independent runtime packages are available from GitHub.
 - Windows CI and the interactive checklist must pass before a release is
   declared complete.

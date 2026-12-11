@@ -42,6 +42,8 @@
     "xz-utils",
     "git",
     "fontconfig",
-    "file"
+    "file",
+    "desktop-file-utils",
+    "zenity"
   ]
 }

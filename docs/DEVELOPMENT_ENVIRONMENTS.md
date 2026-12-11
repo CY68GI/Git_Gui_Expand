@@ -13,7 +13,7 @@ and Windows release publication remains a separate, consent-gated operation.
 | Linux desktop build | Linux | `flutter build linux --release` |
 | Windows desktop build | Windows | Windows CI, or a Windows VM/PC for local checks |
 | Interactive Windows acceptance | Windows VM or physical PC | [Windows acceptance checklist](WINDOWS_ACCEPTANCE_CHECKLIST.md) |
-| Release packaging and publication | Windows release workflow | Tag-only `windows-release.yml` plus fresh remote-write consent |
+| Release packaging and publication | Linux and Windows release workflows | Tag-only Linux DEB and Windows Release workflows plus fresh remote-write consent |
 
 Flutter does not cross-compile the Windows desktop runner from Linux. Linux
 hosts build only Linux artifacts. Windows CI and a Windows VM are the fallback
@@ -125,13 +125,15 @@ dart run tool/validate_localization_source.dart
 flutter analyze
 bash tool/test_linux.sh
 flutter build linux --release
+bash tool/package_linux_deb.sh --tag vX.Y.Z
 ```
 
 The Linux worktree runs shared tests plus the Linux-tagged smoke suite and
 excludes `windows-only` and `golden-windows`. It must not compare Linux
 rasterization with Windows golden images. The build output is
-`build/linux/x64/release/bundle/` and is uploaded by Linux CI as a short-lived
-validation artifact, not a release.
+`build/linux/x64/release/bundle/`. Linux CI uploads the bundle as a short-lived
+validation artifact. Linux Release packages the AMD64 DEB and publishes it on a
+`v*` tag.
 
 WSLg may be used for an exploratory launch of the Linux executable. Linux
 desktop behavior is not a substitute for the Windows acceptance checklist.
@@ -178,10 +180,12 @@ Ordinary pushes and pull requests run two read-only workflows:
   shared/Windows tests, and `flutter build windows --release` without Release
   publication or secrets.
 
-Only `.github/workflows/windows-release.yml`, triggered by a `v*` tag, packages
-and publishes Windows releases. Neither validation workflow is production
-write consent. Both native jobs are required checks before release evidence is
-complete.
+Only `.github/workflows/windows-release.yml` and
+`.github/workflows/linux-release.yml`, both triggered by a `v*` tag, publish
+Releases. The Linux workflow publishes the DEB to GitHub and Gitee; the Windows
+workflow publishes the native Windows assets. Neither validation workflow is
+production write consent. Both native jobs are required checks before release
+evidence is complete.
 
 ## Windows/WSL test-repository mapping
 

@@ -4779,6 +4779,36 @@ abstract class AppL10n {
   /// **'Clear the search to see every installed font.'**
   String get clearTheSearchToSeeEveryInstalledFont;
 
+  /// No description provided for @changelog0131Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Linux DEB package and desktop integration'**
+  String get changelog0131Title;
+
+  /// No description provided for @changelog0131ItemDeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Added an AMD64 Debian package with the Linux Flutter bundle, launcher, desktop entry, and application icon.'**
+  String get changelog0131ItemDeb;
+
+  /// No description provided for @changelog0131ItemData.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed Linux builds store settings, logs, and writable runtime data in the user\'s XDG data directory.'**
+  String get changelog0131ItemData;
+
+  /// No description provided for @changelog0131ItemDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Added system file-picker support for Linux folders and retained xdg-open integration for directories and default applications.'**
+  String get changelog0131ItemDesktop;
+
+  /// No description provided for @changelog0131ItemRelease.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub and Gitee Releases now provide Linux DEB assets and retain the current and previous versions.'**
+  String get changelog0131ItemRelease;
+
   /// No description provided for @changelog0130Title.
   ///
   /// In en, this message translates to:

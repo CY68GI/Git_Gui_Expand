@@ -7,6 +7,9 @@
 *.ps1 text eol=crlf
 *.bat text eol=crlf
 *.sh text eol=lf
+*.desktop text eol=lf
+packaging/linux/deb/git-gui-expand text eol=lf
+packaging/linux/deb/copyright text eol=lf
 *.ico binary
 *.png binary
 *.ttf binary

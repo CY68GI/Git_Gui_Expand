@@ -5,9 +5,10 @@
 [English](README.md) | [简体中文](README.zh-CN.md) | 繁體中文
 
 [![Linux CI](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/linux-ci.yml/badge.svg)](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/linux-ci.yml)
+[![Linux Release](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/linux-release.yml/badge.svg)](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/linux-release.yml)
 [![Windows CI](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/windows-ci.yml/badge.svg)](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/windows-ci.yml)
 [![Windows Release](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/windows-release.yml/badge.svg)](https://github.com/CY68GI/Git_Gui_Expand/actions/workflows/windows-release.yml)
-![platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4)
+![platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20%7C%20Linux%20amd64-0078D4)
 ![license](https://img.shields.io/badge/license-MIT-blue)
 
 ## 軟體截圖
@@ -21,19 +22,19 @@
 | <img src="docs/images/remote-management.png" width="480" alt="遠端管理"> | <img src="docs/images/appearance-settings.png" width="480" alt="外觀設定"> |
 
 Git GUI Expand 是一套透過左右雙欄檔案工作區操作既有 Git 儲存庫的 Flutter
-桌面應用程式。Windows 10/11 仍是發行執行目標；共用程式開發與 Linux 建置驗證
-以 Linux 為主，Windows 原生建置與互動驗收則在 Windows 上執行。檔案與版本控制
-變更都交由本機 Git CLI 執行，軟體提供可視化操作，不會自行取代 Git。
+桌面應用程式。Windows 10/11 與 Debian/Ubuntu AMD64 是發行執行目標；共用程式
+開發以 Linux 為主，各平台套件均在原生主機建置與驗收。檔案與版本控制變更都交由
+本機 Git CLI 執行，軟體提供可視化操作，不會自行取代 Git。
 
-目前版本：`0.13.0`
+目前版本：`0.13.1`
 
 - GitHub：<https://github.com/CY68GI/Git_Gui_Expand>
 - Gitee：<https://gitee.com/CY68EWZRY/Git_Gui_Expand>
 
 ## 主要功能
 
-- Windows 10/11 為目前發行執行目標；Linux 為主要開發與 Linux 建置驗證環境。
-- 使用 Windows 標準「開啟」對話框開啟儲存庫。
+- Windows 10/11 與 Linux AMD64 DEB 為目前發行執行目標。
+- Windows 使用標準「開啟」對話框，Linux 使用系統資料夾選擇器。
 - 可開啟空白資料夾，並詢問是否立即執行 `git init`。
 - 可從 HTTPS、SSH 或本機 Git 網址複製儲存庫。
 - 對沒有設定任何遠端的儲存庫，可清除 `.git` 中繼資料；工作檔案保留，
@@ -127,8 +128,8 @@ Git GUI Expand 是一套透過左右雙欄檔案工作區操作既有 Git 儲存
 
 執行已發行軟體：
 
-- Windows 10 或 Windows 11 x64。
-- Git 2.40 以上；使用 PortableGit 套件時可不必另外安裝。
+- Windows 10/11 x64，或 Debian/Ubuntu AMD64 系統。
+- Git 2.40 以上；Linux DEB 會將 Git 宣告為相依套件，Windows PortableGit 可內建 Git。
 
 進行原始碼開發：
 
@@ -138,7 +139,7 @@ Git GUI Expand 是一套透過左右雙欄檔案工作區操作既有 Git 儲存
   「使用 C++ 的桌面開發」工作負載。
 - Linux 與 Windows 工作區分別保存 `.dart_tool`、`build` 和套件快取。
 
-Linux 建置與測試已在 CI 驗證，但尚未支援 Linux 桌面發行；macOS 仍然暫緩。
+Linux 透過 AMD64 Debian 安裝套件發行；macOS 仍然暫緩。
 
 確認基本環境：
 
@@ -158,9 +159,11 @@ git --version
 2. `Git_Gui_Expand-<tag>-windows-x64-PortableGit.zip`：包含固定版本
    PortableGit，適合無法另外安裝 Git 的電腦。
 3. `PortableGit-<版本>-64-bit-runtime.zip`：獨立的 PortableGit 執行環境更新套件。
+4. `git-gui-expand_<版本>-1_amd64.deb`：Debian/Ubuntu AMD64 安裝套件。
 
-GitHub 會發布以上三個套件。為控制 Gitee 儲存庫的附件總配額，Gitee 只保留目前與
-上一個版本的標準 Windows 套件；PortableGit 套件和執行環境套件請從 GitHub 下載。
+GitHub 會發布 Windows 套件與 Linux DEB。為控制 Gitee 儲存庫的附件總配額，
+Gitee 只保留目前與上一版本的標準 Windows 套件和 Linux DEB；PortableGit 與
+執行環境套件請從 GitHub 下載。
 
 建議使用標準套件，讓系統 Git、SSH 與認證管理員依原本方式維護。
 PortableGit 套件可在「設定 → Git」中將穩定的
@@ -187,9 +190,11 @@ dart run tool/validate_localization_source.dart
 flutter analyze
 bash tool/test_linux.sh
 flutter build linux --release
+bash tool/package_linux_deb.sh --tag v0.13.1
 ```
 
-Linux 產物位於 `build/linux/x64/release/bundle/`，僅供驗證，不是受支援的發行套件。
+Linux DEB 輸出到 `dist/git-gui-expand_0.13.1-1_amd64.deb`，可透過
+`sudo apt install ./git-gui-expand_0.13.1-1_amd64.deb` 安裝。
 
 Windows 原生驗證流程：
 
@@ -214,7 +219,7 @@ build\windows\x64\runner\Release\
 建立發布 ZIP：
 
 ```powershell
-.\tool\package_windows_release.ps1 -Tag v0.13.0
+.\tool\package_windows_release.ps1 -Tag v0.13.1
 ```
 
 一般推送與拉取請求會執行唯讀的 Linux、Windows 驗證工作流程，兩者都是完成發行
@@ -229,7 +234,7 @@ Git GUI Expand/
   GitGuiExpandLauncher.exe
   current-version.txt
   versions/
-    0.13.0/
+    0.13.1/
       maintenance/
         GitGuiExpandLauncher.exe
       git_gui_expand.exe
@@ -247,8 +252,9 @@ Git GUI Expand/
 若 `current-version.txt` 缺失，會從唯一有效的 `versions/<版本>` 自動恢復，也支援
 根目錄直接放置 `git_gui_expand.exe` 與 `data` 的開發或相容目錄。
 
-所有設定、日誌、最近開啟記錄與更新資料都保存在軟體目錄的 `userdata`。
-軟體目錄必須可寫入。
+Windows 可攜套件將設定、日誌、最近開啟記錄與更新資料保存在軟體目錄的
+`userdata`，因此目錄必須可寫入。Linux DEB 安裝版使用
+`${XDG_DATA_HOME:-$HOME/.local/share}/git_gui_expand/userdata`。
 
 ## 操作安全
 
@@ -292,6 +298,7 @@ PortableGit 會獨立保存在 `runtime/git/versions/PortableGit-<版本>-64-bit
 - [開發環境](docs/DEVELOPMENT_ENVIRONMENTS.md)
 - [平台指南](docs/platforms/README.md)
 - [Windows 驗收清單](docs/WINDOWS_ACCEPTANCE_CHECKLIST.md)
+- [Linux DEB 驗收清單](docs/LINUX_DEB_ACCEPTANCE_CHECKLIST.md)
 - [貢獻與安全限制](docs/CONTRIBUTING.md)
 - [發行清單](docs/RELEASE_CHECKLIST.md)
 - [架構說明](docs/ARCHITECTURE.md)

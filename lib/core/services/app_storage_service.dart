@@ -23,12 +23,14 @@ class PortableStorageInspection {
 class AppStorageService {
   const AppStorageService({
     this.softwareDirectoryOverride,
+    this.dataRootOverride,
     this.launcherRootOverride,
     this.executablePathOverride,
     this.launchedByLauncherOverride,
   });
 
   final String? softwareDirectoryOverride;
+  final String? dataRootOverride;
   final String? launcherRootOverride;
   final String? executablePathOverride;
   final bool? launchedByLauncherOverride;
@@ -57,8 +59,17 @@ class AppStorageService {
     return PortablePathGuard.canonicalizeLexical(executableDirectory.path);
   }
 
+  String get dataRootDirectory {
+    final override =
+        dataRootOverride ?? Platform.environment['GIT_GUI_EXPAND_DATA_ROOT'];
+    if (override != null && override.trim().isNotEmpty) {
+      return PortablePathGuard.canonicalizeLexical(override);
+    }
+    return softwareDirectory;
+  }
+
   Directory get dataDirectory =>
-      Directory('$softwareDirectory${Platform.pathSeparator}userdata');
+      Directory('$dataRootDirectory${Platform.pathSeparator}userdata');
 
   Directory get logsDirectory =>
       Directory('${dataDirectory.path}${Platform.pathSeparator}logs');
@@ -74,7 +85,7 @@ class AppStorageService {
       Directory('$softwareDirectory${Platform.pathSeparator}versions');
 
   Directory get runtimeDirectory =>
-      Directory('$softwareDirectory${Platform.pathSeparator}runtime');
+      Directory('$dataRootDirectory${Platform.pathSeparator}runtime');
 
   Directory get gitRuntimeRoot =>
       Directory('${runtimeDirectory.path}${Platform.pathSeparator}git');
@@ -137,7 +148,7 @@ class AppStorageService {
   Future<Directory> ensureDataDirectory() async {
     await PortablePathGuard.requireWithin(
       path: dataDirectory.path,
-      root: softwareDirectory,
+      root: dataRootDirectory,
     );
     if (!await dataDirectory.exists()) {
       await dataDirectory.create(recursive: true);

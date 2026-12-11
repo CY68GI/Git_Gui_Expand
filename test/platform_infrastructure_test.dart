@@ -348,7 +348,11 @@ void main() {
         '${Directory.current.path}${Platform.pathSeparator}$name',
       ).readAsString();
       expect(readme, contains('actions/workflows/windows-release.yml'));
-      expect(readme, contains('platform-Windows%2010%20%7C%2011'));
+      expect(readme, contains('actions/workflows/linux-release.yml'));
+      expect(
+        readme,
+        contains('platform-Windows%2010%20%7C%2011%20%7C%20Linux%20amd64'),
+      );
       expect(readme, contains('license-MIT-blue'));
       expect(
         readme,
@@ -361,6 +365,8 @@ void main() {
       expect(readme, contains('git clone'));
       expect(readme, contains('git stash'));
       expect(readme.indexOf('Git_Gui_Expand-<tag>-windows-x64.zip'), isNot(-1));
+      expect(readme, contains('git-gui-expand_<'));
+      expect(readme, contains('_amd64.deb'));
       expect(
         readme.indexOf('Git_Gui_Expand-<tag>-windows-x64.zip'),
         lessThan(
